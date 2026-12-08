@@ -24,9 +24,8 @@ USAGE
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 STEPS=(
-  "css:dts	ci	Generate CSS Modules typings	bun run css:dts"
   "astro:sync	ci	Generate Astro types	bun run astro sync"
-  "typecheck	ci	Typecheck	bun run typecheck"
+  "css:check	ci	Check CSS Modules contract and types	bun run css:check"
   "check:astro	ci	Astro check	bun run check:astro"
   "react-compiler:check	ci	Check React Compiler skips no code	bun run react-compiler:check"
   "test	ci	Unit and component tests	bun run test"

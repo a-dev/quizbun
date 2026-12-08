@@ -5,9 +5,9 @@ import { readFile, readdir, realpath } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
-import { exists } from "./lib.mjs";
+import { COMMON_CLI_OPTIONS, exists, isEntryPoint, parseCliArgs } from "./lib.mjs";
 
 export const HOSTS = {
   codex: { project: ".agents/skills", global: ".codex/skills" },
@@ -170,27 +170,16 @@ export function formatInstallation(result) {
 }
 
 function parseArgs(argv) {
-  const options = {
-    projectRoot: process.cwd(),
-    home: os.homedir(),
-    scope: "project",
-    scanRoots: [],
-    format: "human",
-  };
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    if (argument === "--host") options.host = argv[++index];
-    else if (argument === "--scope") options.scope = argv[++index];
-    else if (argument === "--project-root") options.projectRoot = argv[++index];
-    else if (argument === "--home") options.home = argv[++index];
-    else if (argument === "--canonical") options.canonicalRoot = argv[++index];
-    else if (argument === "--scan") options.scanRoots.push(argv[++index]);
-    else if (argument === "--format") options.format = argv[++index];
-    else if (argument === "--help" || argument === "-h") options.help = true;
-    else throw new Error(`Unknown argument: ${argument}`);
-  }
-  if (!["human", "json"].includes(options.format)) throw new Error("format must be human or json");
-  return options;
+  return parseCliArgs(argv, {
+    host: {},
+    scope: { default: "project" },
+    "project-root": { default: () => process.cwd() },
+    home: { default: () => os.homedir() },
+    canonical: { key: "canonicalRoot" },
+    scan: { key: "scanRoots", multiple: true, default: [] },
+    format: COMMON_CLI_OPTIONS.format,
+    help: COMMON_CLI_OPTIONS.help,
+  });
 }
 
 function usage() {
@@ -226,6 +215,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isEntryPoint(import.meta.url)) {
   await main();
 }

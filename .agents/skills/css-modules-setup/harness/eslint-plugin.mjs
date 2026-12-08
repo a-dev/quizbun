@@ -23,25 +23,101 @@ function expressionOf(attribute) {
     : attribute.value;
 }
 
-function memberBelongsTo(node, identifiers) {
-  return (
-    node?.type === "MemberExpression" &&
-    node.object?.type === "Identifier" &&
-    identifiers.has(node.object.name)
-  );
+function resolveBinding(context, node) {
+  if (node?.type !== "Identifier") return undefined;
+  let scope = context.sourceCode.getScope(node);
+  while (scope) {
+    const variable = scope.set?.get(node.name);
+    if (variable) return variable;
+    scope = scope.upper;
+  }
+  return undefined;
 }
 
-function cssModuleTracker(visitor) {
-  const identifiers = new Set();
+function sharedSource(source, context) {
+  const configured = settings(context).sharedApiSources ?? [];
+  return configured.includes(source);
+}
+
+function importedName(specifier) {
+  return specifier.imported?.name ?? specifier.imported?.value;
+}
+
+function bindingTracker(context) {
+  const cssBindings = new Set();
+  const cssNamespaces = new Set();
+  const helperNamespaces = new Set();
+  const sharedExports = new Set(settings(context).sharedCssModuleExports ?? []);
+  const classHelper = settings(context).classNamesHelper ?? "cx";
+  const variablesHelper = settings(context).cssVariablesHelper ?? "cssVars";
+  const helperBindings = new Map([
+    [classHelper, new Set()],
+    [variablesHelper, new Set()],
+  ]);
+
+  function addBinding(set, node) {
+    const variable = resolveBinding(context, node);
+    if (variable) set.add(variable);
+  }
+
+  function addImportBinding(specifier, source) {
+    if (specifier.type === "ImportDefaultSpecifier") {
+      if (source.endsWith(".module.css")) addBinding(cssBindings, specifier.local);
+      return;
+    }
+    if (specifier.type === "ImportNamespaceSpecifier") {
+      if (source.endsWith(".module.css")) addBinding(cssNamespaces, specifier.local);
+      if (sharedSource(source, context)) addBinding(helperNamespaces, specifier.local);
+      return;
+    }
+    const name = importedName(specifier);
+    if (!sharedSource(source, context)) return;
+    if (sharedExports.has(name)) addBinding(cssBindings, specifier.local);
+    if (name === classHelper) addBinding(helperBindings.get(classHelper), specifier.local);
+    if (name === variablesHelper) addBinding(helperBindings.get(variablesHelper), specifier.local);
+  }
+
   return {
     ImportDeclaration(node) {
-      if (!node.source.value.endsWith(".module.css")) return;
-      for (const specifier of node.specifiers) {
-        if (specifier.type === "ImportDefaultSpecifier") identifiers.add(specifier.local.name);
-      }
+      for (const specifier of node.specifiers) addImportBinding(specifier, node.source.value);
     },
-    ...visitor(identifiers),
+    cssAccess(node) {
+      if (node?.type !== "MemberExpression" || node.optional) return false;
+      if (node.object?.type === "Identifier") {
+        const binding = resolveBinding(context, node.object);
+        return cssBindings.has(binding) || cssNamespaces.has(binding);
+      }
+      if (
+        node.object?.type === "MemberExpression" &&
+        !node.object.computed &&
+        node.object.object?.type === "Identifier" &&
+        node.object.property?.type === "Identifier" &&
+        helperNamespaces.has(resolveBinding(context, node.object.object))
+      ) {
+        return sharedExports.has(node.object.property.name);
+      }
+      return false;
+    },
+    helperCall(node, helperName) {
+      if (node?.type === "Identifier") {
+        return helperBindings.get(helperName)?.has(resolveBinding(context, node)) ?? false;
+      }
+      return (
+        node?.type === "MemberExpression" &&
+        !node.computed &&
+        node.object?.type === "Identifier" &&
+        node.property?.type === "Identifier" &&
+        node.property.name === helperName &&
+        helperNamespaces.has(resolveBinding(context, node.object))
+      );
+    },
+    cssBindings,
   };
+}
+
+function cssModuleTracker(context, visitor) {
+  const tracker = bindingTracker(context);
+  return { ImportDeclaration: tracker.ImportDeclaration, ...visitor(tracker) };
 }
 
 function isStringLiteralKey(node) {
@@ -55,9 +131,9 @@ const noComputedKey = {
     computed: "Use an exhaustive typed lookup instead of a computed CSS Module key.",
   }),
   create(context) {
-    return cssModuleTracker((identifiers) => ({
+    return cssModuleTracker(context, (tracker) => ({
       MemberExpression(node) {
-        if (!node.computed || !memberBelongsTo(node, identifiers)) return;
+        if (!node.computed || !tracker.cssAccess(node)) return;
         // styles["root"] is checked against the generated declarations exactly
         // like styles.root; only a dynamic key escapes the type system.
         if (isStringLiteralKey(node.property)) return;
@@ -73,23 +149,54 @@ const noBooleanStateClass = {
       "Expose boolean state through its native, ARIA, library, or presence-based data attribute instead of a conditional CSS Module class.",
   }),
   create(context) {
-    return cssModuleTracker((identifiers) => ({
+    return cssModuleTracker(context, (tracker) => ({
       CallExpression(node) {
         const helper = settings(context).classNamesHelper ?? "cx";
-        if (node.callee.type !== "Identifier" || node.callee.name !== helper) return;
+        if (!tracker.helperCall(node.callee, helper)) return;
         for (const argument of node.arguments) {
-          if (
-            argument.type === "LogicalExpression" &&
-            argument.operator === "&&" &&
-            memberBelongsTo(argument.right, identifiers)
-          ) {
+          if (hasConditionalCssAccess(argument, tracker))
             context.report({ node: argument, messageId: "conditional" });
-          }
         }
       },
     }));
   },
 };
+
+function hasCssAccess(node, tracker) {
+  if (!node || typeof node !== "object") return false;
+  if (tracker.cssAccess(node)) return true;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "parent") continue;
+    if (value && typeof value === "object") {
+      if (Array.isArray(value)) {
+        if (value.some((child) => hasCssAccess(child, tracker))) return true;
+      } else if (hasCssAccess(value, tracker)) return true;
+    }
+  }
+  return false;
+}
+
+function hasConditionalCssAccess(node, tracker) {
+  if (!node) return false;
+  if (node.type === "LogicalExpression" && node.operator === "&&") {
+    return hasCssAccess(node.right, tracker);
+  }
+  if (node.type === "ConditionalExpression") {
+    return hasCssAccess(node.consequent, tracker) || hasCssAccess(node.alternate, tracker);
+  }
+  if (node.type === "ArrayExpression") {
+    return node.elements.some((element) => hasConditionalCssAccess(element, tracker));
+  }
+  if (node.type === "ObjectExpression") {
+    return node.properties.some(
+      (property) =>
+        property.type !== "SpreadElement" &&
+        property.computed &&
+        hasCssAccess(property.key, tracker),
+    );
+  }
+  return false;
+}
 
 function propertyName(property) {
   if (property.type !== "ObjectProperty" && property.type !== "Property") return undefined;
@@ -108,15 +215,16 @@ const customPropertyStyleOnly = {
       "Move {{expression}} to CSS or record a narrow integration exception for this library-owned style object.",
   }),
   create(context) {
+    const tracker = bindingTracker(context);
     return {
+      ImportDeclaration: tracker.ImportDeclaration,
       JSXAttribute(node) {
         if (jsxName(node) !== "style") return;
         const expression = expressionOf(node);
         const helper = settings(context).cssVariablesHelper ?? "cssVars";
         if (
           expression?.type === "CallExpression" &&
-          expression.callee.type === "Identifier" &&
-          expression.callee.name === helper
+          tracker.helperCall(expression.callee, helper)
         ) {
           return;
         }
@@ -182,22 +290,68 @@ const noDuplicateState = {
   },
 };
 
-function isUndefinedLike(node) {
-  return (
-    (node?.type === "Identifier" && node.name === "undefined") ||
-    node?.type === "NullLiteral" ||
-    (node?.type === "Literal" && node.value === null)
-  );
+function isUndefinedLike(node, context) {
+  if (node?.type === "NullLiteral" || (node?.type === "Literal" && node.value === null)) {
+    return true;
+  }
+  if (node?.type !== "Identifier" || node.name !== "undefined") return false;
+  const binding = resolveBinding(context, node);
+  return !binding || binding.defs?.length === 0;
 }
 
-function isPresenceExpression(node) {
-  return (
-    (node?.type === "LogicalExpression" &&
-      ["||", "??"].includes(node.operator) &&
-      isUndefinedLike(node.right)) ||
-    (node?.type === "ConditionalExpression" &&
-      (isUndefinedLike(node.consequent) || isUndefinedLike(node.alternate)))
-  );
+function literalPresence(node, context) {
+  if (isUndefinedLike(node, context)) return "omitted";
+  if (
+    node?.type === "BooleanLiteral" ||
+    (node?.type === "Literal" && typeof node.value === "boolean")
+  ) {
+    return node.value ? "present" : "false";
+  }
+  if (
+    node?.type === "StringLiteral" ||
+    node?.type === "NumericLiteral" ||
+    (node?.type === "Literal" && ["string", "number"].includes(typeof node.value))
+  ) {
+    return "present";
+  }
+  return "unknown";
+}
+
+function presenceClassification(node, context) {
+  const literal = literalPresence(node, context);
+  if (literal !== "unknown") return literal;
+
+  if (node?.type === "LogicalExpression" && node.operator === "||") {
+    if (isUndefinedLike(node.right, context)) {
+      const left = literalPresence(node.left, context);
+      return left === "false" || left === "omitted" ? "omitted" : "safe";
+    }
+    return "unknown";
+  }
+
+  if (node?.type === "LogicalExpression" && node.operator === "??") {
+    if (!isUndefinedLike(node.right, context)) return "unknown";
+    const left = literalPresence(node.left, context);
+    if (left === "false") return "false";
+    if (left === "present") return "present";
+    if (left === "omitted") return "omitted";
+    return "unknown";
+  }
+
+  if (node?.type === "ConditionalExpression") {
+    const consequent = presenceClassification(node.consequent, context);
+    const alternate = presenceClassification(node.alternate, context);
+    const branches = new Set([consequent, alternate]);
+    if (branches.has("false") || branches.has("unknown") || branches.has("safe")) return "unknown";
+    if (branches.has("omitted") && branches.has("present")) return "safe";
+  }
+
+  return "unknown";
+}
+
+function isPresenceExpression(node, context) {
+  const classification = presenceClassification(node, context);
+  return classification === "present" || classification === "omitted" || classification === "safe";
 }
 
 const dataBooleanPresence = {
@@ -211,7 +365,7 @@ const dataBooleanPresence = {
         const name = jsxName(node);
         const configured = settings(context).privateBooleanAttributes ?? ["data-loading"];
         if (!name || !configured.includes(name)) return;
-        if (!isPresenceExpression(expressionOf(node))) {
+        if (!isPresenceExpression(expressionOf(node), context)) {
           context.report({ node, messageId: "presence", data: { name } });
         }
       },

@@ -70,6 +70,7 @@ async function createFixture({ invalid = false, overrides = {} } = {}) {
     "src/button.tsx",
     invalid
       ? `import styles from "./button.module.css";
+import { mergeClasses, styleVariables } from "#styles";
 
 export function Button({ busy, size }: { busy: boolean; size: string }) {
   return (
@@ -84,6 +85,7 @@ export function Button({ busy, size }: { busy: boolean; size: string }) {
 }
 `
       : `import styles from "./button.module.css";
+import { mergeClasses, styleVariables } from "#styles";
 
 const SIZE_CLASS = { small: styles.root };
 
@@ -216,6 +218,131 @@ test("a file Oxlint cannot parse fails even during warning-first adoption", asyn
     assert.equal(parseErrors[0].severity, "error");
     assert.equal(result.json.status, "failed");
     assert.equal(result.code, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("Oxlint follows imported aliases, conditional helper forms, and presence evidence", async () => {
+  const root = await createFixture();
+
+  try {
+    await write(
+      root,
+      "src/aliases.tsx",
+      `import styles from "./button.module.css";
+import { mergeClasses as cls, styleVariables as vars } from "#styles";
+
+export function Aliases({ busy, size }: { busy: boolean; size: string }) {
+  return <div
+    data-busy={busy ?? undefined}
+    data-busy={busy ? false : undefined}
+    className={cls(
+      busy && styles.loading,
+      busy ? styles.root : styles.loading,
+      { [styles.loading]: busy },
+      styles[size],
+    )}
+    style={vars({ "--_opacity": busy ? 1 : 0 })}
+  />;
+}
+
+export function Unrelated({ busy }: { busy: boolean }) {
+  function cls(value: unknown) { return value; }
+  return <div className={cls(busy && styles.loading)} />;
+}
+`,
+    );
+    const result = await run(root);
+    const ids = result.json.findings.map(({ ruleId }) => ruleId);
+
+    assert.equal(result.code, 1);
+    assert.equal(ids.filter((id) => id === "css-modules/no-computed-key").length, 1);
+    assert.equal(ids.filter((id) => id === "css-modules/no-boolean-state-class").length, 3);
+    assert.equal(ids.filter((id) => id === "css-modules/data-boolean-presence").length, 2);
+    assert.equal(ids.filter((id) => id === "css-modules/custom-property-style-only").length, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+// Fails any attempt to load the ESLint toolchain, so the aggregate checker must
+// run an Oxlint project without those packages installed.
+const BLOCK_ESLINT = `data:text/javascript,${encodeURIComponent(`
+import { registerHooks } from "node:module";
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (/^(eslint|@babel\\/eslint-parser|@babel\\/core)$/.test(specifier)) {
+      throw new Error("blocked " + specifier);
+    }
+    return nextResolve(specifier, context);
+  },
+});
+`)}`;
+
+async function runAggregate(root) {
+  const checker = new URL("../scripts/check.mjs", import.meta.url).pathname;
+  try {
+    const result = await execFileAsync(process.execPath, [
+      "--import",
+      BLOCK_ESLINT,
+      checker,
+      "--root",
+      root,
+      "--format",
+      "json",
+    ]);
+    return { code: 0, json: JSON.parse(result.stdout) };
+  } catch (error) {
+    if (!error.stdout) throw new Error(`check.mjs produced no JSON: ${error.stderr}`);
+    return { code: error.code, json: JSON.parse(error.stdout) };
+  }
+}
+
+test("css:check runs the TSX rules through Oxlint when the project uses Oxlint", async () => {
+  const root = await createFixture({ invalid: true });
+
+  try {
+    await write(root, ".oxlintrc.json", "{}\n");
+    await write(root, "src/styles/atoms.module.css", ".root {}\n");
+    await write(
+      root,
+      "src/styles/index.ts",
+      'export type { Theme } from "./theme";\nexport { default as atoms } from "./atoms.module.css";\n',
+    );
+    const result = await runAggregate(root);
+    const engines = new Set(result.json.findings.map(({ engine }) => engine));
+
+    assert.equal(result.code, 1);
+    assert.ok(engines.has("oxlint"));
+    assert.ok(!engines.has("eslint"));
+    assert.ok(result.json.findings.some(({ ruleId }) => ruleId === "css-modules/no-computed-key"));
+    // oxc-parser proved the shared export without the Babel parser.
+    assert.ok(
+      !result.json.findings.some(({ ruleId }) => ruleId === "css-modules/shared-entry-export"),
+    );
+    assert.deepEqual(result.json.uncertainties ?? [], []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("conditional expressions without CSS access do not traverse Oxlint parent links", async () => {
+  const root = await createFixture();
+  try {
+    await write(
+      root,
+      "src/button.tsx",
+      `import styles from "./button.module.css";
+import { mergeClasses } from "#styles";
+export function Button({ busy }: { busy: boolean }) {
+  return <button className={mergeClasses(styles.root, busy ? "caller-busy" : undefined)} />;
+}
+`,
+    );
+    const result = await run(root);
+    assert.equal(result.code, 0, result.stdout);
+    assert.ok(!result.json.findings.some(({ ruleId }) => ruleId === "oxlint/parse-error"));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
