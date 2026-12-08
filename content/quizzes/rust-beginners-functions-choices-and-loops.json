@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "id": "rust-beginners-functions-choices-and-loops",
+  "title": "Rust for beginners: functions, choices, and loops",
+  "description": "Follow a number-guessing game one decision at a time. Read function calls, predict loop output, and help the game recover from invalid input. Basic familiarity with `let` and `println!` is enough.",
+  "language": "en",
+  "tags": [
+    "rust",
+    "programming",
+    "beginners",
+    "control-flow"
+  ],
+  "questions": [
+    {
+      "id": "call-from-main",
+      "title": "Which message prints first?",
+      "description": "Rust starts this program in `main`. A function call runs the named function.\n\n```rust\nfn greet() {\n    println!(\"Guess a number\");\n}\n\nfn main() {\n    println!(\"Game starts\");\n    greet();\n}\n```",
+      "explanation": "`Game starts` prints first. Execution starts inside `main`, even though `greet` appears earlier in the file. The call `greet()` then prints `Guess a number`. Defining a function does not run it.",
+      "references": "[The Rust Book: Functions](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`Game starts`",
+          "isCorrect": true
+        },
+        {
+          "text": "Both messages print at the same time.",
+          "isCorrect": false
+        },
+        {
+          "text": "Nothing prints because `greet` appears first.",
+          "isCorrect": false
+        },
+        {
+          "text": "`Guess a number`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "pass-a-guess",
+      "title": "What number does the function return?",
+      "description": "`guess: i32` names a whole-number parameter. `-> i32` declares the return type. Enter the printed number.\n\n```rust\nfn next_guess(guess: i32) -> i32 {\n    guess + 1\n}\n\nfn main() {\n    println!(\"{}\", next_guess(6));\n}\n```",
+      "explanation": "The function returns `7`. The call supplies `6` as the value of `guess`. Its final expression, `guess + 1`, supplies the return value because it has no semicolon.",
+      "references": "[The Rust Book: Functions](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html)",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          7
+        ]
+      }
+    },
+    {
+      "id": "return-semicolon",
+      "title": "Which edit makes this function return the next guess?",
+      "description": "This version fails to compile. Keep its declared return type, `i32`.\n\n```rust\nfn next_guess(guess: i32) -> i32 {\n    guess + 1;\n}\n\nfn main() {\n    println!(\"{}\", next_guess(6));\n}\n```",
+      "explanation": "Remove the semicolon after `guess + 1`. With the semicolon, the body has no final value expression and returns `()`, called the unit value. That does not match `i32`. The expression without a semicolon returns the calculated number.",
+      "references": "[The Rust Book: Functions](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Add `mut` before the parameter name.",
+          "isCorrect": false
+        },
+        {
+          "text": "Change the call to `next_guess(7)`.",
+          "isCorrect": false
+        },
+        {
+          "text": "Remove the semicolon after `guess + 1`.",
+          "isCorrect": true
+        },
+        {
+          "text": "Add a semicolon after the function's closing brace.",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "compare-a-guess",
+      "title": "What hint does the program print?",
+      "description": "`<` means less than. `>` means greater than. The program checks the conditions in order.\n\n```rust\nfn main() {\n    let guess = 4;\n    let secret = 7;\n    if guess < secret {\n        println!(\"Too low\");\n    } else if guess > secret {\n        println!(\"Too high\");\n    } else {\n        println!(\"Correct\");\n    }\n}\n```",
+      "explanation": "It prints `Too low` because `4 < 7` is true. Once this branch runs, the program skips the other branches in the same chain. If `guess` were `7`, both comparisons would be false and the final branch would print `Correct`.",
+      "references": "[The Rust Book: Control flow](https://doc.rust-lang.org/book/ch03-05-control-flow.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "All three hints",
+          "isCorrect": false
+        },
+        {
+          "text": "`Too high`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Correct`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Too low`",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "id": "choose-points",
+      "title": "How many points does the player receive?",
+      "description": "An `if` expression can produce a value. `==` checks equality. Enter the printed number.\n\n```rust\nfn main() {\n    let guess = 7;\n    let points = if guess == 7 { 10 } else { 0 };\n    println!(\"{points}\");\n}\n```",
+      "explanation": "It prints `10`. The equality check is true, so the first branch supplies the value assigned to `points`. Both branches provide whole numbers. A guess other than `7` would assign `0`.",
+      "references": "[The Rust Book: Control flow](https://doc.rust-lang.org/book/ch03-05-control-flow.html)",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          10
+        ]
+      }
+    },
+    {
+      "id": "match-a-number",
+      "title": "Which message does `match` choose?",
+      "description": "`match` compares a value with patterns. Each pattern has code after `=>`. The `_` pattern accepts any remaining value.\n\n```rust\nfn main() {\n    let guess = 5;\n    match guess {\n        7 => println!(\"Correct\"),\n        0 => println!(\"Zero\"),\n        _ => println!(\"Try again\"),\n    }\n}\n```",
+      "explanation": "It prints `Try again`. The value `5` matches neither `7` nor `0`, so it reaches `_`. This match handles every possible integer through its final pattern.",
+      "references": "[The Rust Book: The guessing game](https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`Zero`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Try again`",
+          "isCorrect": true
+        },
+        {
+          "text": "The program prints nothing.",
+          "isCorrect": false
+        },
+        {
+          "text": "`Correct`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "fixed-guesses",
+      "title": "How many guesses does the `for` loop visit?",
+      "description": "The brackets hold a fixed array of values. The `for` loop visits each value once. Enter the number on the final output line.\n\n```rust\nfn main() {\n    let mut attempts = 0;\n    for guess in [2, 5, 7] {\n        attempts = attempts + 1;\n        println!(\"Guess: {guess}\");\n    }\n    println!(\"{attempts}\");\n}\n```",
+      "explanation": "The final line prints `3`. The loop visits `2`, `5`, and `7`, adding one for each visit. The values are guesses, so their sum does not determine the number of attempts.",
+      "references": "[The Rust Book: Control flow](https://doc.rust-lang.org/book/ch03-05-control-flow.html)",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "stop-the-loop",
+      "title": "What is the final value of `guess`?",
+      "description": "`loop` repeats its body. `break` exits the loop. Enter the printed number.\n\n```rust\nfn main() {\n    let mut guess = 4;\n    loop {\n        guess = guess + 1;\n        if guess == 7 {\n            break;\n        }\n    }\n    println!(\"{guess}\");\n}\n```",
+      "explanation": "It prints `7`. Each repetition adds one before checking the condition. When `guess` reaches `7`, `break` exits the loop. The print after the loop runs once.",
+      "references": "[The Rust Book: Control flow](https://doc.rust-lang.org/book/ch03-05-control-flow.html)",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          7
+        ]
+      }
+    },
+    {
+      "id": "parse-a-number",
+      "title": "What does the program print for this input?",
+      "description": "`trim()` removes surrounding whitespace. `parse::<i32>()` tries to read a whole number. Its `Result` is `Ok(number)` on success or `Err(error)` on failure.\n\n```rust\nfn main() {\n    let input = \" 7\\n\";\n    match input.trim().parse::<i32>() {\n        Ok(number) => println!(\"Guess: {number}\"),\n        Err(_) => println!(\"Enter a number\"),\n    }\n}\n```",
+      "explanation": "It prints `Guess: 7`. Trimming removes the space and newline before parsing. Parsing succeeds, so `Ok(number)` gives the success branch the number `7`. The `_` in `Err(_)` ignores error details when parsing fails.",
+      "references": "[The Rust Book: The guessing game](https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`Guess: 7`",
+          "isCorrect": true
+        },
+        {
+          "text": "`Guess: 0`",
+          "isCorrect": false
+        },
+        {
+          "text": "The program stops with an unhandled error.",
+          "isCorrect": false
+        },
+        {
+          "text": "`Enter a number`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "recover-from-text",
+      "title": "What happens after the program reads `cat`?",
+      "description": "`continue` skips the rest of the current repetition. The next repetition reads the next array entry.\n\n```rust\nfn main() {\n    for input in [\"cat\", \"7\"] {\n        let guess = match input.parse::<i32>() {\n            Ok(number) => number,\n            Err(_) => {\n                println!(\"Enter a number\");\n                continue;\n            }\n        };\n        println!(\"Guess: {guess}\");\n    }\n}\n```",
+      "explanation": "It prints `Enter a number`, then processes `\"7\"` and prints `Guess: 7`. The error branch uses `continue`, so the invalid entry never reaches the final print. The program does not invent a numeric value for `cat`.",
+      "references": "[The Rust Book: The guessing game](https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "It treats `cat` as zero.",
+          "isCorrect": false
+        },
+        {
+          "text": "It prints an error message, then processes `7`.",
+          "isCorrect": true
+        },
+        {
+          "text": "It exits the entire program.",
+          "isCorrect": false
+        },
+        {
+          "text": "It retries `cat` forever.",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "read-until-correct",
+      "title": "Which statement stops this game after a correct guess?",
+      "description": "Assume each input read succeeds. The player enters `4`, then `7`. `read_line` stores a line in `input` through `&mut input`. `expect` stops the program if reading fails.\n\n```rust\nuse std::io;\n\nfn main() {\n    loop {\n        let mut input = String::new();\n        io::stdin().read_line(&mut input).expect(\"Read failed\");\n        let guess = match input.trim().parse::<i32>() {\n            Ok(number) => number,\n            Err(_) => continue,\n        };\n        if guess == 7 {\n            println!(\"Correct\");\n            break;\n        }\n        println!(\"Try again\");\n    }\n}\n```",
+      "explanation": "`break` exits the loop after `Correct` prints. The first input prints `Try again`. The second input ends the loop, so no third read occurs. Creating `input` inside the loop gives each read an empty string.",
+      "references": "[The Rust Book: The guessing game](https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`println!(\"Correct\");`",
+          "isCorrect": false
+        },
+        {
+          "text": "`let mut input = String::new();`",
+          "isCorrect": false
+        },
+        {
+          "text": "`break;`",
+          "isCorrect": true
+        },
+        {
+          "text": "`continue;`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "whole-game",
+      "title": "Which messages appear for `4`, `cat`, and `7`, in that order?",
+      "description": "Assume each input read succeeds. The secret is `7`. Follow the parsing branch before the number comparisons.\n\n```rust\nuse std::io;\n\nfn main() {\n    let secret = 7;\n    loop {\n        let mut input = String::new();\n        io::stdin().read_line(&mut input).expect(\"Read failed\");\n        let guess = match input.trim().parse::<i32>() {\n            Ok(number) => number,\n            Err(_) => {\n                println!(\"Enter a number\");\n                continue;\n            }\n        };\n        if guess < secret {\n            println!(\"Too low\");\n        } else if guess > secret {\n            println!(\"Too high\");\n        } else {\n            println!(\"Correct\");\n            break;\n        }\n    }\n}\n```",
+      "explanation": "The messages are `Too low`, `Enter a number`, and `Correct`.\n\n1. `4` parses and compares below `7`.\n2. `cat` fails to parse. `continue` skips the comparisons.\n3. `7` parses and equals the secret. `break` ends the game.",
+      "references": "[The Rust Book: The guessing game](https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`Too low`, then the program stops at `cat`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Too low`, `Enter a number`, `Too high`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Too low`, `Too low`, `Correct`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Too low`, `Enter a number`, `Correct`",
+          "isCorrect": true
+        }
+      ]
+    }
+  ]
+}

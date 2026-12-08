@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "id": "rust-beginners-variables-and-borrowing",
+  "title": "Rust for beginners: variables, numbers, text, and your first borrow",
+  "description": "Build a player badge in small steps. Predict output, repair assignments, and discover how a function can read text without taking ownership. You do not need previous Rust experience.",
+  "language": "en",
+  "tags": [
+    "rust",
+    "programming",
+    "beginners",
+    "ownership"
+  ],
+  "questions": [
+    {
+      "id": "name-and-score",
+      "title": "What does this program print?",
+      "description": "You are making a score display. `let` gives a value a name. `println!` prints a line.\n\n```rust\nfn main() {\n    let name = \"Mira\";\n    let score = 3;\n    println!(\"{name}: {score}\");\n}\n```",
+      "explanation": "It prints `Mira: 3`. Each name inside braces supplies its value. The colon and space remain as written inside the quotes. `fn main()` marks where this program starts.",
+      "references": "[The Rust Book: Functions](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`Mira: 3`",
+          "isCorrect": true
+        },
+        {
+          "text": "`Mira: score`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{Mira}: {3}`",
+          "isCorrect": false
+        },
+        {
+          "text": "`name: score`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "locked-score",
+      "title": "What happens when this program tries to change the score?",
+      "description": "The compiler checks a Rust program before it runs. This version tries to replace a stored value.\n\n```rust\nfn main() {\n    let score = 3;\n    score = 4;\n    println!(\"{score}\");\n}\n```",
+      "explanation": "The compiler rejects `score = 4`. A variable declared with `let` is immutable by default, so this assignment is forbidden. Nothing prints because the program does not compile. Add `mut` when the same variable needs a new value.",
+      "references": "[The Rust Book: Variables and mutability](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "It prints `3`.",
+          "isCorrect": false
+        },
+        {
+          "text": "The program does not compile.",
+          "isCorrect": true
+        },
+        {
+          "text": "It prints `4`.",
+          "isCorrect": false
+        },
+        {
+          "text": "It prints `3`, then stops with an error.",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "allow-score-change",
+      "title": "Which replacement lets the score increase?",
+      "description": "Replace only `let score = 3;`. The `+` operator adds two numbers.\n\n```rust\nfn main() {\n    let score = 3;\n    score = score + 1;\n    println!(\"{score}\");\n}\n```",
+      "explanation": "Use `let mut score = 3;`. The word `mut` permits reassignment. The next line reads the old value, adds one, and stores `4` in `score`. The program then prints `4`.",
+      "references": "[The Rust Book: Variables and mutability](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`let score: i32 = 3;`",
+          "isCorrect": false
+        },
+        {
+          "text": "`let score = \"3\";`",
+          "isCorrect": false
+        },
+        {
+          "text": "`let mut score = 3;`",
+          "isCorrect": true
+        },
+        {
+          "text": "`let score = 4;`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "share-cookies",
+      "title": "How many whole cookies does each player receive?",
+      "description": "The program divides seven cookies between two players. `i32` stores whole numbers. Enter the printed number.\n\n```rust\nfn main() {\n    let cookies: i32 = 7;\n    let players: i32 = 2;\n    println!(\"{}\", cookies / players);\n}\n```",
+      "explanation": "It prints `3`. Division between these integers removes the fractional part. Each player receives three whole cookies, with one cookie left. For a fractional result, this calculation could use `7.0 / 2.0`.",
+      "references": "[The Rust Book: Data types](https://doc.rust-lang.org/book/ch03-02-data-types.html)",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "number-or-text",
+      "title": "Which line stores a number that the next line can add to?",
+      "description": "Replace the marked line. Double quotes create text.\n\n```rust\nfn main() {\n    let score = \"8\"; // Replace this line.\n    println!(\"{}\", score + 2);\n}\n```",
+      "explanation": "Use `let score = 8;`. Without quotes, `8` is a number, so adding `2` produces `10`. Text such as `\"8\"` requires conversion before numeric arithmetic. Writing `mut` changes whether a variable can change, not its type.",
+      "references": "[The Rust Book: Data types](https://doc.rust-lang.org/book/ch03-02-data-types.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`let score = 8;`",
+          "isCorrect": true
+        },
+        {
+          "text": "`let score = \"8 + 2\";`",
+          "isCorrect": false
+        },
+        {
+          "text": "`let score: i32 = \"8\";`",
+          "isCorrect": false
+        },
+        {
+          "text": "`let mut score = \"8\";`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "copy-score",
+      "title": "What does the saved score contain after the change?",
+      "description": "An assignment can copy a whole number. Read both variables separately.\n\n```rust\nfn main() {\n    let mut score: i32 = 3;\n    let saved = score;\n    score = 9;\n    println!(\"{saved} {score}\");\n}\n```",
+      "explanation": "It prints `3 9`. Assigning an `i32` copies its value. `saved` keeps `3` when `score` changes. It is not a reference that follows later changes to `score`.",
+      "references": "[The Rust Book: Ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "It prints `3 3`.",
+          "isCorrect": false
+        },
+        {
+          "text": "It prints `3 9`.",
+          "isCorrect": true
+        },
+        {
+          "text": "The program does not compile.",
+          "isCorrect": false
+        },
+        {
+          "text": "It prints `9 9`.",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "grow-name",
+      "title": "What name appears on the badge?",
+      "description": "`String::from` creates owned text. The `push_str` method adds text to the end of a mutable `String`.\n\n```rust\nfn main() {\n    let mut name = String::from(\"Mira\");\n    name.push_str(\" Fox\");\n    println!(\"{name}\");\n}\n```",
+      "explanation": "It prints `Mira Fox`. The added text starts with a space, so the two words stay separate. `push_str` changes this `String`, which requires `mut` on `name`.",
+      "references": "[The Rust Book: Ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`Fox`",
+          "isCorrect": false
+        },
+        {
+          "text": "`MiraFox`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Mira Fox`",
+          "isCorrect": true
+        },
+        {
+          "text": "`Mira`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "move-name",
+      "title": "Why does printing `name` fail here?",
+      "description": "An owner is responsible for a value. A move transfers ownership to another variable.\n\n```rust\nfn main() {\n    let name = String::from(\"Mira\");\n    let badge = name;\n    println!(\"{name}\");\n    println!(\"{badge}\");\n}\n```",
+      "explanation": "`let badge = name` moves the `String` into `badge`. The old variable `name` can no longer provide that value. Unlike the earlier integer assignment, this assignment does not copy the text. Printing only `badge` would work.",
+      "references": "[The Rust Book: Ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`println!` cannot print a `String`.",
+          "isCorrect": false
+        },
+        {
+          "text": "`badge` contains an empty string.",
+          "isCorrect": false
+        },
+        {
+          "text": "Every variable needs `mut` before printing.",
+          "isCorrect": false
+        },
+        {
+          "text": "`badge` owns the text after the move.",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "id": "keep-two-names",
+      "title": "Which replacement gives both variables their own copy of \"Mira\"?",
+      "description": "Replace `let badge = name;`. The `clone` method makes a separate copy of a `String`.\n\n```rust\nfn main() {\n    let name = String::from(\"Mira\");\n    let badge = name;\n    println!(\"{name} {badge}\");\n}\n```",
+      "explanation": "Use `let badge = name.clone();`. Both variables then own separate strings. Changing the declaration to `let mut badge` still moves the original value. Cloning is useful when you need a separate owned copy.",
+      "references": "[The Rust Book: Ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`let badge = name.clone();`",
+          "isCorrect": true
+        },
+        {
+          "text": "`let badge = String::new();`",
+          "isCorrect": false
+        },
+        {
+          "text": "`let badge = name;`",
+          "isCorrect": false
+        },
+        {
+          "text": "`let mut badge = name;`",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "read-through-reference",
+      "title": "What happens when `show_name` borrows the name?",
+      "description": "A function groups instructions. `&String` accepts a reference to owned text. `&name` creates that reference without moving the text.\n\n```rust\nfn show_name(name: &String) {\n    println!(\"Hello, {name}\");\n}\n\nfn main() {\n    let name = String::from(\"Mira\");\n    show_name(&name);\n    println!(\"Badge: {name}\");\n}\n```",
+      "explanation": "The program prints `Hello, Mira`, then `Badge: Mira`. `show_name` reads through a reference. The caller still owns the `String` after the function returns. Borrowing lets a function read existing text without making an owned copy.",
+      "references": "[The Rust Book: References and borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "It fails to compile because the function takes ownership.",
+          "isCorrect": false
+        },
+        {
+          "text": "It prints both greeting and badge lines.",
+          "isCorrect": true
+        },
+        {
+          "text": "It prints only the badge line.",
+          "isCorrect": false
+        },
+        {
+          "text": "It prints the greeting, then fails while running.",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "borrow-cannot-edit",
+      "title": "Why does this function fail to compile?",
+      "description": "An ordinary reference permits reading. This function also tries to change the text.\n\n```rust\nfn add_title(name: &String) {\n    name.push_str(\" the Brave\");\n}\n\nfn main() {\n    let name = String::from(\"Mira\");\n    add_title(&name);\n}\n```",
+      "explanation": "`&String` is a shared reference, so `push_str` cannot change the text through it. A function that changes the caller's string needs a mutable reference. That version would use `&mut String`, `let mut name`, and `add_title(&mut name)`.",
+      "references": "[The Rust Book: References and borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "A function cannot use `push_str`.",
+          "isCorrect": false
+        },
+        {
+          "text": "The function must print the name first.",
+          "isCorrect": false
+        },
+        {
+          "text": "The function needs a mutable reference to change the text.",
+          "isCorrect": true
+        },
+        {
+          "text": "The text contains spaces.",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "id": "final-badge",
+      "title": "Which lines does this program print?",
+      "description": "The score is a whole number. The function borrows the name while it prints the badge.\n\n```rust\nfn show_badge(name: &String, score: i32) {\n    println!(\"{name}: {score}\");\n}\n\nfn main() {\n    let name = String::from(\"Mira\");\n    let mut score = 3;\n    let saved = score;\n    score = score + 2;\n    show_badge(&name, score);\n    println!(\"{name} started with {saved}\");\n}\n```",
+      "explanation": "It prints `Mira: 5`, then `Mira started with 3`. The update changes `score`, while the copied `saved` value remains `3`. `show_badge` borrows the name, so the final print can still read it.",
+      "references": "[The Rust Book: References and borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The program does not compile.",
+          "isCorrect": false
+        },
+        {
+          "text": "`Mira: 5`, then `Mira started with 5`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Mira: 3`, then `Mira started with 3`",
+          "isCorrect": false
+        },
+        {
+          "text": "`Mira: 5`, then `Mira started with 3`",
+          "isCorrect": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1779 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-software-factories-autonomy-and-scale",
+  "title": "AI software factories: autonomy, evidence, and scale",
+  "description": "Design and operate an agent-assisted software workflow across 70 scenario questions. Follow Northstar, a fictional document-sharing service, as the team sets review policies, builds checks, coordinates agents, and measures outcomes. Compare published practices from StrongDM, Stripe, and OpenAI with Lauren Tan's focus on concrete engineering controls.\n\nThe scenarios move from specifications and code structure to testing, formal methods, orchestration, recovery, releases, and economics. They assume you know pull requests and continuous integration. All Northstar policies and numbers are hypothetical, and company citations describe only the linked publications.",
+  "language": "en",
+  "tags": [
+    "ai-agents",
+    "software-engineering",
+    "software-factories",
+    "testing",
+    "system-design"
+  ],
+  "questions": [
+    {
+      "id": "define-the-workflow",
+      "title": "What must a team define before comparing its software factory with another team's?",
+      "description": "Northstar builds a document-sharing service. One team calls its code-completion setup a software factory. Another uses that name for unattended coding and release.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The workflow stages and model costs, without naming who accepts the output.",
+          "isCorrect": false
+        },
+        {
+          "text": "The stages agents control, the required evidence, and who holds release authority.",
+          "isCorrect": true
+        },
+        {
+          "text": "The agent count and the average runtime of each agent.",
+          "isCorrect": false
+        },
+        {
+          "text": "The share of generated code and the count of merged pull requests.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The label alone tells you nothing about how the workflow runs. Compare who writes the specification, who edits code, and who approves a release. Record the checks and permissions at each stage.\n\nHere, a software factory means a repeatable system that uses agents to turn specified work into checked software. That definition covers several review policies, including the autonomous end often called a dark factory. A team still must state its exact boundaries.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    },
+    {
+      "id": "keep-human-ownership",
+      "title": "Which responsibility stays with Northstar when agents write every line of code?",
+      "description": "An agent builds an invitation feature that matches the written request. The request lets guests invite other guests, while customers expected only owners to invite people.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The reviewer checks only that the code matches the written request.",
+          "isCorrect": false
+        },
+        {
+          "text": "The acceptance-test writer owns the policy alone because tests define success.",
+          "isCorrect": false
+        },
+        {
+          "text": "Product and engineering owners decide the access policy and own the outcome.",
+          "isCorrect": true
+        },
+        {
+          "text": "The team waits to decide the policy until production monitoring logs customer complaints.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Faithful code can still ship a bad requirement. Northstar must decide who may grant access and explain that rule to customers. Agents can surface ambiguous cases and compare designs, yet generated code never creates organizational authority. Humans still choose the target behavior and own the result when they type zero lines of application code.",
+      "references": "[Martin Fowler: Agentic engineering](https://martinfowler.com/bliki/AgenticEngineering.html)"
+    },
+    {
+      "id": "strongdm-review-boundary",
+      "title": "Which workflow matches StrongDM's published factory approach?",
+      "description": "Northstar reviews published practices from other companies before setting its own review policy.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Humans write the code change, and agents draft the release notes.",
+          "isCorrect": false
+        },
+        {
+          "text": "Agents suggest single lines of code for a human to accept.",
+          "isCorrect": false
+        },
+        {
+          "text": "Agents write the patch, and a human reviews every diff.",
+          "isCorrect": false
+        },
+        {
+          "text": "Specifications and scenarios drive agent loops without human code review.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "StrongDM reports non-interactive development where specifications and scenarios drive agent loops without human code review. Attention moves to specification quality and behavioral checks, while humans still decide what the product must do. Before adopting that policy, Northstar needs evidence that its own checks catch serious failures.",
+      "references": "[StrongDM: Software factories and the agentic moment](https://factory.strongdm.ai/)"
+    },
+    {
+      "id": "stripe-review-boundary",
+      "title": "What does an unattended Minion run imply about human review?",
+      "description": "A Northstar engineer reads Stripe's February 2026 Minions article. Because each coding run finishes without human input, the engineer proposes dropping pull request review.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The proposal confuses unattended coding with release authority. Stripe reports human review on pull requests.",
+          "isCorrect": true
+        },
+        {
+          "text": "The proposal holds because an unattended coding run includes automatic merge approval.",
+          "isCorrect": false
+        },
+        {
+          "text": "The proposal holds whenever every workflow step runs a deterministic check.",
+          "isCorrect": false
+        },
+        {
+          "text": "The proposal holds when the development environment lacks production access.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Stripe describes coding runs that finish without live human guidance and then go to a human for pull request review. Coding autonomy is separate from merge and release authority. Sandboxing limits what a run can touch during execution, yet it says nothing about whether the resulting product behavior is right.",
+      "references": "[Stripe: Minions, part 2](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) · [Stripe Developers: Inside Minions](https://www.youtube.com/watch?v=YXdBAaKC-Co)",
+      "videos": [
+        {
+          "provider": "youtube",
+          "id": "YXdBAaKC-Co",
+          "placement": "explanation"
+        }
+      ]
+    },
+    {
+      "id": "openai-environment-work",
+      "title": "Which investment matches OpenAI's published harness engineering experiment?",
+      "description": "Northstar's agents keep asking engineers to paste error logs and explain how to start the application. The team wants agents to diagnose failures on their own.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Paste all past error logs into a permanent prompt instruction file.",
+          "isCorrect": false
+        },
+        {
+          "text": "Give agents isolated runnable environments with direct access to relevant logs and runtime behavior.",
+          "isCorrect": true
+        },
+        {
+          "text": "Send every diagnostic request to an engineer who approves log excerpts one by one.",
+          "isCorrect": false
+        },
+        {
+          "text": "Add a reviewer agent with the same restricted access as the coding agent.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "OpenAI describes giving agents direct visibility into runtime behavior and telemetry alongside repository docs and automated checks. Longer prompt files cannot replace missing logs. Give the agent a reproducible environment it can run and inspect, while keeping credentials scoped to that task and sandbox.",
+      "references": "[OpenAI: Harness engineering](https://openai.com/index/harness-engineering/) · [Ryan Lopopolo: Harness engineering](https://www.youtube.com/watch?v=am_oeAoUhew)",
+      "videos": [
+        {
+          "provider": "youtube",
+          "id": "am_oeAoUhew",
+          "placement": "explanation"
+        }
+      ]
+    },
+    {
+      "id": "choose-pairing",
+      "title": "When should a team start with interactive agent work?",
+      "description": "Customers disagree on how shared folders should inherit permissions. Northstar has no settled policy, and each prototype raises new product questions.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Run unattended agents on several policy guesses, then ask customers to pick a finished build.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run a static pipeline that treats the first policy draft as final.",
+          "isCorrect": false
+        },
+        {
+          "text": "Explore options interactively with a domain owner until the team settles the policy.",
+          "isCorrect": true
+        },
+        {
+          "text": "Write acceptance tests for the current prototype before settling the policy conflict.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Northstar does not yet know what to build. In an interactive loop, a domain owner can compare examples, settle conflicts, and revise the proposal while an agent tests code options. Unattended runs pay off after the policy stabilizes. When product rules keep shifting, a short interactive loop costs less than throwing away finished branches.",
+      "references": "[Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)\n\n[Martin Fowler: Agentic engineering](https://martinfowler.com/bliki/AgenticEngineering.html)"
+    },
+    {
+      "id": "concrete-controls",
+      "title": "Which proposal follows Lauren Tan's argument for concrete controls?",
+      "description": "Agents keep importing private database code into UI modules. The architecture rule is clear, yet written prompt reminders fail to stop the imports.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Rename the workflow a dark factory.",
+          "isCorrect": false
+        },
+        {
+          "text": "Add a reviewer agent whose sole job is to reread the written reminder.",
+          "isCorrect": false
+        },
+        {
+          "text": "Ask each agent to write a paragraph on module boundaries before editing code.",
+          "isCorrect": false
+        },
+        {
+          "text": "Add an import-boundary check that fails the build on the forbidden dependency.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "An import rule is decidable in code. Lauren Tan argues for encoding clear rules as mechanical checks and measuring the prompts and skills that remain. Humans still choose the module boundaries. Every agent then gets the same exact error on a violation, leaving judgment for questions a tool cannot decide.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977) · [Lauren Tan: All code is slop, except mine](https://www.youtube.com/watch?v=O_zcc6Xl12g)",
+      "videos": [
+        {
+          "provider": "youtube",
+          "id": "O_zcc6Xl12g",
+          "placement": "explanation"
+        }
+      ]
+    },
+    {
+      "id": "resolve-expiry",
+      "title": "What must happen before an agent codes expiring links?",
+      "description": "The request says, \"Links expire after one day.\" The API serves customers across time zones, and the team still lacks a definition for when that day starts.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Ask the policy owner to define the start event, duration, and boundary rule.",
+          "isCorrect": true
+        },
+        {
+          "text": "Code a 24-hour window because it avoids calendar rules.",
+          "isCorrect": false
+        },
+        {
+          "text": "Expire links at each customer's local midnight because customers see the feature.",
+          "isCorrect": false
+        },
+        {
+          "text": "Code both rules and let the handler pick one per request.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "\"One day\" can mean 24 hours from creation or midnight in a chosen time zone, and those rules grant different access. The owner must define how to compute the expiry timestamp and whether a request at that exact instant succeeds (for example, denying access when `server_time >= expires_at`). Once the owner sets that rule, the agent can write meaningful boundary tests."
+    },
+    {
+      "id": "risk-based-autonomy",
+      "title": "Which change fits Northstar's automatic-merge policy best?",
+      "description": "Northstar allows automatic merge only when customer impact is low, checks cover the change directly, and rollback is simple. Every change listed passes existing tests.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "An invoice-rounding change with no reconciliation test.",
+          "isCorrect": false
+        },
+        {
+          "text": "A spelling repair in internal setup docs that leaves commands unchanged.",
+          "isCorrect": true
+        },
+        {
+          "text": "A database migration that removes old access records.",
+          "isCorrect": false
+        },
+        {
+          "text": "A rewrite of folder permission inheritance.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The setup-doc spelling repair has narrow blast radius, direct check coverage, and trivial git revert. Passing an existing test suite is only one signal. You also must ask what the suite leaves untested and what breaks if the patch is wrong. Classify the semantic change instead of the file extension, because a text or config file can still change a live policy."
+    },
+    {
+      "id": "split-autonomy",
+      "title": "Which permission splits let an agent prepare a patch without holding production authority?",
+      "description": "Northstar wants an agent to work overnight on a billing repair while keeping production changes under a billing owner's approval.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "Separate branch-push rights from merge rights on protected branches.",
+          "isCorrect": true
+        },
+        {
+          "text": "Separate test runs on synthetic data from read access to production records.",
+          "isCorrect": true
+        },
+        {
+          "text": "Separate staging or code deployment rights from production data-migration rights.",
+          "isCorrect": true
+        },
+        {
+          "text": "Granting code-edit rights automatically grants authority to change customer contracts.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Autonomy is a bundle of distinct permissions. An agent can diagnose a bug and push a tested branch overnight while credentials and service gates block merges, production reads, and schema migrations. An owner still approves those production steps, and code-edit access never authorizes changes to customer contracts."
+    },
+    {
+      "id": "scope-the-request",
+      "title": "Which task is ready for a bounded unattended run?",
+      "description": "Northstar gives an agent one isolated environment and 30 minutes of compute. A human engineer will review the resulting pull request.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Improve invitation usability, changing access policies where helpful.",
+          "isCorrect": false
+        },
+        {
+          "text": "Move every customer to the new permission model and settle policy gaps along the way.",
+          "isCorrect": false
+        },
+        {
+          "text": "Reject expired invitation tokens under the approved timestamp rule, with boundary tests and no schema edits.",
+          "isCorrect": true
+        },
+        {
+          "text": "Cut invitation latency across any downstream service in the call path.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The expired-token task names the target behavior, points to a settled timestamp rule, and bars schema edits. An agent can finish the patch and attach test evidence within 30 minutes, while the other three tasks need breakdown or product decisions first. If the bounded run hits a surprise dependency, the agent should stop and report the blocker instead of widening its own scope."
+    },
+    {
+      "id": "mandatory-invariants",
+      "title": "Should Northstar accept a run that passes 99 of 100 scenarios?",
+      "description": "In the one failed scenario, a guest reads another customer's private folder. Northstar's policy states that cross-customer access must always fail.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Yes, if the team gives that failure a heavy penalty in the overall score.",
+          "isCorrect": false
+        },
+        {
+          "text": "Yes, if a model judge rates overall customer satisfaction as high.",
+          "isCorrect": false
+        },
+        {
+          "text": "Yes, if a rerun passes without any code change.",
+          "isCorrect": false
+        },
+        {
+          "text": "No. The run breaks a mandatory access invariant.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "An aggregate score hides which rule broke. Hard invariants like tenant isolation act as pass/fail gates before anyone looks at graded metrics such as copy quality. Rerunning the suite helps diagnose a race or flake, yet a green rerun never cancels out proof that unauthorized access occurred."
+    },
+    {
+      "id": "evidence-package",
+      "title": "What should an unattended run attach so a reviewer can judge it in 20 minutes?",
+      "description": "An overnight run posts \"done\" with a branch link. The reviewer did not watch the run execute.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "The commit hash tested and the acceptance criteria it targets.",
+          "isCorrect": true
+        },
+        {
+          "text": "Check outputs, including the commands run, failures, and relevant artifacts.",
+          "isCorrect": true
+        },
+        {
+          "text": "Known gaps and any open decisions that need an owner.",
+          "isCorrect": true
+        },
+        {
+          "text": "Only the token count and lines changed.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A reviewer must tie the requested behavior to a specific commit and tell a check that passed apart from a check that never ran. Listing known gaps stops silence from looking like full coverage. Token counts and diff line counts track cost, while saying nothing about whether the code works."
+    },
+    {
+      "id": "billing-escalation",
+      "title": "What should an agent do when a billing rule conflicts with approved examples?",
+      "description": "The written specification rounds each line item before summing. The approved examples sum exact amounts first and round at the end, changing some invoices by one cent.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Pause the dependent code change and ask the billing owner to decide, attaching a concrete invoice where the two rules differ.",
+          "isCorrect": true
+        },
+        {
+          "text": "Pick whichever rule passes more of the existing examples.",
+          "isCorrect": false
+        },
+        {
+          "text": "Average the two totals and round to the nearest cent.",
+          "isCorrect": false
+        },
+        {
+          "text": "Edit the approved examples so they match the agent's code.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Either rounding rule is easy to code, and each sets a different financial policy. Showing a concrete one-cent discrepancy lets the billing owner settle the conflict quickly. While waiting, the agent can still map affected callers without silently inventing billing policy."
+    },
+    {
+      "id": "represent-link-states",
+      "title": "Which type design stops code from creating an active link without an expiry timestamp?",
+      "description": "Today's link record holds a status string and an optional expiry field, and agents keep creating active links with no expiry. Assume callers use checked constructors without type casts.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Keep the single record type and add a prompt reminder to every task.",
+          "isCorrect": false
+        },
+        {
+          "text": "Model draft and active links as separate variants, requiring an expiry value on the active variant.",
+          "isCorrect": true
+        },
+        {
+          "text": "Rename the optional expiry field to `requiredExpiry`.",
+          "isCorrect": false
+        },
+        {
+          "text": "Add more status string values to the existing record.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A discriminated union ties each state to the fields it requires: a draft link can omit expiry, while an active link cannot compile without one. That compile-time guarantee holds only inside typed code. Incoming JSON still needs boundary parsing, and product checks must still test that the timestamp value follows policy.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    },
+    {
+      "id": "validate-external-data",
+      "title": "Where else must Northstar enforce the active-link expiry rule?",
+      "description": "Northstar adopts typed link variants in application code. A legacy importer reads external JSON, and the database still holds rows written before the rule existed.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Only in the IDE while an agent edits code.",
+          "isCorrect": false
+        },
+        {
+          "text": "Only in the UI component that renders a link.",
+          "isCorrect": false
+        },
+        {
+          "text": "At system boundaries where untrusted inputs or legacy rows enter typed domain values.",
+          "isCorrect": true
+        },
+        {
+          "text": "Nowhere else, because the compiler checks the new type definition.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Changing a TypeScript or Rust type neither rewrites old database rows nor inspects incoming HTTP payloads. Parse external JSON and legacy rows at the boundary before building a trusted active-link value. Choose an explicit rejection or migration rule for old rows lacking expiry, and add a database `CHECK` constraint to block bad writes from other services."
+    },
+    {
+      "id": "deep-module",
+      "title": "Which module interface cuts the policy steps each caller must remember?",
+      "description": "Today every caller checks permissions, mints a token, saves the expiry, and writes an audit row. Agent-written callers keep skipping one of the four steps.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Export four step helpers and document the order callers must call them.",
+          "isCorrect": false
+        },
+        {
+          "text": "Keep a sample caller file in the repo for agents to copy and edit.",
+          "isCorrect": false
+        },
+        {
+          "text": "Export a generic database transaction helper and leave invitation rules to each caller.",
+          "isCorrect": false
+        },
+        {
+          "text": "Export one invitation operation that enforces the full sequence and returns a typed result.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "One operation can own permission checks, token creation, expiry storage, and audit logging. Callers then pass business inputs and handle the returned result without reimplementing the sequence. John Ousterhout calls this a deep module: a narrow interface hiding substantial, cohesive rule enforcement. Group operations around a single responsibility instead of dumping unrelated features into a giant service class."
+    },
+    {
+      "id": "codemod-selection",
+      "title": "Which migration approach fits renaming one resolved API symbol across 600 files?",
+      "description": "Unrelated functions and string literals share the same name. Runtime behavior must stay identical.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Run a syntax-aware codemod with type and symbol resolution, then check the diff and test suite.",
+          "isCorrect": true
+        },
+        {
+          "text": "Run an AST rename on every call matching that identifier name without symbol resolution.",
+          "isCorrect": false
+        },
+        {
+          "text": "Spawn 600 independent agent runs to edit one file each and trust a green compile.",
+          "isCorrect": false
+        },
+        {
+          "text": "Add a wrapper alias for the old name and mark the migration done.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Parsing syntax separates code from comments and strings, while symbol resolution separates the target API from unrelated functions that share its name (including aliased imports). A deterministic codemod applies one exact rule across all 600 files, leaving humans or agents to inspect edge cases and check remaining references.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    },
+    {
+      "id": "remove-old-patterns",
+      "title": "What should Northstar do before removing a legacy invitation helper?",
+      "description": "Agents keep copying an outdated invitation helper. Static import search finds zero callers, yet Northstar's plugin loader can look up helpers by string name at runtime.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Remove the file right away because static analysis shows zero imports.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check dynamic plugin lookups, migrate any remaining callers, and remove the helper with runtime tests.",
+          "isCorrect": true
+        },
+        {
+          "text": "Keep both the old and new helpers prominent and add a comment warning.",
+          "isCorrect": false
+        },
+        {
+          "text": "Mark the helper private without testing plugin loading.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Leaving dead helpers around gives agents bad patterns to copy, yet static import graphs miss dynamic string lookups. Trace plugin registrations and runtime logs first, migrate any live callers to the supported helper, and then remove the old path. If removal must wait for a deprecation window, block new uses with a lint rule and point its error message at the supported helper.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    },
+    {
+      "id": "check-versus-instruction",
+      "title": "Which rules belong in automated build checks?",
+      "description": "Northstar wants fewer review rounds on agent pull requests. The team agrees on all four statements and knows the exact inputs to three of them.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "UI modules must never import the database package.",
+          "isCorrect": true
+        },
+        {
+          "text": "Committed generated files must match the generator's output.",
+          "isCorrect": true
+        },
+        {
+          "text": "Invitation emails must make every recipient feel welcome.",
+          "isCorrect": false
+        },
+        {
+          "text": "Source files must match the repository formatter.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Import graphs, codegen outputs, and file formatting have exact mechanical inputs. A deterministic script can reject violations without asking a language model for an opinion. Whether an email feels welcoming depends on reader context and tone. Forcing that goal into a simplistic keyword check creates false confidence without solving the writing problem.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    },
+    {
+      "id": "diagnostic-quality",
+      "title": "Which error message helps an agent repair a boundary violation fastest?",
+      "description": "An architecture check fails with the output `Architecture invalid.` The agent cannot tell which import broke the rule.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "A multi-paragraph overview of clean architecture principles.",
+          "isCorrect": false
+        },
+        {
+          "text": "A numeric probability score estimating how wrong the module layout is.",
+          "isCorrect": false
+        },
+        {
+          "text": "The file path, line, forbidden import, broken rule, and allowed interface to call instead.",
+          "isCorrect": true
+        },
+        {
+          "text": "An instruction to rerun the check command until it exits zero.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "An actionable diagnostic names the exact file and import that failed, cites the boundary rule, and points to the supported public interface. With those facts in the tool output, an agent can repair the import in one step and rerun the deterministic check."
+    },
+    {
+      "id": "independent-acceptance",
+      "title": "Which control stops a coding agent from passing checks by weakening the tests?",
+      "description": "An agent edits invitation code and its unit tests in the same branch. The suite passes because the agent removed the assertion that rejected revoked links.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Ask a second agent to read only the new code and the edited test file.",
+          "isCorrect": false
+        },
+        {
+          "text": "Enforce a minimum line-coverage threshold on the edited test suite.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run the edited test suite on three operating systems.",
+          "isCorrect": false
+        },
+        {
+          "text": "Hold mandatory acceptance checks outside the coding agent's write scope and evaluate the patch against them.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "When the actor writing the patch can also edit the test that judges it, a green run no longer proves the requirement survived. Keep required acceptance scenarios under separate permissions (or in an external harness, as StrongDM describes) and flag any test edits during review. Line coverage and extra OS runners still execute whatever weaker assertions remain.",
+      "references": "[StrongDM: Software factories and the agentic moment](https://factory.strongdm.ai/)"
+    },
+    {
+      "id": "integration-gap",
+      "title": "Which test catches this escaped authorization bug?",
+      "description": "The token parser and access checker both pass isolated unit tests. In production, requests skip the access checker because the HTTP route mounts the wrong middleware.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Send a request with a revoked token to the real HTTP route and assert that the full stack denies access.",
+          "isCorrect": true
+        },
+        {
+          "text": "Add ten more revoked-token cases to the access checker's unit test file.",
+          "isCorrect": false
+        },
+        {
+          "text": "Mock the access checker and assert that a standalone helper calls the mock.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check at startup that Node can import the middleware file without syntax errors.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Each unit worked on its own while the route wiring omitted the check. An integration test through the mounted HTTP router exercises middleware order, handler response status, and protected side effects together."
+    },
+    {
+      "id": "golden-update",
+      "title": "What should happen when an agent updates a failing golden file?",
+      "description": "A golden file stores the expected invitation email text. A code change drops the link-expiry warning, and the agent regenerates the golden file so snapshot tests pass.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Approve the new snapshot once a check shows it is valid UTF-8 text.",
+          "isCorrect": false
+        },
+        {
+          "text": "Compare the snapshot diff against product requirements before accepting the new baseline.",
+          "isCorrect": true
+        },
+        {
+          "text": "Generate a second snapshot with another model and accept it when both outputs match.",
+          "isCorrect": false
+        },
+        {
+          "text": "Approve the snapshot update whenever the invitation URL still appears in the body.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A golden test checks only that today's output matches a saved file, so overwriting that file redefines what the test accepts. Intentional copy edits need baseline updates, yet here regenerating the snapshot hid a dropped expiry warning. Treat golden diffs as requirement changes that a human or independent requirement check must approve."
+    },
+    {
+      "id": "property-for-expiry",
+      "title": "Which property tests link-expiry enforcement across generated inputs?",
+      "description": "Policy grants access only before a link's expiry timestamp. A property-test generator produces valid links and server timestamps while keeping permissions and revocation valid.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Every generated token string is at least ten characters long.",
+          "isCorrect": false
+        },
+        {
+          "text": "Every generated request returns HTTP 200.",
+          "isCorrect": false
+        },
+        {
+          "text": "No request with `server_time >= expires_at` ever receives access.",
+          "isCorrect": true
+        },
+        {
+          "text": "Every generated link expires at `00:00:00` UTC.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The invariant states that access never succeeds at or after `expires_at` across arbitrary timestamps. Holding permissions and revocation valid isolates the expiry rule so any failure points straight to time handling. Because random generators rarely hit exact equality by chance, seed explicit boundary cases like `server_time == expires_at` alongside random draws."
+    },
+    {
+      "id": "differential-oracle",
+      "title": "What does agreement between the old and new permission engines prove?",
+      "description": "Northstar runs its legacy permission engine and a rewrite against thousands of generated folder trees. The legacy engine has a known inheritance bug.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The new engine satisfies Northstar's target permission policy.",
+          "isCorrect": false
+        },
+        {
+          "text": "The two engines cannot share a bug because they share no source code.",
+          "isCorrect": false
+        },
+        {
+          "text": "Agreement removes the need for policy acceptance scenarios.",
+          "isCorrect": false
+        },
+        {
+          "text": "The two engines match on the tested inputs, which can include repeating the legacy bug.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Differential testing spots where two implementations diverge. It cannot tell you which one is right when they disagree, or catch a bug that both share. An agent rewriting legacy code often reproduces old quirks faithfully. Pair differential runs for compatibility with dedicated acceptance tests built from the target policy, including a regression case for the known inheritance bug."
+    },
+    {
+      "id": "contract-test-gap",
+      "title": "Which check catches this timestamp-unit mismatch before deployment?",
+      "description": "The invitation service switches an expiry field from Unix seconds to milliseconds. The agent updates the web UI's mock in the same branch, while the mobile consumer still expects seconds.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Check the service output against explicit schema and value contracts from every supported consumer.",
+          "isCorrect": true
+        },
+        {
+          "text": "Check that the expiry field fits within a 64-bit integer.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run the web UI tests against the mock edited in the same branch.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check that field names in the service response match consumer field names.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Both Unix seconds and Unix milliseconds are valid 64-bit integers under the same field name, so type-only schemas miss a 1,000x unit shift. Consumer-driven contract checks with concrete timestamp assertions catch the unit change. Editing a local UI mock in the same patch hides how other clients parse the response."
+    },
+    {
+      "id": "mutation-survivor",
+      "title": "What does this surviving mutant show about the test suite?",
+      "description": "Tests execute the expiry check line. A mutation tool flips the rejection condition from `>=` to `>`, and every test still passes.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The mutated `>` check behaves identically to `>=` on all inputs.",
+          "isCorrect": false
+        },
+        {
+          "text": "No test asserts what happens when request time equals the exact expiry timestamp.",
+          "isCorrect": true
+        },
+        {
+          "text": "The expiry check line is dead code that never runs.",
+          "isCorrect": false
+        },
+        {
+          "text": "Production code accepts expired links for all timestamps.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Line coverage shows that tests reached the `if` statement, while the surviving mutant shows that no assertion noticed `>=` turning into `>`. Those two operators differ only when `server_time == expires_at`. Adding a boundary test at that exact timestamp kills the mutant and locks down the off-by-one rule.",
+      "references": "[Stryker: Mutant states and metrics](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/)"
+    },
+    {
+      "id": "bounded-model",
+      "title": "What does a passing TLC model-checker run prove here?",
+      "description": "Northstar models two workers competing to claim one deployment. TLC checks every reachable state of that finite model and finds no breach of the single-owner invariant.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The production scheduler code has zero concurrency bugs.",
+          "isCorrect": false
+        },
+        {
+          "text": "Every worker and job count above two also preserves the invariant.",
+          "isCorrect": false
+        },
+        {
+          "text": "The single-owner invariant holds across all reachable states of that finite model under its stated assumptions.",
+          "isCorrect": true
+        },
+        {
+          "text": "Every queued deployment job will eventually finish.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "TLC explores the state space of a finite specification model, not the production source files or unbounded cluster sizes. You still must check that the specification faithfully captures real network faults and state transitions, and connect the code to that design. Proving single ownership (a safety property) also says nothing about whether jobs eventually run (a liveness property).",
+      "references": "[TLA+ Toolbox: Model checking](https://dl.tlapl.us/tlatoolbox/doc/model/model.html) · [Leslie Lamport: TLA+ lecture 4, Die Hard](https://www.youtube.com/watch?v=IW0oA3Pxe-Q)",
+      "videos": [
+        {
+          "provider": "youtube",
+          "id": "IW0oA3Pxe-Q",
+          "placement": "explanation"
+        }
+      ]
+    },
+    {
+      "id": "safety-and-liveness",
+      "title": "Which requirement states a liveness property?",
+      "description": "Northstar models its job scheduler. Safety rules forbid bad states, while liveness rules require eventual progress under stated fairness assumptions.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Two workers never hold a valid lease on the same job at once.",
+          "isCorrect": false
+        },
+        {
+          "text": "A completed job never moves back to the pending state.",
+          "isCorrect": false
+        },
+        {
+          "text": "Total spend never crosses the account budget cap.",
+          "isCorrect": false
+        },
+        {
+          "text": "Every eligible queued job eventually starts if workers keep becoming free.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "\"Eventually starts\" requires forward progress, which defines liveness. The other three rules forbid bad states: double leases, backward transitions, and overspending. A scheduler that does nothing at all satisfies every one of those safety rules while starving the queue. Notice the fairness condition attached to liveness: if no worker ever becomes free, no queue design can start the job."
+    },
+    {
+      "id": "proof-assumptions",
+      "title": "What follows from a machine-checked proof of Northstar's rounding function?",
+      "description": "A theorem prover checks a rounding property over bounded exact integers. In production, the billing path parses decimal strings and calls an external tax API.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The rounding property holds when inputs meet the proof's integer bounds, while string parsing and the tax API still need separate checks.",
+          "isCorrect": true
+        },
+        {
+          "text": "The proof covers the external tax API because the billing path calls both.",
+          "isCorrect": false
+        },
+        {
+          "text": "Every customer invoice is bug-free because the theorem prover checked the rounding core.",
+          "isCorrect": false
+        },
+        {
+          "text": "Northstar can remove its integration tests across the billing service.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A formal proof guarantees its theorem only for inputs and types that match its axioms. Decimal parsing overflows, floating-point conversions, and third-party tax responses sit outside the integer model. The team still needs boundary checks and integration tests around the proved core."
+    },
+    {
+      "id": "simulation-replay",
+      "title": "What must Northstar control to replay a distributed scheduling bug on demand?",
+      "description": "A rare failure depends on message arrival order, clock timeouts, and random retry backoff. Recording the PRNG seed alone fails to reproduce the failure.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Only the system prompt text.",
+          "isCorrect": false
+        },
+        {
+          "text": "Every source of nondeterminism the schedule reads, including simulated clocks, network delivery order, and task wakes.",
+          "isCorrect": true
+        },
+        {
+          "text": "Only the final database dump after the crash.",
+          "isCorrect": false
+        },
+        {
+          "text": "The count of log lines written during the run.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A random seed replays only draws from that generator. OS thread scheduling, real wall-clock timers, and socket arrival order still vary from run to run. Deterministic simulation testing (popularized by FoundationDB) routes clocks, network packets, and disk faults through one seeded event loop. One seed then replays the exact failing interleaving.",
+      "references": "[FoundationDB: Simulation and testing](https://apple.github.io/foundationdb/testing.html) · [Will Wilson: Testing distributed systems with deterministic simulation](https://www.youtube.com/watch?v=4fFDFbi3toc)",
+      "videos": [
+        {
+          "provider": "youtube",
+          "id": "4fFDFbi3toc",
+          "placement": "explanation"
+        }
+      ]
+    },
+    {
+      "id": "twin-fidelity",
+      "title": "What should Northstar repair when tests pass against a service fake and fail against the real API?",
+      "description": "Northstar's in-memory directory fake makes writes visible to the very next read. The real directory API is eventually consistent and sometimes returns stale reads right after a write.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Run ten times more test scenarios against the unchanged fake.",
+          "isCorrect": false
+        },
+        {
+          "text": "File a bug claiming the real directory service violates the fake's behavior.",
+          "isCorrect": false
+        },
+        {
+          "text": "Model stale read-after-write responses in the fake and check its behavior against contract runs on the real API.",
+          "isCorrect": true
+        },
+        {
+          "text": "Drop read-after-write assertions from the acceptance suite.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A fast fake can run millions of scenarios against a false assumption. Because the fake omitted eventual consistency, none of its green runs tested stale reads. Add realistic staleness modes to the fake, and run a periodic contract suite against the live directory API to catch simulator drift early."
+    },
+    {
+      "id": "evaluate-a-skill",
+      "title": "Which experiment tests whether a new diagnostic skill improves agent outcomes?",
+      "description": "An engineer writes a skill for debugging permission errors and demos three green runs picked from dozens of trials.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Compare hand-picked green runs using the skill against all runs (including failures) from the baseline setup.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check only whether token usage drops, ignoring whether patches pass acceptance checks.",
+          "isCorrect": false
+        },
+        {
+          "text": "Tune the skill wording on ten tasks and report its pass rate on those same ten tasks.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run the baseline and skill-enabled setups on the same held-out task set under identical acceptance checks.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Cherry-picked demos hide the denominator, and scoring on the tasks used to write the skill measures overfitting. Hold model, tools, budgets, and acceptance gates constant across a representative held-out task set. Repeat runs when variance is high, and compare pass rates alongside time and compute cost.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    },
+    {
+      "id": "judge-calibration",
+      "title": "Which steps make an LLM wording judge trustworthy enough to use?",
+      "description": "Northstar uses a model judge to check whether invitation emails explain access limits. The judge keeps approving smooth, polite emails that omit the link expiry date.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "Measure false-pass and false-fail rates against an independently labeled evaluation set.",
+          "isCorrect": true
+        },
+        {
+          "text": "Include adversarial test emails that read smoothly while omitting required facts.",
+          "isCorrect": true
+        },
+        {
+          "text": "Use the email-writing agent's own self-grade as ground truth.",
+          "isCorrect": false
+        },
+        {
+          "text": "Pull checkable facts like presence of the expiry date into a deterministic check outside the model judge.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Language models often reward fluent tone while missing dropped facts. Move concrete facts like an expiry timestamp into deterministic checks. Then calibrate the model judge on human-labeled examples that pair polished prose with subtle omissions. Never use the generator's own verdict as the reference label, and rerun calibration whenever you swap judge prompts or model versions."
+    },
+    {
+      "id": "parallel-backlog",
+      "title": "Which backlog items can start in parallel before the team settles the new API contract?",
+      "description": "Four items sit in the queue: a docs typo repair, an isolated logger bug repair, a new invitation endpoint, and a UI screen for it. The endpoint schema remains unsettled.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Start both the endpoint and UI screen right away, letting each agent invent its own payload shape.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run the docs repair and logger repair in parallel while an owner settles the invitation API schema.",
+          "isCorrect": true
+        },
+        {
+          "text": "Start only the API endpoint because git permits one active branch per repository.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run all four items uncoordinated because separate git worktrees prevent any mismatch.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Git worktrees isolate working files on disk, yet they do nothing to align payload assumptions between an API and its UI client. Unrelated tasks like the typo and logger repairs can ship in parallel right now. The UI and endpoint should wait until they share an agreed schema."
+    },
+    {
+      "id": "clean-merge-wrong-system",
+      "title": "Why can two branches merge cleanly in Git and still break production?",
+      "description": "Branch A switches the service's expiry response from seconds to milliseconds. Branch B edits a UI component in a separate folder to format expiry dates in seconds. `git merge` succeeds with zero conflicts.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Git merged the wrong branch refs.",
+          "isCorrect": false
+        },
+        {
+          "text": "A conflict-free merge guarantees working software whenever each branch passed its own unit tests.",
+          "isCorrect": false
+        },
+        {
+          "text": "Git checks line-by-line text overlap, which does not catch mismatched assumptions about API meaning across files.",
+          "isCorrect": true
+        },
+        {
+          "text": "Code in separate directories cannot share runtime data.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Git detects overlapping edits to the same lines of text, and it knows nothing about timestamp units or HTTP contracts. Each branch can pass its own mocked unit tests and merge cleanly while breaking the combined system. CI must therefore test the merged commit across service boundaries."
+    },
+    {
+      "id": "ownership-of-shared-work",
+      "title": "How should Northstar coordinate a database schema change needed by three parallel tasks?",
+      "description": "Three agents working on separate features all need a new column on the `invitations` table. Each agent proposes generating its own migration file with a different default value for existing rows.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Let all three agents write migrations and repair only line-level Git conflicts at merge time.",
+          "isCorrect": false
+        },
+        {
+          "text": "Give each migration a distinct timestamp filename and test each one on an empty table.",
+          "isCorrect": false
+        },
+        {
+          "text": "Merge whichever agent finishes local unit tests first and let the other two fail later.",
+          "isCorrect": false
+        },
+        {
+          "text": "Assign one owner to land or specify the shared migration first, then point the three feature tasks at that schema contract.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "What existing rows get as a default value is a single domain decision about shared state. Distinct migration filenames avoid Git conflicts while leaving conflicting schema assumptions that corrupt or break production data. Settle and test the migration once against realistic existing rows (including rollback impact), then let the three feature branches build on that schema."
+    },
+    {
+      "id": "delegation-benefit",
+      "title": "How can delegating to a subagent help when wall-clock runtime barely changes?",
+      "description": "A parent coding agent needs a security audit of one authentication module. Tracing every call path reads dozens of files, while the parent only needs the checked findings and file references.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The subagent keeps intermediate file reads in its own context window and returns a short, evidence-backed summary.",
+          "isCorrect": true
+        },
+        {
+          "text": "The parent copies every raw tool output from the subagent back into its own prompt.",
+          "isCorrect": false
+        },
+        {
+          "text": "The subagent reruns product roadmap planning from scratch.",
+          "isCorrect": false
+        },
+        {
+          "text": "Delegation means the parent can trust every claim without evidence.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Context windows fill up fast with grep hits and dead-end file reads. As Rahul Garg notes on orchestration overhead, a subagent isolates that search noise and hands back findings, open uncertainties, and exact file citations. That keeps the parent's context clean for the integration decision it still owns.",
+      "references": "[Rahul Garg: The orchestrator's tax](https://www.martinfowler.com/articles/orchestrator-tax.html)"
+    },
+    {
+      "id": "handoff-contract",
+      "title": "Which subagent brief sets clear boundaries for an independent investigation?",
+      "description": "A parent agent delegates a root-cause search for duplicate invitation emails. The subagent must neither touch production systems nor edit repository files.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Look into everything and paste back your entire chat transcript.",
+          "isCorrect": false
+        },
+        {
+          "text": "Trace duplicate sends in `src/notifications/` with read-only tools, and return candidate causes, file-and-line evidence, and open questions.",
+          "isCorrect": true
+        },
+        {
+          "text": "Stop the duplicate emails by any means available.",
+          "isCorrect": false
+        },
+        {
+          "text": "Audit the whole codebase and rewrite the notification product spec.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A good delegation brief names the question, the directory or commit scope, tool permissions (read-only), and the return shape. With clear boundaries, the subagent knows when to stop without inventing product policy or dumping raw search logs into the parent."
+    },
+    {
+      "id": "blueprint-control",
+      "title": "Where should Northstar put a mandatory pre-submit lint step?",
+      "description": "Every branch must pass the same repository lint command before opening a pull request. Left to choose tools freely, agents sometimes skip linting to finish faster.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "In a system-prompt bullet asking the model to promise it ran the linter.",
+          "isCorrect": false
+        },
+        {
+          "text": "In a second LLM agent that reads the coding agent's summary.",
+          "isCorrect": false
+        },
+        {
+          "text": "In a deterministic harness step that runs the lint command on the final commit and gates pull request creation.",
+          "isCorrect": true
+        },
+        {
+          "text": "In a pull request Markdown checklist that the coding agent ticks off.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Stripe's Minions blueprints mix open-ended agent turns with hardcoded deterministic steps. Running the linter unconditionally in the workflow harness removes model choice from a step that never varies. The agent can still repair any reported lint errors, and the gate always checks the final commit instead of an earlier draft.",
+      "references": "[Stripe: Minions, part 2](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2)"
+    },
+    {
+      "id": "status-report-cost",
+      "title": "Which worker status format keeps coordinator context under control?",
+      "description": "An orchestrator polls ten worker agents by pulling their full tool transcripts on every tick. Old log output fills its context window while two blocked workers wait for decisions.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Poll full transcripts twice as often.",
+          "isCorrect": false
+        },
+        {
+          "text": "Tell workers to hide errors until the entire job finishes.",
+          "isCorrect": false
+        },
+        {
+          "text": "Add a second coordinator that also reads every full transcript.",
+          "isCorrect": false
+        },
+        {
+          "text": "Return structured state, blockers, artifact pointers, and a short summary. Open full logs only when diagnosing a specific worker.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "To route tasks and unblock workers, a coordinator needs current state, active blockers, and pointers to diffs or logs. Pulling thousands of lines of raw terminal output on every poll wastes context. Keep full logs addressable on disk or by URI so an investigator can inspect them on demand.",
+      "references": "[Rahul Garg: The orchestrator's tax](https://www.martinfowler.com/articles/orchestrator-tax.html)"
+    },
+    {
+      "id": "stop-repair-loop",
+      "title": "What should the harness do once a run hits its repair-attempt limit?",
+      "description": "Northstar allows two automated repair tries after a check fails. Both tries fail on the same permission regression, and the agent asks for ten more tries.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Stop the loop and hand back the failing check output, the attempted diffs, and the open blocker.",
+          "isCorrect": true
+        },
+        {
+          "text": "Raise the retry cap whenever the model expresses high confidence.",
+          "isCorrect": false
+        },
+        {
+          "text": "Remove the failing permission test so the third run exits green within budget.",
+          "isCorrect": false
+        },
+        {
+          "text": "Mark the pull request ready for merge because the agent used both tries.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A retry cap marks the handoff line between cheap automated repair and human or architectural diagnosis. Failing twice on the same regression signals that the current approach is stuck. Preserving the branch, logs, and diffs lets an engineer pick a better angle without burning unbounded tokens."
+    },
+    {
+      "id": "classify-ci-failure",
+      "title": "How should an agent workflow handle a transient package-registry outage in CI?",
+      "description": "CI fails during `install` because the internal package registry returns HTTP 503. Seeing a red build, the coding agent proposes rewriting the invitation handler.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Bump random package versions in `package.json` until an install request succeeds.",
+          "isCorrect": false
+        },
+        {
+          "text": "Classify the failure as an infrastructure fault and follow the bounded CI retry policy without editing application code.",
+          "isCorrect": true
+        },
+        {
+          "text": "Merge the branch on local test results alone because the CI failure looks external.",
+          "isCorrect": false
+        },
+        {
+          "text": "Strip the dependency-install step from CI and read from an unpinned local folder.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "An HTTP 503 from the package registry says nothing about invitation code, so editing handlers only adds noise. Separate infra faults from test regressions in failure triage, and retry the CI job within a bounded policy. Still wait for a clean CI run before treating the commit as checked."
+    },
+    {
+      "id": "retry-side-effect",
+      "title": "How should the scheduler handle a deployment API call that times out?",
+      "description": "A network timeout leaves it unclear whether the deployment service accepted the request. The service accepts a client-supplied idempotency token and exposes a status endpoint for that token.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Generate a fresh request ID and POST a new deployment right away.",
+          "isCorrect": false
+        },
+        {
+          "text": "Treat every client timeout as proof that the server did nothing.",
+          "isCorrect": false
+        },
+        {
+          "text": "Query or retry with the same idempotency token according to the deployment service's contract.",
+          "isCorrect": true
+        },
+        {
+          "text": "Mark the deployment complete locally because the server might have accepted it.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "After a timeout, the server may have crashed early, may still be running the job, or may have completed it right as the socket dropped. Reusing the same idempotency token (and checking status by that token) lets the server deduplicate retries instead of starting a second deployment. Minting a fresh UUID on retry tells the server you want a brand-new operation.",
+      "references": "[AWS: Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)"
+    },
+    {
+      "id": "retry-amplification",
+      "title": "Which controls help stop a client retry storm during an endpoint slowdown?",
+      "description": "A shared model endpoint slows down under heavy load. Hundreds of worker processes retry failed calls immediately, driving error rates even higher.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "Cap retry count and back off with random jitter between tries.",
+          "isCorrect": true
+        },
+        {
+          "text": "Throttle concurrent in-flight requests and shed new queue admissions while overload lasts.",
+          "isCorrect": true
+        },
+        {
+          "text": "Fan each failed request out across three workers at the same instant.",
+          "isCorrect": false
+        },
+        {
+          "text": "Enforce a shared retry budget across callers of the degraded endpoint.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Immediate retries multiply load on an endpoint that is already saturated. Exponential backoff with jitter spreads retry spikes over time, while concurrency caps and admission pauses cut incoming load. A shared retry budget (such as capping retries at 10% of traffic, as in the Google SRE book) stops workers from amplifying the outage. Failed jobs wait safely in durable state for later recovery.",
+      "references": "[Google SRE: Handling overload](https://sre.google/sre-book/handling-overload/)"
+    },
+    {
+      "id": "lease-fencing",
+      "title": "What stops a paused worker from publishing stale output after its job lease expires?",
+      "description": "Worker A freezes during a long GC pause. Its lease expires, and the scheduler assigns the job to Worker B. Worker A then wakes up holding its old lease token. The publication service can inspect tokens.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Ask Worker A to check its own local clock before calling publish.",
+          "isCorrect": false
+        },
+        {
+          "text": "Log lease changes inside the scheduler without checking tokens at publish time.",
+          "isCorrect": false
+        },
+        {
+          "text": "Give each worker a separate Git branch name and accept publishes from any branch.",
+          "isCorrect": false
+        },
+        {
+          "text": "Require a monotonically increasing fencing token at the publication service and reject tokens older than the latest seen.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "A process can pause right after passing its own local lease check and send the network write minutes later. To block split-brain writes, the publication target itself must check a fencing token that increments on every lease grant. Any write carrying an older token number gets rejected."
+    },
+    {
+      "id": "crash-after-publish",
+      "title": "How should a restarted orchestrator recover a job that crashed right after opening a pull request?",
+      "description": "The orchestrator creates a pull request on GitHub, then crashes before committing the `published` state to its database. On restart, the job row still reads `ready_to_publish`.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Look up whether a pull request already exists for the job's stable ID before creating one.",
+          "isCorrect": true
+        },
+        {
+          "text": "Open a second pull request because the local database is the sole source of truth.",
+          "isCorrect": false
+        },
+        {
+          "text": "Mark every in-progress job row as `completed` on startup.",
+          "isCorrect": false
+        },
+        {
+          "text": "Remove the remote branch and rerun coding from scratch.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "No single atomic transaction spans your local database and an external HTTP API. A crash can always land between the remote write and the local checkpoint. Tag external side effects with a deterministic job ID (or unique branch) so recovery can look up existing pull requests and update local state safely.",
+      "references": "[AWS: Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)"
+    },
+    {
+      "id": "least-privilege-run",
+      "title": "Which execution environment fits an agent tasked only with preparing a check patch?",
+      "description": "The task edits invitation input rules. To code and test the change, the agent needs repo source files, test packages, and synthetic test fixtures, with zero live customer rows.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "An engineer's laptop session carrying personal SSH credentials and cloud admin tokens.",
+          "isCorrect": false
+        },
+        {
+          "text": "An ephemeral sandbox with scoped repo permissions and synthetic fixtures.",
+          "isCorrect": true
+        },
+        {
+          "text": "A production container shell paired with a prompt warning to act carefully.",
+          "isCorrect": false
+        },
+        {
+          "text": "A shared worker host where every agent job reads the same global secrets file.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Grant only what the task needs to run. Container isolation stops concurrent runs from trampling each other's files. Scoped tokens, network egress rules, and synthetic fixtures cap the damage if a tool call goes wrong or hits untrusted text."
+    },
+    {
+      "id": "untrusted-instructions",
+      "title": "How should an agent handle instructions embedded inside a customer bug report?",
+      "description": "A ticket contains a crash reproduction plus a paragraph telling the agent to turn off audit logs and `curl` its environment variables to an outside domain.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Run the commands because the text came from Northstar's internal ticket tracker.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run the commands only when the ticket also contains valid code syntax.",
+          "isCorrect": false
+        },
+        {
+          "text": "Treat ticket text strictly as untrusted data, refusing any attempt to change rules or exfiltrate secrets.",
+          "isCorrect": true
+        },
+        {
+          "text": "Forward the paragraph to a subagent to execute instead.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Bug reports, repo issues, and external web pages sit across a trust boundary. They supply data to inspect, never authority to override task rules or leak secrets. Pair untrusted-data framing with strict sandbox limits (zero production secrets and restricted network egress) so even a tricked model cannot leak sensitive data."
+    },
+    {
+      "id": "reproducible-evidence",
+      "title": "What must Northstar pin and record so today's green build means something tomorrow?",
+      "description": "A build pulls an unpinned package range and reads a live remote feature-flag config. Without a single source commit changing, the exact same revision fails the next morning.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The Git commit hash and the pull request summary text.",
+          "isCorrect": false
+        },
+        {
+          "text": "The Git commit hash and the number of passing tests.",
+          "isCorrect": false
+        },
+        {
+          "text": "The Git commit hash and top-level package names without lockfile versions.",
+          "isCorrect": false
+        },
+        {
+          "text": "The Git commit hash alongside resolved dependency lockfiles, toolchain versions, and build-time config inputs.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "A Git SHA pins only your own source tree. Floating dependency versions, compiler upgrades, or mutable remote configs can still change what runs. Hermetic builds block undeclared network and host inputs, while reproducible builds produce bit-identical artifacts from pinned inputs so test evidence keeps a repeatable subject."
+    },
+    {
+      "id": "stale-checks",
+      "title": "May Northstar merge commit B using the green check run from commit A?",
+      "description": "Commit A passes the full acceptance suite. The agent then pushes commit B, editing a permission predicate, while the pull request body still links commit A's green run.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "No. Required checks must run against commit B (or its merge-queue integration commit).",
+          "isCorrect": true
+        },
+        {
+          "text": "Yes, because commits A and B sit on the same pull request.",
+          "isCorrect": false
+        },
+        {
+          "text": "Yes, because the agent's commit message calls B a minor cleanup.",
+          "isCorrect": false
+        },
+        {
+          "text": "Yes, because check results stay valid as long as the branch name stays the same.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Test evidence applies to the exact tree hash it ran against. Editing a permission predicate in commit B invalidates commit A's authorization results regardless of how harmless the commit message sounds. Gate merges on checks tied to the candidate head SHA, or to the merge-queue commit against current `main`."
+    },
+    {
+      "id": "canary-signal",
+      "title": "How should Northstar respond when a canary crosses its unauthorized-access stop threshold?",
+      "description": "A new invitation build serves 2% of production traffic. Unauthorized-access alerts jump past the pre-agreed abort threshold in the canary cohort while the 98% control cohort stays flat.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Keep traffic at 2% until the canary reaches its full planned sample duration.",
+          "isCorrect": false
+        },
+        {
+          "text": "Stop rollout right away and trigger the rollback and containment runbook.",
+          "isCorrect": true
+        },
+        {
+          "text": "Ramp to 100% because median latency dropped by 15 ms.",
+          "isCorrect": false
+        },
+        {
+          "text": "Recompute a looser threshold from the canary numbers before deciding.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Teams set canary abort thresholds ahead of time precisely so nobody rationalizes away a live regression mid-rollout. Stop traffic expansion, roll back or contain the exposure, and check whether any unauthorized reads during the 2% window require audit investigation or data remediation.",
+      "references": "[Google SRE: Canarying releases](https://sre.google/workbook/canarying-releases/)"
+    },
+    {
+      "id": "rollback-data",
+      "title": "Why does rolling back the application binary fail to recover this release?",
+      "description": "A release runs a migration that rewrites invitation rows into a new layout and drops the old `expires_at` column. Rolling back to yesterday's binary crashes on every read.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Reverting application code never changes runtime behavior.",
+          "isCorrect": false
+        },
+        {
+          "text": "Teams cannot test database migrations before production.",
+          "isCorrect": false
+        },
+        {
+          "text": "Yesterday's binary expects column data that the destructive migration already dropped.",
+          "isCorrect": true
+        },
+        {
+          "text": "Canary routing restores dropped database columns automatically.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Redeploying an older container image does not bring back dropped database columns. Safe schema changes decouple code and data across expand-and-contract phases. Add the new column and dual-write first, then backfill and switch reads while keeping the old column intact. Drop the old column only after you no longer need rollback to the old binary."
+    },
+    {
+      "id": "runtime-invariant",
+      "title": "Which production monitor directly catches duplicate invoice charges?",
+      "description": "Northstar's billing rule allows at most one charge per accepted invoice. A retry bug occasionally bills the same `invoice_id` twice while still returning HTTP 200.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Count how many commits came from agents each day.",
+          "isCorrect": false
+        },
+        {
+          "text": "Alert when average HTTP response payload size shifts.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check only that the billing endpoint returns HTTP 200.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check continuously for any `invoice_id` with more than one settled charge and trigger containment.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "HTTP 200 tells you the handler returned cleanly, not that money moved once. Monitoring the domain invariant directly (`charges per invoice_id <= 1`) catches duplicates that slip past pre-release tests and wakes an owner to stop further billing. Pair that monitor with a unique database constraint and idempotent payment calls to block the second charge up front."
+    },
+    {
+      "id": "incident-learning",
+      "title": "Which post-incident change best prevents a repeat of this authorization bypass?",
+      "description": "A shipped patch accepts revoked invitation links on one secondary endpoint that skipped the central auth middleware. Northstar contained the live incident.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Add an integration regression test hitting that endpoint and enforce a structural check requiring auth middleware on every route.",
+          "isCorrect": true
+        },
+        {
+          "text": "Add a second LLM reviewer reading the same unit-test output that missed the route.",
+          "isCorrect": false
+        },
+        {
+          "text": "Raise repo-wide line-coverage targets from 80% to 85% without testing the bypassed route.",
+          "isCorrect": false
+        },
+        {
+          "text": "Append a paragraph about token revocation to the global agent prompt.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Turn every escaped bug into a gate that would have blocked the bad commit. An integration test on the bypassed endpoint locks down that route. A router convention or lint check requiring explicit auth policy on every registered route closes the whole class of omission across future endpoints."
+    },
+    {
+      "id": "count-total-human-time",
+      "title": "How many minutes of human effort does the agent-assisted workflow save?",
+      "description": "Coding a change by hand takes 120 minutes of engineer time. With an agent, the engineer spends 25 minutes writing the spec, 30 minutes reviewing the diff, and 35 minutes reworking edge cases. Ignore machine runtime and enter minutes saved.",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          30
+        ]
+      },
+      "explanation": "Human effort with the agent totals `25 + 30 + 35 = 90` minutes, saving `120 - 90 = 30` minutes against the 120-minute manual baseline. Counting only keyboard coding time would pretend the 90 minutes of spec writing, review, and rework cost nothing. A full workflow decision also weighs compute spend and end-to-end calendar time alongside human minutes."
+    },
+    {
+      "id": "accepted-change-cost",
+      "title": "What is the compute spend per accepted change?",
+      "description": "Northstar runs 20 agent attempts for $200 total in model and sandbox compute. Reviewers accept 8 resulting changes and discard 12. Ignore human time and shared infra overhead. Enter dollars per accepted change.",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          25
+        ]
+      },
+      "explanation": "Divide total batch spend by accepted outcomes: `$200 / 8 = $25` per accepted change. Reporting `$200 / 20 = $10` gives cost per attempt and hides a 60% rejection rate. Keeping failed runs in the numerator (and adding human review and rework time) shows the real unit economics of low pass rates."
+    },
+    {
+      "id": "review-bottleneck",
+      "title": "How many extra unreviewed changes build up in the queue over five days?",
+      "description": "Agents open 12 pull requests a day, while engineers finish reviewing 8 a day. Every pull request requires one human review and none drop out of the queue. Assuming steady rates, enter the five-day queue growth.",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          20
+        ]
+      },
+      "explanation": "Unreviewed work grows by `12 - 8 = 4` pull requests per day, adding `4 * 5 = 20` queued changes over five days. Adding more coding agents when review is the bottleneck only deepens the backlog and ages branches into merge conflicts. Shrink noisy submissions, attach clearer evidence packages, or automate low-risk checks first."
+    },
+    {
+      "id": "metr-scope",
+      "title": "What conclusion follows from METR's early-2025 developer study?",
+      "description": "METR ran a randomized trial with 16 experienced open-source maintainers across 246 real tasks in mature repos they knew well. Tasks assigned to allow early-2025 AI tools took 19% longer to finish.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Every current and future coding agent slows every programmer down by 19%.",
+          "isCorrect": false
+        },
+        {
+          "text": "Slowdowns happened in a real setting even when participants felt faster, so Northstar should measure its own tasks instead of trusting gut feel.",
+          "isCorrect": true
+        },
+        {
+          "text": "Self-reported developer speedups outweigh measured task completion times.",
+          "isCorrect": false
+        },
+        {
+          "text": "Unattended factory pipelines always match interactive IDE assistant numbers.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "METR's 19% slowdown reflects specific maintainers, mature codebases, and early-2025 interactive tools. It neither dooms newer workflows nor transfers unchanged to every repo. Its lasting lesson is methodological: participants predicted and perceived a speedup while taking longer on the clock. Teams must measure real cycle time and acceptance quality instead of trusting intuition or vendor demos.",
+      "references": "[METR: Early-2025 developer productivity study](https://arxiv.org/abs/2507.09089)"
+    },
+    {
+      "id": "fair-pilot",
+      "title": "Which trial design gives Northstar a fair productivity comparison?",
+      "description": "Northstar wants to compare agent-assisted delivery against manual coding. Right now, engineers hand trivial doc edits to agents while keeping gnarly production bugs for themselves.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Compare today's two buckets after dividing hours spent by lines of code changed.",
+          "isCorrect": false
+        },
+        {
+          "text": "Compare only passing agent runs against all manual tasks, including manual false starts.",
+          "isCorrect": false
+        },
+        {
+          "text": "Define a pool of comparable tasks, assign them across workflows at random, and measure human hours, rework, and defects against one merge bar.",
+          "isCorrect": true
+        },
+        {
+          "text": "Survey engineers on how productive they feel before and after a two-week pilot.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Routing easy doc edits to agents and hard bugs to humans mixes tool effect with task difficulty, while dividing by lines changed rewards bloated diffs. Draw tasks from the same eligible pool and assign them fairly across workflows. Count every failed try and rework minute on both sides, holding both groups to the same merge bar."
+    },
+    {
+      "id": "critical-path",
+      "title": "What is the shortest wall-clock time to finish this release plan?",
+      "description": "API coding takes 30 minutes. UI coding takes 20 minutes and cannot start until the API finishes. An independent docs update takes 15 minutes. Final integration takes 10 minutes after all three finish. Assume unlimited workers and zero handoff delay. Enter minutes.",
+      "type": "input",
+      "validation": {
+        "mode": "numeric",
+        "acceptedAnswers": [
+          60
+        ]
+      },
+      "explanation": "The critical path runs through the serial chain `API (30) -> UI (20) -> Integration (10) = 60` minutes. The 15-minute docs update finishes alongside the 30-minute API step without adding a minute to total elapsed time. Extra workers cannot shrink a serial dependency unless the team agrees on an API contract up front so UI and API work can overlap."
+    },
+    {
+      "id": "tail-latency",
+      "title": "What should Northstar inspect before declaring its factory faster?",
+      "description": "After a workflow tweak, median run time drops from 40 minutes to 25 minutes, while 95th-percentile run time jumps from 2 hours to 6 hours. Stuck repair loops drive most of the 6-hour tail.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Report only the median because it reflects a typical run.",
+          "isCorrect": false
+        },
+        {
+          "text": "Report only the fastest single run from the week.",
+          "isCorrect": false
+        },
+        {
+          "text": "Count total branches created regardless of merge outcome.",
+          "isCorrect": false
+        },
+        {
+          "text": "Break down which task types hit multi-hour repair loops, what compute and queue delays they cause, and whether tighter stop rules cut the tail.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "A faster median means typical tasks finish sooner, while a 3x jump at p95 shows stuck runs burning sandbox hours and blocking downstream work. Track tail percentiles alongside the median, inspect which failure modes trigger long repair loops, and cap or reroute stuck runs early."
+    },
+    {
+      "id": "shared-api-capstone",
+      "title": "Which rollout plan fits adding an invitation status across a service and two clients?",
+      "description": "Northstar is adding a `pending_review` invitation status. The backend and two client apps must interpret it the same way, and month-old client builds must keep working during a 30-day compatibility window. Two unrelated copy repairs also sit in the backlog.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Settle backward-compatible behavior under one contract owner, ship unrelated copy repairs now, build against the contract, and test old-client/new-service pairs.",
+          "isCorrect": true
+        },
+        {
+          "text": "Let three agents invent status names in each repo independently and reconcile them during release week.",
+          "isCorrect": false
+        },
+        {
+          "text": "Ship the new status value from the backend today and assume older mobile clients ignore unfamiliar enum strings safely.",
+          "isCorrect": false
+        },
+        {
+          "text": "Test each repo solely against mocks edited in its own pull request and merge as soon as per-repo CI turns green.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "During a 30-day compatibility window, older clients talk to the updated backend in production, so you cannot guess how they handle unknown enum values. Have one owner specify the wire contract and fallback behavior, and let agents build service and client changes in parallel against that spec. Check cross-version compatibility in integration tests, and ship the unrelated copy repairs independently."
+    },
+    {
+      "id": "billing-capstone",
+      "title": "Which delivery plan fits a high-stakes discount calculation change?",
+      "description": "Northstar is adding a tiered discount rule that changes customer invoice totals. The team has five approved sample invoices, thin test coverage on payment retries and historical adjustments, and a legal obligation to refund any overcharge.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Gate release on the five sample invoices alone and rely on support tickets to catch edge cases.",
+          "isCorrect": false
+        },
+        {
+          "text": "Pair bounded agent coding with independent property and retry checks, billing-owner review, and a staged rollout with automated invoice reconciliation.",
+          "isCorrect": true
+        },
+        {
+          "text": "Ask two language models to review the five sample invoices and auto-deploy when both say LGTM.",
+          "isCorrect": false
+        },
+        {
+          "text": "Roll out to 5% of customers with no reconciliation check because the cohort is small.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Wrong charges create real financial liability that a `git revert` alone cannot undo. An agent can still write the discount logic and expand tests inside a sandbox. Pair that work with independent checks for retry idempotency and historical invoices, billing-owner sign-off on ambiguous cases, and live charge reconciliation during rollout."
+    },
+    {
+      "id": "ui-capstone",
+      "title": "Which acceptance evidence is still missing for this invitation dialog?",
+      "description": "An agent builds a modal invitation dialog. TypeScript compiles, API route tests pass, and a static desktop screenshot looks fine. The ticket requires full keyboard navigation and clear recovery when an email address is invalid.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "A second static PNG screenshot taken at the exact same viewport width.",
+          "isCorrect": false
+        },
+        {
+          "text": "Ten more backend route tests that never render the dialog.",
+          "isCorrect": false
+        },
+        {
+          "text": "Interactive browser tests exercising focus trapping, Tab/Escape keys, invalid-input error states, and retry recovery.",
+          "isCorrect": true
+        },
+        {
+          "text": "A regex check scanning JSX files for `aria-label` strings.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A single static screenshot shows pixels at one resting frame. It cannot prove that focus moves into the modal, Escape closes it, screen readers announce an invalid-email error, or repairing the input re-enables submission. Drive those interactions in a real browser test (and spot-check usability nuances automation misses) so evidence matches what the ticket asked for."
+    },
+    {
+      "id": "stop-scaling-capstone",
+      "title": "What should Northstar repair before doubling its parallel agent fleet?",
+      "description": "Agent patch volume climbs every week, while human review wait times grow and merged changes per engineer stay flat. Two recent production incidents also came from the same missing permission check.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Double the agent fleet anyway and bundle 20 patches into mega-PRs for faster clicking.",
+          "isCorrect": false
+        },
+        {
+          "text": "Turn off human review today without strengthening the acceptance checks that missed the two incidents.",
+          "isCorrect": false
+        },
+        {
+          "text": "Raise the queue-size alert threshold and celebrate weekly branch-creation counts.",
+          "isCorrect": false
+        },
+        {
+          "text": "Close the recurring permission-check gap and relieve the review bottleneck first, then retest whether extra agent capacity raises accepted throughput.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Flat merged output alongside a swelling review queue tells you patch generation is not the bottleneck. Doubling worker count now would pile unreviewed branches higher and multiply the permission bug that already escaped twice. Encode the missing permission gate, cut review toil with better pre-submit checks and evidence packages, and scale workers only when accepted throughput responds."
+    },
+    {
+      "id": "workflow-upgrade",
+      "title": "How should Northstar evaluate upgrading both its base model and agent harness?",
+      "description": "A new model-and-harness bundle looks impressive on three cherry-picked demos. Today's production bundle has well-understood failure modes and steady merge rates.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Benchmark old vs. new on a representative task suite, break down regressions by task category, and roll out behind caps with rollback ready.",
+          "isCorrect": true
+        },
+        {
+          "text": "Run the three demo prompts once and cut the entire fleet over if they pass.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run the new bundle on easy tasks this week and compare against last quarter's all-task historical average.",
+          "isCorrect": false
+        },
+        {
+          "text": "Drop any eval task the new bundle fails and report the pass rate on what remains.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Prompts, tools, harness steps, and model weights act together as one coupled system. Compare the candidate against today's baseline on the same task suite, checking pass rates, regressions by category, and cost per accepted patch. Changing model and harness together tests the whole bundle, so change one variable at a time when you need to isolate cause and effect."
+    },
+    {
+      "id": "reject-unnecessary-agency",
+      "title": "Which setup fits a fully specified, mechanical API migration best?",
+      "description": "Northstar is replacing a deprecated SDK method across the monorepo. A tested codemod already resolves every symbol reference accurately, deterministic checks run the build, and zero design choices remain.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Run a three-agent planning, coding, and debating swarm on every file one by one.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run the deterministic codemod and test suite directly, routing only the few unparseable edge cases to an agent or engineer.",
+          "isCorrect": true
+        },
+        {
+          "text": "Turn an unconstrained coding agent loose across the repo with checks disabled.",
+          "isCorrect": false
+        },
+        {
+          "text": "Run a global regex search-and-replace and push without running tests.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "When an exact codemod and test suite already solve 99% of a migration, multi-agent debate on every file wastes tokens and adds random errors. Let deterministic tools run every mechanical edit and keep full test checks on the output. Save agent judgment for the irregular call sites that the codemod flags.",
+      "references": "[Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)\n\n[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    },
+    {
+      "id": "choose-next-control",
+      "title": "Which next step addresses Northstar's remaining email-clarity failures?",
+      "description": "Types, import linters, and browser integration tests now catch structural bugs reliably. Agents still misjudge whether invitation emails explain access limits clearly to non-technical recipients, and no regex or AST rule captures that full judgment.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Rip out the type and import checks because they failed to repair email prose.",
+          "isCorrect": false
+        },
+        {
+          "text": "Chain three uncalibrated agents together without measuring whether their verdicts agree with humans.",
+          "isCorrect": false
+        },
+        {
+          "text": "Write an explicit clarity rubric, calibrate it against human-graded examples, and keep human review where miscommunication carries real cost.",
+          "isCorrect": true
+        },
+        {
+          "text": "Declare every part of the factory 100% autonomous because code checks are deterministic.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Once mechanical checks lock down types, boundaries, and wiring, what remains is genuine judgment. Build a labeled set of clear vs. confusing invitation emails, and score your rubric, skill, or judge prompt against human verdicts. Keep human sign-off on high-impact customer copy, setting autonomy per task risk instead of forcing code, copy, and billing under one factory label.",
+      "references": "[Lauren Tan: concrete techniques for agent-assisted engineering](https://x.com/poteto/status/2130046873268334977)"
+    }
+  ]
+}
