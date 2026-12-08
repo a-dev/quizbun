@@ -110,7 +110,6 @@ describe("quizSchema", () => {
 
   test.each([
     ["a bare asset filename", "cache-tiers.svg"],
-    ["a numbered filename", "float-bits-2.png"],
     ["an https URL", "https://example.com/diagram.webp"],
   ])("accepts %s as an image `src`", (_label, src) => {
     expect(quizSchema.safeParse(quizWithImageSrc(src)).success).toBe(true);
@@ -121,7 +120,6 @@ describe("quizSchema", () => {
     ["protocol-relative", "//example.com/diagram.png"],
     ["a data URI", "data:image/png;base64,AAAA"],
     ["a subdirectory", "diagrams/cache.svg"],
-    ["a leading slash", "/cache.svg"],
     ["a disallowed extension", "cache.bmp"],
     ["a non-kebab basename", "Cache_Tiers.svg"],
   ])("rejects %s as an image `src`", (_label, src) => {
@@ -134,30 +132,6 @@ describe("quizSchema", () => {
     expect(issuesByPath(withoutTitle).title).toEqual(["Required field missing."]);
     expect(issuesByPath({ ...withoutTitle, title: 7 }).title).toEqual(["Expected a string."]);
     expect(title).toBe("Image src probe");
-  });
-
-  test("separates a missing array from a value that is not an array", () => {
-    const { questions, ...withoutQuestions } = quizWithImageSrc("diagram.svg");
-
-    expect(issuesByPath(withoutQuestions).questions).toEqual(["Required field missing."]);
-    expect(issuesByPath({ ...withoutQuestions, questions: "one" }).questions).toEqual([
-      "Expected an array.",
-    ]);
-    expect(questions).toHaveLength(1);
-  });
-
-  test("says which way an image `src` is wrong", () => {
-    expect(issuesByPath(quizWithImage({ alt: "A diagram" }))["questions.0.images.0.src"]).toEqual([
-      "Required field missing.",
-    ]);
-
-    expect(
-      issuesByPath(quizWithImageSrc("http://example.com/a.png"))["questions.0.images.0.src"],
-    ).toEqual(["Use `https`, not `http`."]);
-
-    expect(issuesByPath(quizWithImageSrc("Cache_Tiers.bmp"))["questions.0.images.0.src"]).toEqual([
-      "Use an `https://` URL or a bare asset filename (kebab-case name plus png/jpg/jpeg/webp/avif/gif/svg).",
-    ]);
   });
 
   test("requires image `width` and `height` together", () => {

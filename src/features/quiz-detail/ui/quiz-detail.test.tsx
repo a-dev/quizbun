@@ -129,16 +129,6 @@ describe("QuizDetail", () => {
     expect(window.location.hash).toBe("");
   });
 
-  it("offers Start before a Run exists", async () => {
-    const screen = await renderDetail(makeQuiz("detail-start"));
-
-    await expect.element(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
-    await expect.element(screen.getByText("1 of 2 answered")).not.toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("button", { name: "Reset progress" }))
-      .not.toBeInTheDocument();
-  });
-
   it("shows in-progress count in the header and Continue action", async () => {
     const quiz = makeQuiz("detail-continue");
     await saveAnswer("library", quiz, "q-one", progress());

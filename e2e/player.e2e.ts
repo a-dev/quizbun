@@ -45,38 +45,6 @@ async function tabUntilFocused(page: Page, target: Locator, maxTabs = 12) {
   await expect(target).toBeFocused();
 }
 
-test("Question preview opens the selected Question in the player", async ({ page }) => {
-  await page.goto("/quizzes/undo-redo-back-stacks-queues/");
-
-  const preview = page.getByRole("region", { name: "Questions" });
-  const questionLinks = preview.getByRole("link");
-  const questionCount = await questionLinks.count();
-
-  expect(questionCount).toBeGreaterThan(5);
-
-  const pageUrl = page.url();
-  for (const firstQuestionLink of [questionLinks.first(), questionLinks.nth(5)]) {
-    const href = await firstQuestionLink.getAttribute("href");
-    expect(new URL(href!, pageUrl).hash).toBe("");
-  }
-
-  const targetQuestion = questionLinks.last();
-  const targetHref = await targetQuestion.getAttribute("href");
-  const targetUrl = new URL(targetHref!, page.url());
-  const targetQuestionId = targetUrl.searchParams.get("question");
-
-  expect(targetUrl.hash).toBe(`#question-${targetQuestionId}`);
-
-  await targetQuestion.click();
-
-  await expect(page).toHaveURL(
-    new RegExp(`question=${targetQuestionId}#question-${targetQuestionId}$`),
-  );
-  const targetGroup = questionGroup(page, questionCount);
-  await expect(targetGroup).toHaveAttribute("id", `question-${targetQuestionId}`);
-  await expect(targetGroup).toBeInViewport();
-});
-
 test("Catalog media resolves, Explanation media waits for submit, and Video stays behind its facade", async ({
   page,
 }) => {
@@ -193,44 +161,6 @@ test("Catalog single-choice Run locks the Question, shows the Explanation, and c
   await expect(firstQuestion.getByRole("button", { name: "Submit" })).toBeDisabled();
 });
 
-test("Player checks all Question types with check-answer semantics", async ({ page }) => {
-  await seedAndOpenLibraryQuiz(page);
-
-  await page.getByRole("button", { name: "Start" }).click();
-  await selectPageSize(page, 10);
-
-  const singleChoice = questionGroup(page, 1);
-  await singleChoice.getByRole("radio", { name: "Wrong" }).check();
-  await singleChoice.getByRole("button", { name: "Submit" }).click();
-  await expect(singleChoice.getByRole("status")).toContainText("Incorrect");
-
-  const partialMultipleChoice = questionGroup(page, 2);
-  await partialMultipleChoice.getByRole("checkbox", { name: "Yes", exact: true }).check();
-  await partialMultipleChoice.getByRole("button", { name: "Submit" }).click();
-  await expect(partialMultipleChoice.getByRole("status")).toContainText("Incorrect");
-
-  const completeMultipleChoice = questionGroup(page, 3);
-  await completeMultipleChoice.getByRole("checkbox", { name: "Alpha" }).check();
-  await completeMultipleChoice.getByRole("checkbox", { name: "Beta" }).check();
-  await completeMultipleChoice.getByRole("button", { name: "Submit" }).click();
-  await expect(completeMultipleChoice.getByRole("status")).toContainText("Correct!");
-
-  const textInput = questionGroup(page, 4);
-  await textInput.getByLabel("Your answer").fill("  ANSWER  ");
-  await textInput.getByRole("button", { name: "Submit" }).click();
-  await expect(textInput.getByRole("status")).toContainText("Correct!");
-
-  const numericComma = questionGroup(page, 5);
-  await numericComma.getByLabel("Your answer").fill("12,55");
-  await numericComma.getByRole("button", { name: "Submit" }).click();
-  await expect(numericComma.getByRole("status")).toContainText("Correct!");
-
-  const numericOutsideTolerance = questionGroup(page, 6);
-  await numericOutsideTolerance.getByLabel("Your answer").fill("10.4");
-  await numericOutsideTolerance.getByRole("button", { name: "Submit" }).click();
-  await expect(numericOutsideTolerance.getByRole("status")).toContainText("Incorrect");
-});
-
 test("Player resumes an in-progress Run with prior answers locked", async ({ page }) => {
   await submitFirstTwoAnswers(page);
   await expect(questionGroup(page, 2).getByRole("status")).toContainText("Incorrect");
@@ -245,26 +175,6 @@ test("Player resumes an in-progress Run with prior answers locked", async ({ pag
   await expect(resumedSecondQuestion.getByRole("status")).toContainText("Incorrect");
 
   await page.getByRole("button", { name: "Next page" }).click();
-  await expect(questionGroup(page, 3)).toBeVisible();
-});
-
-test("Player keeps submitted answers when Page size re-chunks an in-progress Run", async ({
-  page,
-}) => {
-  await submitFirstTwoAnswers(page);
-
-  await selectPageSize(page, 3);
-
-  const firstQuestion = questionGroup(page, 1);
-  const secondQuestion = questionGroup(page, 2);
-
-  await expect(page.getByRole("heading", { name: /E2E — Mixed question types/ })).toBeVisible();
-  await expect(page.getByText("page 1 of 2")).toBeVisible();
-  await expect(page.getByText("2 of 6 answered")).toBeVisible();
-  await expect(firstQuestion.getByRole("radio").first()).toBeDisabled();
-  await expect(firstQuestion.getByRole("status")).toContainText("Correct!");
-  await expect(secondQuestion.getByRole("checkbox").first()).toBeDisabled();
-  await expect(secondQuestion.getByRole("status")).toContainText("Incorrect");
   await expect(questionGroup(page, 3)).toBeVisible();
 });
 

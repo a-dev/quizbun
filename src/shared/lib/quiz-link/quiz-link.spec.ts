@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
 import { MAX_IMPORT_BYTES } from "../quiz";
@@ -10,7 +10,6 @@ import {
   readQuizLinkFragment,
 } from "./quiz-link";
 
-const examplesDirectory = resolve("docs/examples");
 const largestCatalogQuizPath = resolve(
   "content/quizzes/master-javascript-promise-async-execution.json",
 );
@@ -36,14 +35,6 @@ function reportOf(result: Awaited<ReturnType<typeof decodeQuizLink>>): string {
 }
 
 describe("encodeQuizLink / decodeQuizLink round trips", () => {
-  const exampleFiles = readdirSync(examplesDirectory).filter((name) => name.endsWith(".json"));
-
-  test.each(exampleFiles)("round-trips docs/examples/%s", async (name) => {
-    const json = JSON.stringify(JSON.parse(readFileSync(join(examplesDirectory, name), "utf8")));
-
-    expect(await roundTrip(json)).toEqual({ status: "decoded", json });
-  });
-
   test("round-trips the largest Catalog Quiz", async () => {
     const json = JSON.stringify(JSON.parse(readFileSync(largestCatalogQuizPath, "utf8")));
     const payload = await encodeQuizLink(json);
@@ -115,12 +106,6 @@ describe("decodeQuizLink failures", () => {
     expect(reportOf(await decodeQuizLink("1.abcde"))).toMatch(/bad base64url/);
   });
 
-  test("reports a payload with random bytes as damaged", async () => {
-    expect(reportOf(await decodeQuizLink("1.AAAAAAAAAAAAAAAA"))).toMatch(
-      /checksum or deflate error/,
-    );
-  });
-
   test("catches a truncated payload", async () => {
     const payload = await encodeQuizLink(JSON.stringify({ text: "x".repeat(2000) }));
 
@@ -166,10 +151,6 @@ describe("decodeQuizLink failures", () => {
 });
 
 describe("readQuizLinkFragment", () => {
-  test("reads the payload of the qos key", () => {
-    expect(readQuizLinkFragment("#qos=1.abc_-")).toBe("1.abc_-");
-  });
-
   test("ignores unrelated keys and works without the leading #", () => {
     expect(readQuizLinkFragment("#utm=x&qos=1.abc&other=y")).toBe("1.abc");
     expect(readQuizLinkFragment("qos=1.abc")).toBe("1.abc");

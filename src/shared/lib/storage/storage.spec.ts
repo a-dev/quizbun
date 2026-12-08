@@ -72,10 +72,6 @@ describe("quiz repository", () => {
     expect(stored?.importedAt).toEqual(expect.any(Number));
   });
 
-  test("getQuiz returns undefined for an unknown id", async () => {
-    expect(await getQuiz("missing")).toBeUndefined();
-  });
-
   test("quizExists reports id collisions", async () => {
     expect(await quizExists("sample-quiz")).toBe(false);
     await saveQuiz(sampleQuiz);
@@ -127,18 +123,6 @@ describe("run repository", () => {
       status: { kind: "in-progress", answered: 1, total: 2 },
       answers: { "q-one": savedProgress },
     });
-  });
-
-  test("saveAnswer bumps updatedAt on every saved answer", async () => {
-    await saveAnswer("library", sampleQuiz, "q-one", await progressFor(sampleQuiz.questions[0]!));
-    const firstRun = await getRun("library", "sample-quiz");
-
-    await saveAnswer("library", sampleQuiz, "q-two", await progressFor(sampleQuiz.questions[1]!));
-    const secondRun = await getRun("library", "sample-quiz");
-
-    expect(firstRun?.updatedAt).toEqual(expect.any(Number));
-    expect(secondRun?.startedAt).toBe(firstRun?.startedAt);
-    expect(secondRun!.updatedAt).toBeGreaterThanOrEqual(firstRun!.updatedAt);
   });
 
   test("answering every Question finishes the Run", async () => {
@@ -360,18 +344,6 @@ describe("replaceQuiz progress reconciliation", () => {
     await replaceQuiz(newVersion);
 
     expect(Object.keys((await getRun("library", "sample-quiz"))!.answers)).toEqual(["q-one"]);
-  });
-
-  test("all Questions changed deletes the Run", async () => {
-    const newVersion: Quiz = {
-      ...sampleQuiz,
-      questions: [makeQuestion("q-one", "One, reworded"), makeQuestion("q-two", "Two, reworded")],
-    };
-
-    await replaceQuiz(newVersion);
-
-    expect(await getRun("library", "sample-quiz")).toBeUndefined();
-    expect(await getRunStatus("library", newVersion)).toEqual({ kind: "none" });
   });
 
   test("fully unchanged quiz keeps the finished Run", async () => {

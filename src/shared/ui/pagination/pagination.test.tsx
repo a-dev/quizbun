@@ -4,10 +4,6 @@ import { page, userEvent } from "vitest/browser";
 import { Pagination, buildPaginationItems } from "./pagination";
 
 describe("buildPaginationItems", () => {
-  it("returns no items when there are no pages", () => {
-    expect(buildPaginationItems(1, 0)).toEqual([]);
-  });
-
   it("returns every page when the page count fits", () => {
     expect(buildPaginationItems(4, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });

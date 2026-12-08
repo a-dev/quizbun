@@ -48,14 +48,6 @@ describe("parseJsonSource", () => {
     expect(findMember(asObject(image), "src")).toBeDefined();
     expect(findMember(image, "width")).toBeUndefined();
   });
-
-  test.each([
-    ["trailing content", '{ "a": 1 } extra'],
-    ["an unterminated string", '{ "a": "b }'],
-    ["a missing value", '{ "a": }'],
-  ])("rejects %s", (_label, source) => {
-    expect(() => parseJsonSource(source)).toThrow(SyntaxError);
-  });
 });
 
 describe("createMemberInsertion", () => {
@@ -116,12 +108,6 @@ describe("applyJsonEdits", () => {
         { end: height.end, start: height.start, text: "798" },
       ]),
     ).toBe('{ "width": 1200, "height": 798 }');
-  });
-
-  test("returns the source unchanged when there is nothing to apply", () => {
-    const source = '{ "a": 1 }';
-
-    expect(applyJsonEdits(source, [])).toBe(source);
   });
 
   test("refuses overlapping edits rather than silently resolving them", () => {

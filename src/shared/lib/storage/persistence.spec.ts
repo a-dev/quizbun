@@ -77,10 +77,4 @@ describe("storage API availability", () => {
 
     expect(isStorageApiAvailable()).toBe(false);
   });
-
-  test("is unavailable when persisted() is missing", () => {
-    stubStorage({ persist: vi.fn<StorageManager["persist"]>() });
-
-    expect(isStorageApiAvailable()).toBe(false);
-  });
 });

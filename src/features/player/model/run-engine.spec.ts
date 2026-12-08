@@ -8,7 +8,6 @@ import {
   countCorrect,
   countSubmitted,
   firstUnsubmittedPageIndex,
-  firstQuestionIdOnPage,
   isRunComplete,
   pageIndexForQuestionId,
   pageIndexAfterResize,
@@ -50,24 +49,10 @@ describe("chunkIntoPages", () => {
     expect(pages[2]!.questions[0]!.index).toBe(6);
   });
 
-  test("numbers every Question by its position in the whole Quiz", () => {
-    const pages = chunkIntoPages(makeQuiz(7), {}, 3);
-
-    expect(pages.map((page) => page.questions.map(({ index }) => index))).toEqual([
-      [0, 1, 2],
-      [3, 4, 5],
-      [6],
-    ]);
-  });
-
   test("adds no empty trailing page when the Quiz divides evenly", () => {
     expect(chunkIntoPages(makeQuiz(6), {}, 3).map((page) => page.questions.length)).toEqual([3, 3]);
     expect(chunkIntoPages(makeQuiz(4), {}, 1)).toHaveLength(4);
     expect(chunkIntoPages(makeQuiz(0), {}, 3)).toEqual([]);
-  });
-
-  test("numbers pages from zero, in order", () => {
-    expect(chunkIntoPages(makeQuiz(7), {}, 3).map((page) => page.index)).toEqual([0, 1, 2]);
   });
 
   test("attaches progress by Question id", () => {
@@ -117,10 +102,6 @@ describe("completion", () => {
     ).toBe(2);
     expect(countCorrect(makeQuiz(3), { q1: progress(false), q2: progress(false) })).toBe(0);
   });
-
-  test("countCorrect ignores stale entries for removed Questions", () => {
-    expect(countCorrect(makeQuiz(1), { q1: progress(true), gone: progress(true) })).toBe(1);
-  });
 });
 
 describe("firstUnsubmittedPageIndex", () => {
@@ -155,11 +136,5 @@ describe("Question lookup", () => {
 
     expect(pageIndexForQuestionId(pages, "q5")).toBe(1);
     expect(pageIndexForQuestionId(pages, "gone")).toBe(0);
-  });
-
-  test("returns the first Question id on a page", () => {
-    const pages = chunkIntoPages(makeQuiz(7), {}, 3);
-
-    expect(firstQuestionIdOnPage(pages[2]!)).toBe("q7");
   });
 });

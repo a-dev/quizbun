@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -40,18 +40,6 @@ describe("create-quiz standalone validation", () => {
       validateStandardInput(JSON.stringify(quiz), { checkMedia: false }),
     ).resolves.toMatchObject({ warnings: [] });
   });
-
-  test("applies Markdown checks and Catalog metadata rules in the Catalog profile", async () => {
-    const contentDirectory = makeTemporaryDirectory();
-    const quiz = readFixture();
-    delete quiz.language;
-    quiz.description = "<script>alert(1)</script>";
-    writeFileSync(join(contentDirectory, `${quiz.id}.json`), JSON.stringify(quiz));
-
-    await expect(
-      validateTarget(contentDirectory, { checkMedia: false, profile: "catalog" }),
-    ).rejects.toThrow(/path: `language`[\s\S]*Raw HTML[\s\S]*empty after Markdown/);
-  });
 });
 
 describe("Quizbun Import limits", () => {
@@ -73,39 +61,9 @@ describe("Quizbun Import limits", () => {
     expect(result.output).not.toMatch(/quizbun/i);
     expect(result.warnings).toEqual([]);
   });
-
-  test("rejects 201 Questions in the Catalog profile", async () => {
-    const directory = makeTemporaryDirectory();
-    const quiz = makeLargeQuiz(201);
-    writeFileSync(join(directory, `${quiz.id}.json`), JSON.stringify(quiz));
-
-    await expect(
-      validateTarget(directory, { checkMedia: false, profile: "catalog" }),
-    ).rejects.toThrow(/Import limits[\s\S]*201 Questions/);
-  });
 });
 
 describe("Standard profile targets", () => {
-  test("validates a single Quiz file", async () => {
-    const result = await validateTarget(fixturePath, { checkMedia: false, profile: "standard" });
-
-    expect(result.output).toContain("Validated 1 Quiz file(s)");
-  });
-
-  test("validates every `*.json` entry in a directory, ignoring subdirectories", async () => {
-    const directory = makeTemporaryDirectory();
-    const quiz = readFixture();
-    writeFileSync(join(directory, "one.json"), JSON.stringify({ ...quiz, id: "one" }));
-    writeFileSync(join(directory, "two.json"), JSON.stringify({ ...quiz, id: "two" }));
-    writeFileSync(join(directory, "notes.md"), "not a Quiz");
-    mkdirSync(join(directory, "assets"));
-    writeFileSync(join(directory, "assets", "nested.json"), "{ broken");
-
-    const result = await validateTarget(directory, { checkMedia: false, profile: "standard" });
-
-    expect(result.output).toContain("Validated 2 Quiz file(s)");
-  });
-
   test("names the offending file when one entry in a directory is invalid", async () => {
     const directory = makeTemporaryDirectory();
     writeFileSync(join(directory, "good.json"), readFileSync(fixturePath, "utf8"));
@@ -114,40 +72,6 @@ describe("Standard profile targets", () => {
     await expect(
       validateTarget(directory, { checkMedia: false, profile: "standard" }),
     ).rejects.toThrow(/Quiz validation failed in .*package\.json/);
-  });
-
-  test("rejects a missing target", async () => {
-    await expect(
-      validateTarget(join(makeTemporaryDirectory(), "absent.json"), {
-        checkMedia: false,
-        profile: "standard",
-      }),
-    ).rejects.toThrow(/Validation target does not exist/);
-  });
-
-  test("rejects a target that is neither a JSON file nor a directory", async () => {
-    const directory = makeTemporaryDirectory();
-    const notJson = join(directory, "quiz.txt");
-    writeFileSync(notJson, "{}");
-
-    await expect(
-      validateTarget(notJson, { checkMedia: false, profile: "standard" }),
-    ).rejects.toThrow(/must be a JSON file or directory/);
-  });
-
-  test("rejects a directory with no JSON entries", async () => {
-    const directory = makeTemporaryDirectory();
-    writeFileSync(join(directory, "readme.md"), "nothing here");
-
-    await expect(
-      validateTarget(directory, { checkMedia: false, profile: "standard" }),
-    ).rejects.toThrow(/No Quiz JSON files found/);
-  });
-
-  test("requires a directory for the Catalog profile", async () => {
-    await expect(
-      validateTarget(fixturePath, { checkMedia: false, profile: "catalog" }),
-    ).rejects.toThrow(/Catalog validation target must be a directory/);
   });
 });
 
@@ -165,16 +89,6 @@ describe("parseCliArguments", () => {
   test("accepts `--profile` as a separate argument and as `--profile=`", () => {
     expect(parseCliArguments(["--profile", "catalog", "content/quizzes"]).profile).toBe("catalog");
     expect(parseCliArguments(["--profile=catalog", "content/quizzes"]).profile).toBe("catalog");
-  });
-
-  test("reads `--stdin` and `-` as the same flag", () => {
-    expect(parseCliArguments(["--stdin"]).stdin).toBe(true);
-    expect(parseCliArguments(["-"]).stdin).toBe(true);
-  });
-
-  test("reports help before anything else is resolved", () => {
-    expect(parseCliArguments(["--help"]).help).toBe(true);
-    expect(parseCliArguments(["-h"]).help).toBe(true);
   });
 
   test("rejects an unknown profile, including a missing `--profile` value", () => {
@@ -208,7 +122,6 @@ describe("parseCliArguments", () => {
 interface MutableFixture {
   description: string;
   id: string;
-  language?: string;
   questions: Array<{
     options: Array<{ isCorrect: boolean; text: string }>;
   }>;

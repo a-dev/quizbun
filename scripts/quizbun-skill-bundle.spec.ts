@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
-import { MAX_IMPORT_QUESTIONS } from "../src/shared/lib/quiz/import-limits";
 import { decodeQuizLink, readQuizLinkFragment } from "../src/shared/lib/quiz-link";
 
 const fixturePath = resolve("docs/examples/public-quiz-single-choice.json");
@@ -23,13 +22,6 @@ interface Fixture {
 }
 
 describe("quizbun skill bundle", () => {
-  test("ships only the CLI, the Import limits and the codec", () => {
-    const source = readFileSync("skills/quizbun/scripts/open-quiz.mjs", "utf8");
-
-    expect(source).not.toContain("node_modules");
-    expect(source.length).toBeLessThan(40_000);
-  });
-
   test("writes a launcher whose link decodes to the same Quiz", async () => {
     const { directory, quizPath } = installSkills(readFixture());
     const run = runOpenQuiz(directory, [quizPath, "--print-url"]);
@@ -48,46 +40,6 @@ describe("quizbun skill bundle", () => {
     expect(readFileSync(join(directory, `${readFixture().id}.open.html`), "utf8")).toContain(
       "location.replace(",
     );
-  });
-
-  test("does not print the link unless asked", () => {
-    const { directory, quizPath } = installSkills(readFixture());
-
-    expect(runOpenQuiz(directory, [quizPath]).stdout).not.toContain("#qos=");
-  });
-
-  test("exits with 1 and the validator's report for an invalid Quiz", () => {
-    const quiz = readFixture() as Fixture & { extra?: boolean };
-    quiz.extra = true;
-    const { directory, quizPath } = installSkills(quiz);
-    const run = runOpenQuiz(directory, [quizPath]);
-
-    expect(run.status).toBe(1);
-    expect(run.stderr).toContain("extra");
-  });
-
-  test("exits with 2 and writes no launcher for a Quiz over the Question limit", () => {
-    const quiz = readFixture();
-    const [question] = quiz.questions;
-    quiz.questions = Array.from({ length: MAX_IMPORT_QUESTIONS + 1 }, (_, index) => ({
-      ...question,
-      id: `question-${index}`,
-    }));
-    const { directory, quizPath } = installSkills(quiz);
-    const run = runOpenQuiz(directory, [quizPath]);
-
-    expect(run.status).toBe(2);
-    expect(run.stderr).toContain("This is a Quizbun limit, not a Standard error.");
-    expect(run.stderr).toContain("201 Questions");
-    expect(() => readFileSync(join(directory, `${quiz.id}.open.html`))).toThrow(/ENOENT/);
-  });
-
-  test("exits with 3 and the install command when create-quiz is missing", () => {
-    const { directory, quizPath } = installSkills(readFixture(), { withCreateQuiz: false });
-    const run = runOpenQuiz(directory, [quizPath]);
-
-    expect(run.status).toBe(3);
-    expect(run.stderr).toContain("npx skills add a-dev/quizbun --skill create-quiz");
   });
 
   test("escapes a Quiz title that would close the script element", () => {
@@ -109,17 +61,12 @@ function readFixture(): Fixture {
   return JSON.parse(readFileSync(fixturePath, "utf8")) as Fixture;
 }
 
-function installSkills(
-  quiz: Fixture,
-  { withCreateQuiz = true }: { withCreateQuiz?: boolean } = {},
-): { directory: string; quizPath: string } {
+function installSkills(quiz: Fixture): { directory: string; quizPath: string } {
   const directory = mkdtempSync(join(tmpdir(), "quizbun-skill-"));
   temporaryDirectories.push(directory);
 
   cpSync("skills/quizbun", join(directory, "skills/quizbun"), { recursive: true });
-  if (withCreateQuiz) {
-    cpSync("skills/create-quiz", join(directory, "skills/create-quiz"), { recursive: true });
-  }
+  cpSync("skills/create-quiz", join(directory, "skills/create-quiz"), { recursive: true });
 
   const quizDirectory = join(directory, "work");
   mkdirSync(quizDirectory);

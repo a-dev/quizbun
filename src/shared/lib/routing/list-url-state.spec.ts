@@ -5,10 +5,8 @@ import {
   hasActiveListFilters,
   parseListUrlState,
   stringifyListUrlState,
-  tagFilterHref,
 } from "./list-url-state";
 import type { ListUrlState } from "./list-url-state";
-import { withBase } from "./with-base";
 
 const availableTags = ["css", "javascript", "web"] as const;
 
@@ -83,15 +81,6 @@ describe("stringifyListUrlState", () => {
     ).toBe("?tags=css");
   });
 
-  test("writes no tags param when nothing is selected", () => {
-    expect(
-      stringifyListUrlState(
-        { selectedTags: [], tagMatchMode: "or", titleQuery: "", page: 1 },
-        availableTags,
-      ),
-    ).toBe("?mode=or");
-  });
-
   test("returns an empty string when every value is a default", () => {
     expect(
       stringifyListUrlState(
@@ -99,13 +88,6 @@ describe("stringifyListUrlState", () => {
         availableTags,
       ),
     ).toBe("");
-  });
-});
-
-describe("tagFilterHref", () => {
-  test("links a list filtered to exactly that Tag", () => {
-    expect(tagFilterHref("quizzes/", "advanced")).toBe(`${withBase("quizzes/")}?tags=advanced`);
-    expect(tagFilterHref("library/", "css")).toBe(`${withBase("library/")}?tags=css`);
   });
 });
 

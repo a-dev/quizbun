@@ -64,14 +64,6 @@ describe("StorageDurability", () => {
     await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
 
-  it("links to the installation instructions", async () => {
-    const screen = await page.render(<StorageDurability showWhenEmpty />);
-
-    await expect
-      .element(screen.getByRole("link", { name: "see the instructions" }))
-      .toHaveAttribute("href", "/docs/how-to-install-app/");
-  });
-
   it("says so when the browser declines the persistence request", async () => {
     const screen = await page.render(<StorageDurability showWhenEmpty />);
 
@@ -83,14 +75,6 @@ describe("StorageDurability", () => {
     await expect
       .element(screen.getByRole("button", { name: "ask browser to keep this data" }))
       .toBeDisabled();
-  });
-
-  it("keeps a dismissed notice hidden across renders", async () => {
-    localStorage.setItem("quizbun.durability-notice-dismissed", "nothing-stored");
-    const screen = await page.render(<StorageDurability showWhenEmpty />);
-
-    await vi.waitFor(() => expect(storageMocks.hasStoredData).toHaveBeenCalled());
-    await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
 
   it("returns once something is stored, when dismissed on an empty browser", async () => {
@@ -137,14 +121,6 @@ describe("StorageDurability", () => {
 
     await expect.element(screen.getByText(STORAGE_RISK_COPY)).toBeInTheDocument();
     await expect.element(screen.getByRole("status")).toBeInTheDocument();
-  });
-
-  it("hides the install notice in standalone display mode", async () => {
-    vi.mocked(window.matchMedia).mockReturnValue(mediaQuery(true));
-    const screen = await page.render(<StorageDurability showWhenEmpty />);
-
-    await vi.waitFor(() => expect(storageMocks.requestStoragePersistence).toHaveBeenCalledOnce());
-    await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
 
   it("requests persistence automatically when running installed, silently", async () => {

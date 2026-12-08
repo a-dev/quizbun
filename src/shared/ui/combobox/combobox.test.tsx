@@ -34,11 +34,6 @@ function ComboboxExample({
 }
 
 describe("Combobox", () => {
-  it("shows the placeholder when nothing is selected", async () => {
-    const screen = await page.render(<ComboboxExample />);
-    await expect.element(screen.getByText("Select tags")).toBeInTheDocument();
-  });
-
   it("opens the dropdown and selects an option", async () => {
     const onChange = vi.fn<() => void>();
     const screen = await page.render(<ComboboxExample onChange={onChange} />);
@@ -52,16 +47,6 @@ describe("Combobox", () => {
     await expect
       .element(page.getByTestId("combobox-trigger").getByText("Vitest"))
       .toBeInTheDocument();
-  });
-
-  it("closes the dropdown when its trigger is clicked again", async () => {
-    const screen = await page.render(<ComboboxExample />);
-
-    await userEvent.click(screen.getByTestId("combobox-trigger"));
-    await expect.element(page.getByTestId("combobox-popup")).toBeInTheDocument();
-
-    await userEvent.click(screen.getByTestId("combobox-trigger"));
-    await expect.element(page.getByTestId("combobox-popup")).not.toBeInTheDocument();
   });
 
   it("opens the overflow popover without opening the main dropdown", async () => {

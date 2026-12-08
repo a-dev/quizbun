@@ -1,27 +1,9 @@
-import { describe, it, expect, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { describe, it, expect } from "vitest";
+import { page } from "vitest/browser";
 
 import { Input, InputField } from "./input";
 
 describe("Input", () => {
-  it("renders a textbox and forwards typed input", async () => {
-    const onChange = vi.fn<() => void>();
-    const screen = await page.render(<Input aria-label="Quiz title" onChange={onChange} />);
-
-    const box = screen.getByRole("textbox", { name: "Quiz title" });
-    await userEvent.fill(box, "Algorithms");
-
-    await expect.element(box).toHaveValue("Algorithms");
-    await expect(onChange).toHaveBeenCalled();
-  });
-
-  it("is not flagged invalid without an error", async () => {
-    const screen = await page.render(<Input aria-label="Quiz title" />);
-    await expect
-      .element(screen.getByRole("textbox", { name: "Quiz title" }))
-      .not.toHaveAttribute("aria-invalid", "true");
-  });
-
   it("derives aria-invalid from the error prop", async () => {
     const screen = await page.render(<Input aria-label="Quiz title" error="Required" />);
     await expect

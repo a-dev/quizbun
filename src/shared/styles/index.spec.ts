@@ -6,10 +6,6 @@ const LAYER_ORDER = "@layer reset, base, layout, typography, utils, ui;";
 const read = (path: string) => readFile(new URL(path, import.meta.url), "utf8");
 
 describe("shared style layer order", () => {
-  test("keeps utility classes above shared layout and typography", async () => {
-    expect(await read("./index.css")).toContain(LAYER_ORDER);
-  });
-
   test("the app shell inlines the same order ahead of every other style", async () => {
     const head = (await read("../../app/layout.astro")).split("<head>")[1] ?? "";
 

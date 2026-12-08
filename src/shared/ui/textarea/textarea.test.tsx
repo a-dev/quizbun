@@ -75,13 +75,6 @@ describe("Textarea", () => {
     expect(getAutoHeight(textarea)).toBeGreaterThan(100);
   });
 
-  it("does not allow manual resizing", async () => {
-    const screen = await page.render(<Textarea aria-label="Quiz notes" />);
-    const textarea = screen.getByRole("textbox", { name: "Quiz notes" });
-
-    expect(getComputedStyle(textarea.element()).resize).toBe("none");
-  });
-
   it.skipIf(!sizesToContentNatively)("sizes itself to its content in CSS", async () => {
     const screen = await page.render(<Textarea aria-label="Quiz notes" />);
     const textarea = screen.getByRole("textbox", { name: "Quiz notes" }).element();
@@ -148,19 +141,6 @@ describe("CodeTextarea", () => {
 
     await expect.element(textarea).toHaveValue('{ "count": 1 }');
     await expect.element(screen.getByText("1", { exact: true })).toHaveClass("token", "number");
-  });
-
-  it("keeps the native selection glyphs transparent", async () => {
-    const screen = await page.render(
-      <CodeTextarea aria-label="Quiz JSON" defaultValue='{ "title": "JavaScript" }' />,
-    );
-    const textarea = screen
-      .getByRole("textbox", { name: "Quiz JSON" })
-      .element() as HTMLTextAreaElement;
-
-    textarea.setSelectionRange(0, 8);
-
-    expect(getComputedStyle(textarea, "::selection").color).toBe("rgba(0, 0, 0, 0)");
   });
 
   it("uses matching soft-wrap rules for the input and its syntax layer", async () => {

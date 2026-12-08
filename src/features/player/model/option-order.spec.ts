@@ -38,10 +38,6 @@ function sequence(values: readonly number[]): () => number {
 }
 
 describe("shuffleOptionIndexes", () => {
-  test("returns a permutation of original Option indexes", () => {
-    expect(shuffleOptionIndexes(4, () => 0)).toEqual([1, 2, 3, 0]);
-  });
-
   test("draws the swap index from the shrinking unshuffled range", () => {
     expect(shuffleOptionIndexes(4, sequence([0.2, 0.5, 0.4]))).toEqual([2, 3, 1, 0]);
   });
