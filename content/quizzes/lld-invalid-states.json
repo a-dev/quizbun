@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "id": "lld-invalid-states",
+  "title": "LLD: make invalid order states unrepresentable",
+  "description": "An order looks shipped, but its tracking number is missing. Repair the model, control transitions, and handle competing updates. You need basic TypeScript knowledge.",
+  "language": "en",
+  "tags": [
+    "low-level-design",
+    "typescript",
+    "software-design"
+  ],
+  "questions": [
+    {
+      "id": "name-the-invariant",
+      "title": "Which order breaks the shipping rule?",
+      "description": "An invariant is a fact that must hold for every valid state. In this shop, a shipped order needs a shipping address and a tracking number. A draft can omit both.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "A draft with no shipping address.",
+          "isCorrect": false
+        },
+        {
+          "text": "A shipped order with an address and tracking number.",
+          "isCorrect": false
+        },
+        {
+          "text": "A shipped order with an address but no tracking number.",
+          "isCorrect": true
+        },
+        {
+          "text": "A draft with a shipping address.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The shipped order without tracking breaks the stated invariant. The rule depends on the state, so making tracking optional everywhere is too weak. Requiring tracking everywhere would also be wrong because drafts do not need it."
+    },
+    {
+      "id": "inspect-the-optional-record",
+      "title": "Which invalid record does this type still accept?",
+      "description": "Assume strict TypeScript checking.\n\n```ts\ntype Order = {\n  status: \"draft\" | \"ready\" | \"shipped\" | \"cancelled\";\n  address?: string;\n  tracking?: string;\n};\n```",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`{ status: \"shipped\" }`",
+          "isCorrect": true
+        },
+        {
+          "text": "`{ status: \"lost\" }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ status: \"ready\", address: 42 }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ tracking: \"T7\" }`",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The type allows a shipped order with neither address nor tracking. Optional fields do not depend on the status. The other records fail because they use an unknown status, a numeric address, or no status. The type checks individual fields without expressing the shipping rule."
+    },
+    {
+      "id": "read-the-state-union",
+      "title": "Which record matches this union?",
+      "description": "These variants describe data for each state. For now, addresses and tracking numbers are plain strings.\n\n```ts\ntype Order =\n  | { status: \"draft\" }\n  | { status: \"ready\"; address: string }\n  | { status: \"shipped\"; address: string; tracking: string }\n  | { status: \"cancelled\" };\n```",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`{ status: \"ready\" }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ status: \"shipped\", address: \"12 Oak St\" }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ status: \"shipped\", address: \"12 Oak St\", tracking: \"T7\" }`",
+          "isCorrect": true
+        },
+        {
+          "text": "`{ status: \"shipped\", tracking: \"T7\" }`",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The shipped variant requires both strings. A discriminated union ties required fields to a shared tag, here `status`. This removes missing-field combinations from checked TypeScript code. It does not check whether an address exists or whether a carrier recognizes the tracking number.",
+      "references": "[TypeScript handbook: narrowing and exhaustive checks](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)"
+    },
+    {
+      "id": "narrow-before-reading",
+      "title": "Where can the function read `order.tracking` as a required string?",
+      "description": "The `Order` union has a tracking field only in its shipped variant. The function receives an `Order`.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Before it checks the status.",
+          "isCorrect": false
+        },
+        {
+          "text": "Inside `if (order.status === \"shipped\")`.",
+          "isCorrect": true
+        },
+        {
+          "text": "Inside `if (order.status !== \"draft\")`.",
+          "isCorrect": false
+        },
+        {
+          "text": "Inside `if (order.status === \"ready\")`.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Checking for `shipped` narrows the value to that variant. Excluding `draft` still leaves ready and cancelled orders, which lack tracking. The condition must establish the particular state that provides the field.",
+      "references": "[TypeScript handbook: narrowing and exhaustive checks](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)"
+    },
+    {
+      "id": "catch-a-new-state",
+      "title": "What happens when `returned` joins the union?",
+      "description": "Every current state has a switch case. Each case returns a string. The final line is an exhaustive check. The function receives the updated union.\n\n```ts\nfunction assertNever(value: never): never {\n  throw new Error(\"Unexpected state\");\n}\n// After the switch:\nreturn assertNever(order);\n```\n\nYou add a `returned` variant without adding its case.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "TypeScript reports that the remaining variant cannot be passed to `never`.",
+          "isCorrect": true
+        },
+        {
+          "text": "The existing cases keep the function exhaustive, so the code still compiles.",
+          "isCorrect": false
+        },
+        {
+          "text": "TypeScript accepts the call because `never` accepts every variant.",
+          "isCorrect": false
+        },
+        {
+          "text": "The new state produces a runtime error without any compile error.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The unhandled variant remains after the switch. It cannot satisfy `never`, so the check exposes the missing case. This works because all handled cases return. A default that returns a generic label would hide the omission.",
+      "references": "[TypeScript handbook: narrowing and exhaustive checks](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)"
+    },
+    {
+      "id": "separate-states-and-transitions",
+      "title": "What does a valid shipped record prove?",
+      "description": "The application constructs this value directly. No shipping function runs.\n\n```ts\nconst order = {\n  status: \"shipped\" as const,\n  address: \"12 Oak St\",\n  tracking: \"T7\"\n};\n```",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The order previously passed through the ready state.",
+          "isCorrect": false
+        },
+        {
+          "text": "A carrier collected the parcel.",
+          "isCorrect": false
+        },
+        {
+          "text": "The record contains the fields required by the shipped variant.",
+          "isCorrect": true
+        },
+        {
+          "text": "No cancellation request can race with shipping.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The record describes a state, not its history. Correct fields do not prove that the application followed allowed transitions. Transition functions control state changes within application code. Stored history and external delivery evidence answer different questions."
+    },
+    {
+      "id": "restrict-the-transition",
+      "title": "Which function signature rejects a draft at a checked call site?",
+      "description": "The shop permits shipping only from the ready state. `ReadyOrder` and `ShippedOrder` have distinct status literals. `TrackingNumber` represents a previously validated number.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`ship(order: Order, tracking: string): Order`",
+          "isCorrect": false
+        },
+        {
+          "text": "`setStatus(order: Order, status: string): Order`",
+          "isCorrect": false
+        },
+        {
+          "text": "`ship(order: ReadyOrder, tracking: TrackingNumber): ShippedOrder`",
+          "isCorrect": true
+        },
+        {
+          "text": "`ship(order: unknown): unknown`",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The narrow parameter requires a ready order before the call. The return type describes the resulting shipped order. The implementation must still preserve the address and apply the tracking number. These types do not stop a different process from changing the stored order at the same time."
+    },
+    {
+      "id": "parse-the-import",
+      "title": "What must happen before imported JSON becomes a trusted order?",
+      "description": "An import contains `{ \"status\": \"shipped\", \"address\": \"12 Oak St\" }`. A developer proposes `JSON.parse(text) as Order`.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Use the assertion because it inserts missing fields.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check the parsed value against the rules for its state and reject the missing tracking number.",
+          "isCorrect": true
+        },
+        {
+          "text": "Check only that the JSON has a known status.",
+          "isCorrect": false
+        },
+        {
+          "text": "Use `readonly` to validate the imported fields.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Type assertions disappear at runtime. They do not inspect JSON or create missing fields. Treat parsed input as untrusted until a runtime parser checks its structure and field values. Return a path-specific error such as `tracking: required for shipped orders`.",
+      "references": "[TypeScript handbook: erased types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types)"
+    },
+    {
+      "id": "handle-two-transitions",
+      "title": "Which update prevents both requests from winning?",
+      "description": "Shipping and cancellation both read order 42 as ready. The shop allows only one transition to succeed. Each operation updates the same row in PostgreSQL. No request may reverse a completed transition. Both transactions use Read Committed isolation.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Read the status again, then perform an unconditional update in a separate statement.",
+          "isCorrect": false
+        },
+        {
+          "text": "Use an atomic update that requires `status = 'ready'`, then check the affected row count.",
+          "isCorrect": true
+        },
+        {
+          "text": "Add `readonly` to the TypeScript order fields.",
+          "isCorrect": false
+        },
+        {
+          "text": "Give each request its own copy of the ready order.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The condition and write must happen as one database operation. For example, shipping updates row 42 only while its status is ready. Cancellation uses the same condition. Once one operation commits its change, the other cannot match ready. It reports a conflict when no row changes.",
+      "references": "[PostgreSQL: concurrent updates under Read Committed](https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED)"
+    },
+    {
+      "id": "protect-stored-records",
+      "title": "Which constraint enforces the stated rule for shipped rows?",
+      "description": "The database stores non-null `status`, plus nullable `address` and `tracking` columns. The rule requires both fields to be non-null when status is shipped. Other states can omit them.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`CHECK (status <> 'shipped' OR (address IS NOT NULL AND tracking IS NOT NULL))`",
+          "isCorrect": true
+        },
+        {
+          "text": "`CHECK (tracking <> NULL)`",
+          "isCorrect": false
+        },
+        {
+          "text": "`UNIQUE (tracking)`",
+          "isCorrect": false
+        },
+        {
+          "text": "`CHECK (status = 'shipped')`",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The constraint with `OR` permits other states and requires both fields for shipped rows. Comparing a value with `NULL` does not test whether it is missing. Use `IS NOT NULL`. This constraint checks presence only. Separate validation must reject empty or malformed strings if the business requires that.",
+      "references": "[PostgreSQL: check and not-null constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)"
+    },
+    {
+      "id": "test-the-race",
+      "title": "Which test can expose a flaw that type checking cannot?",
+      "description": "Your union and transition function compile. Shipping and cancellation use a shared database. The business rule permits only one successful transition for the same ready order.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Construct a shipped object with a numeric tracking field.",
+          "isCorrect": false
+        },
+        {
+          "text": "Start competing shipping and cancellation operations, then check that only one succeeds and the stored state matches it.",
+          "isCorrect": true
+        },
+        {
+          "text": "Check that the status literals have consistent spelling.",
+          "isCorrect": false
+        },
+        {
+          "text": "Rename `ReadyOrder` to `ReadyToShipOrder`.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The race depends on how separate operations interact with shared storage. A concurrency test can force both requests to compete for the same ready row. Check the reported results as well as the final row. A final row alone can hide a bug where both callers report success."
+    },
+    {
+      "id": "reject-empty-values",
+      "title": "Which invalid shipped record still passes the plain-string union?",
+      "description": "The shipped variant requires `address: string` and `tracking: string`. The business also forbids empty strings.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "A shipped record with no tracking field.",
+          "isCorrect": false
+        },
+        {
+          "text": "A shipped record with `tracking: 123`.",
+          "isCorrect": false
+        },
+        {
+          "text": "A shipped record with `address: \"\"` and `tracking: \"\"`.",
+          "isCorrect": true
+        },
+        {
+          "text": "A shipped record with no address field.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "An empty string is still a string. The union enforces field presence and types, but it cannot express this value rule with plain strings alone. A runtime parser must reject empty values. Validated address and tracking types can preserve that distinction in checked application code."
+    },
+    {
+      "id": "define-cancellation-data",
+      "title": "Which cancelled variant fits the support requirement?",
+      "description": "Customers can cancel drafts or ready orders. Support must know whether a shipping address existed before cancellation. Drafts may have no address.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`{ status: \"cancelled\"; previousAddress?: string }`",
+          "isCorrect": true
+        },
+        {
+          "text": "`{ status: \"cancelled\"; tracking: string }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ status: \"cancelled\" }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ status: \"cancelled\"; previousAddress: string }`",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "An optional previous address matches these rules because both cases are valid for a cancelled order. Required tracking would invent data for orders that never shipped. A required address would reject cancellation of an address-free draft. Optional fields are appropriate when their absence describes a valid case."
+    },
+    {
+      "id": "check-the-function-body",
+      "title": "Which implementation meets the transition contract?",
+      "description": "A ready order has `id` and `address`. Shipping must preserve both and attach the supplied tracking number. All values already passed validation.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Return a shipped order with the same ID, the same address, and the supplied tracking number.",
+          "isCorrect": true
+        },
+        {
+          "text": "Return a shipped order with a new ID and the same address.",
+          "isCorrect": false
+        },
+        {
+          "text": "Return a shipped order with the same ID and a fixed warehouse address.",
+          "isCorrect": false
+        },
+        {
+          "text": "Return a shipped order with the same ID and a placeholder tracking number.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The return type can require fields without proving that the function copied the right values. Tests should check identity, address preservation, and the supplied tracking number. These are relationships between input and output. A structurally valid result can still describe the wrong order."
+    },
+    {
+      "id": "detect-a-stale-edit",
+      "title": "Which condition also rejects a stale address?",
+      "description": "A worker reads ready order 42 at version 7. A customer changes its address, producing version 8 while status stays ready. The worker tries to ship using the old address. Every write increments the version.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Require only `status = 'ready'`.",
+          "isCorrect": false
+        },
+        {
+          "text": "Require `status = 'ready' AND version = 7` in the atomic update.",
+          "isCorrect": true
+        },
+        {
+          "text": "Require only `id = 42`.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check that the worker still holds a `ReadyOrder`.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The status condition cannot detect a change that leaves the status ready. The version condition detects any intervening write under the stated rule. Zero affected rows tells the worker to resolve the conflict using current data. It must not overwrite the new address with its stale copy."
+    },
+    {
+      "id": "handle-the-losing-request",
+      "title": "What should shipping do when its conditional update changes zero rows?",
+      "description": "Cancellation commits first. Shipping then tries to change the same order from ready to shipped. Its update requires the stored status to remain ready.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Report successful shipping because its local value is ready.",
+          "isCorrect": false
+        },
+        {
+          "text": "Retry with an unconditional update.",
+          "isCorrect": false
+        },
+        {
+          "text": "Report a state conflict and avoid starting the shipment.",
+          "isCorrect": true
+        },
+        {
+          "text": "Create another order with the same ID.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Zero affected rows means shipping did not perform the requested transition. Its local copy no longer establishes the current state. An unconditional retry would bypass the rule that prevented the conflict. The response should explain that the order cannot ship in its current state."
+    },
+    {
+      "id": "order-the-external-effect",
+      "title": "Which ordering avoids dispatching an order after cancellation already won?",
+      "description": "A carrier call starts an irreversible shipment. The design permits cancellation while an order is ready. You can add a shipping state and a durable dispatch record.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Call the carrier, then check whether the order is still ready.",
+          "isCorrect": false
+        },
+        {
+          "text": "Atomically change ready to shipping and create a dispatch record. Call the carrier from that record.",
+          "isCorrect": true
+        },
+        {
+          "text": "Read ready twice, then call the carrier without reserving the transition.",
+          "isCorrect": false
+        },
+        {
+          "text": "Call the carrier and cancellation endpoint at the same time.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The atomic transition reserves shipping before the external call. Cancellation must reject the shipping state under this new policy. The durable record lets a worker continue after a crash. Carrier timeouts still need an uncertain-outcome policy, because a local transaction cannot undo a shipment."
+    },
+    {
+      "id": "decide-what-a-constraint-proves",
+      "title": "What does the shipped-fields constraint fail to prove?",
+      "description": "The database rejects shipped rows with null address or tracking. A script inserts a row containing status shipped, an address, and a tracking number.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The inserted row has a non-null address.",
+          "isCorrect": false
+        },
+        {
+          "text": "The inserted row has a non-null tracking number.",
+          "isCorrect": false
+        },
+        {
+          "text": "The order previously passed through the ready state.",
+          "isCorrect": true
+        },
+        {
+          "text": "The inserted row satisfies the stated field-presence rule.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A constraint on the current row checks the current data. It does not establish the sequence of earlier states. Control write paths when transitions matter. If support needs an auditable history, record transitions as part of the same transaction that changes the order."
+    },
+    {
+      "id": "assign-the-guarantees",
+      "title": "Which pairings put each guarantee in the right place?",
+      "description": "The application receives untrusted JSON and shares a database with another writer. It uses a TypeScript union for order states.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "Use a runtime parser to reject malformed imported orders.",
+          "isCorrect": true
+        },
+        {
+          "text": "Use the union alone to prevent two database writers from shipping the same order.",
+          "isCorrect": false
+        },
+        {
+          "text": "Use a database constraint to reject shipped rows with missing required fields.",
+          "isCorrect": true
+        },
+        {
+          "text": "Use an atomic conditional update to choose the winner of competing transitions.",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "The parser checks external values. The union helps checked code use state-specific fields. The database constraint protects stored rows, including writes from other clients. The atomic update handles competing transitions. No single check replaces the others because they act at different boundaries."
+    },
+    {
+      "id": "choose-the-needed-model",
+      "title": "Which design fits this read-only screen?",
+      "description": "A small admin screen displays imported order status and an optional note. It cannot ship or cancel orders. A parser already rejects unknown statuses. No other fields depend on status.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Add separate classes and transition services for every status.",
+          "isCorrect": false
+        },
+        {
+          "text": "Keep the validated record until state-dependent data or behavior creates a need for more structure.",
+          "isCorrect": true
+        },
+        {
+          "text": "Skip parsing because the screen is read-only.",
+          "isCorrect": false
+        },
+        {
+          "text": "Use a shipped-order type for every imported record.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The validated record expresses the screen's current rules. A union becomes useful when states require different fields or operations. Adding transitions to a screen that cannot change state creates unused machinery. Keep runtime parsing because even a read-only screen can receive malformed input."
+    }
+  ]
+}

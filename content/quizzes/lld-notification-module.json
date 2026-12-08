@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 1,
+  "id": "lld-notification-module",
+  "title": "LLD: design a notification module that can change",
+  "description": "An order confirmation needs SMS, a new email provider, and a failure policy. Make the design decisions one change at a time. You need basic TypeScript knowledge.",
+  "language": "en",
+  "tags": [
+    "low-level-design",
+    "typescript",
+    "software-design"
+  ],
+  "questions": [
+    {
+      "id": "choose-the-boundary",
+      "title": "Which request keeps the order service independent of the email provider?",
+      "description": "A shop sends order confirmations through MailCo. Next month, the shop will replace MailCo and add SMS alerts. The notification module can read order details.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Pass the MailCo template ID and its template variables.",
+          "isCorrect": false
+        },
+        {
+          "text": "Pass `{ kind: \"order-confirmed\", orderId }`.",
+          "isCorrect": true
+        },
+        {
+          "text": "Pass a MailCo client and let the module call it.",
+          "isCorrect": false
+        },
+        {
+          "text": "Pass the provider URL and its authentication headers.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The business request says what happened without exposing MailCo details. The notification module resolves the recipient and prepares the message. A provider adapter translates the message into MailCo calls. Replacing MailCo then changes the adapter and its configuration. Passing template IDs would require callers to understand the old provider."
+    },
+    {
+      "id": "place-the-policy",
+      "title": "Where should the rule for choosing SMS belong?",
+      "description": "The shop sends routine confirmations by email. It sends urgent delivery alerts by SMS when the customer permits SMS. Both providers only deliver prepared messages.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "In each provider adapter.",
+          "isCorrect": false
+        },
+        {
+          "text": "In the order service and every other caller.",
+          "isCorrect": false
+        },
+        {
+          "text": "In the notification module, before it calls a channel sender.",
+          "isCorrect": true
+        },
+        {
+          "text": "In the email template.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The rule combines notification urgency with customer preferences. The notification module has the context to make that decision once. Provider adapters should translate delivery requests and responses. If each adapter chooses the channel, an email adapter must understand when to avoid email and invoke another provider."
+    },
+    {
+      "id": "follow-a-provider-change",
+      "title": "Which code should change when MailCo becomes PostCo?",
+      "description": "The notification module already uses this internal contract. PostCo can send the same messages. The application selects the concrete sender during startup.\n\n```ts\ntype EmailMessage = { to: string; subject: string; body: string };\ninterface EmailSender {\n  send(message: EmailMessage): Promise<void>;\n}\n```",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The provider adapter and the startup configuration.",
+          "isCorrect": true
+        },
+        {
+          "text": "Every order service call that requests a confirmation.",
+          "isCorrect": false
+        },
+        {
+          "text": "The channel selection rules, even though the business rules stay the same.",
+          "isCorrect": false
+        },
+        {
+          "text": "Every message template, even though the content stays the same.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The adapter implements the internal contract with PostCo calls. Startup configuration supplies that adapter to the notification module. Callers and templates can stay unchanged because the contract still describes the same email message. This protection depends on keeping provider-specific fields outside the contract."
+    },
+    {
+      "id": "pair-channel-and-fields",
+      "title": "Which request does this type reject?",
+      "description": "Assume TypeScript checks each object against `DeliveryRequest`.\n\n```ts\ntype DeliveryRequest =\n  | { channel: \"email\"; to: string; subject: string; body: string }\n  | { channel: \"sms\"; to: string; text: string };\n```",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "`{ channel: \"sms\", to: \"+15550100\", text: \"Ready\" }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ channel: \"email\", to: \"a@example.com\", subject: \"Order\", body: \"Ready\" }`",
+          "isCorrect": false
+        },
+        {
+          "text": "`{ channel: \"email\", to: \"a@example.com\", body: \"Ready\" }`",
+          "isCorrect": true
+        },
+        {
+          "text": "`{ channel: \"sms\", to: \"not-a-phone\", text: \"Ready\" }`",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The email variant requires a subject. The channel field identifies which fields must exist. The SMS variant accepts any string as `to`, so an invalid phone number still passes this type check. Field structure and address validity need different checks.",
+      "references": "[TypeScript handbook: narrowing and exhaustive checks](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)"
+    },
+    {
+      "id": "validate-the-address",
+      "title": "Where should an untrusted phone number become a validated phone number?",
+      "description": "A customer submits a phone number through a form. Your application uses a `PhoneNumber` type to distinguish validated numbers from ordinary strings.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "At the input boundary, after a parser checks the supported number format.",
+          "isCorrect": true
+        },
+        {
+          "text": "At the call site, with `raw as PhoneNumber`.",
+          "isCorrect": false
+        },
+        {
+          "text": "In the sender, after every caller already treats it as validated.",
+          "isCorrect": false
+        },
+        {
+          "text": "After the provider reports successful delivery.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A parser can reject a malformed value before the application treats it as a phone number. A type assertion performs no runtime check. Keep the constructor or parser responsible for creating validated values. Format validation still does not prove that the customer owns the number or that delivery will succeed.",
+      "references": "[TypeScript handbook: erased types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types)"
+    },
+    {
+      "id": "choose-a-small-dispatcher",
+      "title": "Which dispatcher fits the current requirements?",
+      "description": "One team owns email and SMS. Channels change rarely. There is no requirement to load third-party channels at runtime.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Create a runtime plugin loader with a discovery protocol.",
+          "isCorrect": false
+        },
+        {
+          "text": "Use an exhaustive switch over the two channel variants.",
+          "isCorrect": true
+        },
+        {
+          "text": "Duplicate the full notification flow for each channel.",
+          "isCorrect": false
+        },
+        {
+          "text": "Use a string-keyed registry that silently ignores unknown channels.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "An exhaustive switch makes two supported channels easy to inspect. A missing case can become a compile error through a `never` check. A registry becomes useful when independent extensions must register handlers. That requirement does not exist here. Silent handling of unknown channels would hide delivery failures.",
+      "references": "[TypeScript handbook: narrowing and exhaustive checks](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)"
+    },
+    {
+      "id": "classify-delivery-results",
+      "title": "Which outcomes justify a later attempt under this provider contract?",
+      "description": "The provider documents these outcomes. A rate limit means it rejected the attempt before acceptance. A temporary outage also means no acceptance. An invalid address is permanent.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "The provider rejects an invalid address.",
+          "isCorrect": false
+        },
+        {
+          "text": "The provider rejects the attempt with a rate limit and a retry delay.",
+          "isCorrect": true
+        },
+        {
+          "text": "The provider rejects the attempt during a temporary outage.",
+          "isCorrect": true
+        },
+        {
+          "text": "The provider accepts the message and returns a message ID.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The rate limit and temporary outage can resolve without changing the message. Respect the retry delay and stop after a bounded number of attempts. Repeating an invalid address will reproduce the error. An accepted message needs delivery tracking if available, not another send.",
+      "references": "[AWS: control and limit retry calls](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html)"
+    },
+    {
+      "id": "interpret-a-timeout",
+      "title": "What should the module record after this timeout?",
+      "description": "The provider accepts an email, but its response never reaches your service. Your service sees only a timeout. The provider offers neither idempotency keys nor a status lookup.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The email definitely failed, so an immediate retry is safe.",
+          "isCorrect": false
+        },
+        {
+          "text": "The email definitely arrived in the inbox.",
+          "isCorrect": false
+        },
+        {
+          "text": "The outcome is uncertain, and another attempt can send a duplicate.",
+          "isCorrect": true
+        },
+        {
+          "text": "The provider rejected the email address.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "A timeout tells the caller that it did not receive a response. It does not reveal whether the provider accepted the message. Record an uncertain outcome. The product must choose how to balance a possible duplicate against a possible missed message. No local retry loop can remove this uncertainty."
+    },
+    {
+      "id": "reuse-the-request-identity",
+      "title": "Which idempotency key should a retry use?",
+      "description": "This provider stores an idempotency key for 24 hours. During that period, repeating the same key and payload does not create another send. A confirmation attempt times out. You retry the same message one minute later.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Generate a new random key for the retry.",
+          "isCorrect": false
+        },
+        {
+          "text": "Use one shared key for every customer.",
+          "isCorrect": false
+        },
+        {
+          "text": "Reuse the key for that logical confirmation and keep the payload unchanged.",
+          "isCorrect": true
+        },
+        {
+          "text": "Use the email address as the key for every future order.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Reusing the key lets the provider recognize the same logical send. A new key identifies a new send. A shared customer key can incorrectly combine different confirmations. Store the key with the delivery request so another worker can reuse it. This guarantee depends on the stated retention period and payload rules."
+    },
+    {
+      "id": "count-the-retry-budget",
+      "title": "How many provider calls can one delivery request make?",
+      "description": "The retry policy permits one initial attempt and at most three retries. One layer owns retries. The provider SDK has automatic retries disabled.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Three calls.",
+          "isCorrect": false
+        },
+        {
+          "text": "Four calls.",
+          "isCorrect": true
+        },
+        {
+          "text": "Six calls.",
+          "isCorrect": false
+        },
+        {
+          "text": "There is no limit until a call succeeds.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The initial attempt counts as one call. Three additional attempts make four calls in total. Naming the budget as either attempts or retries avoids an off-by-one mistake. Also check SDK behavior, because hidden retries can multiply the number of provider calls.",
+      "references": "[AWS: control and limit retry calls](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html)"
+    },
+    {
+      "id": "test-without-a-provider",
+      "title": "Which checks can a fake sender support?",
+      "description": "A fake sender records requests and returns scripted outcomes. A fake clock lets the test advance time without waiting.",
+      "type": "multiple-choice",
+      "options": [
+        {
+          "text": "Check that an urgent alert reaches the SMS sender when the customer permits SMS.",
+          "isCorrect": true
+        },
+        {
+          "text": "Prove that the real provider accepts your production credentials.",
+          "isCorrect": false
+        },
+        {
+          "text": "Check that a permanent rejection stops retries.",
+          "isCorrect": true
+        },
+        {
+          "text": "Prove that an email appears in the customer inbox.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The fake lets tests observe routing and control failure responses. Those tests can check the module without external calls. Credentials require a provider integration check. Inbox delivery requires evidence beyond the module because provider acceptance does not prove arrival."
+    },
+    {
+      "id": "define-success",
+      "title": "What should `accepted` mean in the sender contract?",
+      "description": "The provider returns a message ID when it queues an email. Delivery can fail later. The adapter returns `{ kind: \"accepted\", messageId }`.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The customer read the email.",
+          "isCorrect": false
+        },
+        {
+          "text": "The provider accepted responsibility for a delivery attempt.",
+          "isCorrect": true
+        },
+        {
+          "text": "The email reached the inbox.",
+          "isCorrect": false
+        },
+        {
+          "text": "The application can delete all delivery records.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Acceptance describes the provider response at that moment. Later delivery events can report a failure. Naming the result `delivered` would promise more than the response proves. Keep acceptance and confirmed delivery separate when callers need that distinction."
+    },
+    {
+      "id": "map-provider-errors",
+      "title": "Which adapter result helps the retry policy survive a provider change?",
+      "description": "MailCo reports a temporary rejection as error 81. PostCo reports the same condition as `BUSY`. The notification module owns retries.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Return the raw provider error and make every caller inspect it.",
+          "isCorrect": false
+        },
+        {
+          "text": "Translate both errors into a documented temporary-failure result.",
+          "isCorrect": true
+        },
+        {
+          "text": "Translate every error into success to preserve the return type.",
+          "isCorrect": false
+        },
+        {
+          "text": "Return only the string `failed` for every outcome.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The adapter translates provider errors into the outcomes that the notification module understands. Keep enough detail to distinguish temporary, permanent, and uncertain outcomes. Preserve provider diagnostics in controlled logs for investigation. A generic failure loses information that the retry policy needs."
+    },
+    {
+      "id": "avoid-retry-bursts",
+      "title": "Which schedule reduces synchronized retry traffic?",
+      "description": "Ten thousand notifications receive a temporary rejection at the same instant. The provider gives no retry delay. Each request has a maximum of four attempts.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Retry all requests immediately until their budgets expire.",
+          "isCorrect": false
+        },
+        {
+          "text": "Wait exactly one second before every retry.",
+          "isCorrect": false
+        },
+        {
+          "text": "Increase the delay between attempts and add a random variation within a defined range.",
+          "isCorrect": true
+        },
+        {
+          "text": "Remove the attempt limit and use a fixed delay.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Increasing delays reduces pressure while the provider recovers. Random variation, called jitter, prevents every request from retrying at the same instant. Keep the attempt limit as well. Timing and attempt limits address different causes of excess traffic.",
+      "references": "[AWS: control and limit retry calls](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html)"
+    },
+    {
+      "id": "assign-retry-ownership",
+      "title": "How many calls can this nested retry setup make?",
+      "description": "The notification module makes at most four attempts. Each attempt calls an SDK that makes at most three provider calls. Every provider call fails.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Four calls.",
+          "isCorrect": false
+        },
+        {
+          "text": "Seven calls.",
+          "isCorrect": false
+        },
+        {
+          "text": "Twelve calls.",
+          "isCorrect": true
+        },
+        {
+          "text": "Three calls.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Each of the four outer attempts can trigger three provider calls. The maximum is twelve. Assign retry ownership to one layer or coordinate both budgets. Otherwise, a policy that appears small can create more traffic and longer delays than expected.",
+      "references": "[AWS: control and limit retry calls](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html)"
+    },
+    {
+      "id": "preserve-the-send-intent",
+      "title": "Which design prevents a crash from losing the notification intent?",
+      "description": "The order and notification records share one database. The order commits. The process crashes before it submits a confirmation to a worker. The shop requires eventual attempts after a restart.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Send the email first, then commit the order.",
+          "isCorrect": false
+        },
+        {
+          "text": "Store the order and a pending notification record in one database transaction. Let a worker process pending records.",
+          "isCorrect": true
+        },
+        {
+          "text": "Keep a pending notification in process memory.",
+          "isCorrect": false
+        },
+        {
+          "text": "Add a try/catch around the send call after the order commits.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "The transaction commits the order and pending notification together. A worker can find the pending record after a restart. This pattern is often called a transactional outbox. It prevents a missing intent at this boundary. It does not make the later provider call and database update atomic.",
+      "references": "[AWS: transactional outbox and duplicate messages](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)"
+    },
+    {
+      "id": "find-the-duplicate-window",
+      "title": "Where can the worker still create a duplicate?",
+      "description": "A worker reads a pending notification, sends it, and marks it complete. The provider supports no idempotency key. The worker restarts after a crash.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "It crashes before it reads any pending record.",
+          "isCorrect": false
+        },
+        {
+          "text": "It crashes after the provider accepts the message but before it records completion.",
+          "isCorrect": true
+        },
+        {
+          "text": "It crashes after recording completion and never reads that record again.",
+          "isCorrect": false
+        },
+        {
+          "text": "It reads an empty pending queue.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "After acceptance, the provider has the message. If completion remains unrecorded, a restarted worker sees a pending request and can send it again. Durable intent prevents lost work but does not guarantee one external effect. The design needs a duplicate policy or a provider deduplication mechanism.",
+      "references": "[AWS: transactional outbox and duplicate messages](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)"
+    },
+    {
+      "id": "choose-a-registry-when-needed",
+      "title": "Which new requirement gives a handler registry a clear purpose?",
+      "description": "The current module uses an exhaustive switch for email and SMS. A registry maps a channel name to a handler.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "The team renames the email adapter.",
+          "isCorrect": false
+        },
+        {
+          "text": "Independent extensions must register new channels during application startup.",
+          "isCorrect": true
+        },
+        {
+          "text": "The shop changes the confirmation subject.",
+          "isCorrect": false
+        },
+        {
+          "text": "The provider changes its authentication token.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Independent extensions need a way to add handlers without editing the central dispatcher. A registry supplies that extension point. Registration must reject duplicate names, and dispatch must report missing handlers. A registry trades a fixed compile-time set for runtime registration rules."
+    },
+    {
+      "id": "review-a-fallback-rule",
+      "title": "Should an email timeout automatically trigger SMS?",
+      "description": "Customers permit SMS only for urgent delivery alerts. A routine order confirmation times out. The product has no rule that allows SMS for routine confirmations.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Yes, because a timeout proves that email failed.",
+          "isCorrect": false
+        },
+        {
+          "text": "Yes, because any available channel is an acceptable fallback.",
+          "isCorrect": false
+        },
+        {
+          "text": "No. Record the uncertain email outcome and follow the routine-confirmation failure policy.",
+          "isCorrect": true
+        },
+        {
+          "text": "No. Delete the notification so it cannot retry.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Channel fallback is a business decision. This customer permission does not cover routine confirmations. The timeout also leaves email acceptance uncertain, so SMS could duplicate the message across channels. A fallback policy must address permission and duplicate delivery before the module applies it."
+    },
+    {
+      "id": "review-the-final-design",
+      "title": "Which design best supports the next provider replacement?",
+      "description": "Both designs send the right messages today. Design One passes provider templates through every caller. Design Two accepts business notifications and keeps provider translation in adapters. Both have the same routing rules and retry policy.",
+      "type": "single-choice",
+      "options": [
+        {
+          "text": "Design One, because callers can customize every provider field.",
+          "isCorrect": false
+        },
+        {
+          "text": "Design Two, because provider translation stays behind the notification contract.",
+          "isCorrect": true
+        },
+        {
+          "text": "Both isolate provider changes equally because both use TypeScript.",
+          "isCorrect": false
+        },
+        {
+          "text": "Design One, because fewer files always mean fewer dependencies.",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Design Two limits the code that knows provider details. Review the next change by tracing which modules must change and which tests must change. The internal contract still needs enough information to express the required message. If it cannot express a new requirement, revising that contract is a legitimate design change."
+    }
+  ]
+}
