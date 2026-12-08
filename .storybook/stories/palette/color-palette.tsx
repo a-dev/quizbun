@@ -10,14 +10,13 @@ export function ColorPalette({ paletteCss }: { paletteCss: string }) {
     let match;
 
     while ((match = regex.exec(paletteCss)) !== null) {
-      const varName = match[1]; // e.g. color-indigo-50
-      const oklch = match[2]; // oklch(...)
+      const varName = match[1];
+      const oklch = match[2];
       const hex = parseAndConvertOklchToHex(oklch);
 
-      // Group by family (e.g. indigo, pale-slate)
       const parts = varName.split("-");
       const shade = parts.pop()!;
-      parts.shift(); // remove 'color'
+      parts.shift();
       const family = parts.join("-");
 
       if (!parsed[family]) {

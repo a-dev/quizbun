@@ -323,7 +323,6 @@ describe("parsePublicQuizAddedDates", () => {
     expect(parsePublicQuizAddedDates(gitLog, "content/quizzes/").size).toBe(1);
     expect(parsePublicQuizAddedDates(gitLog, "content/quizzes///").size).toBe(1);
     expect(parsePublicQuizAddedDates(gitLog, "content/quizzes").size).toBe(1);
-    // A sibling directory must not match on a shared prefix.
     expect(parsePublicQuizAddedDates(gitLog, "content/quiz").size).toBe(0);
   });
 });
@@ -332,7 +331,6 @@ describe("selectRecentQuizzes", () => {
   test("selects newest summaries with filename-stable tie breaking", () => {
     const summaries = [
       makeSummary("beta", "2026-06-11T00:00:00.000Z"),
-      // Listed newest-tie-last-first, so only the id comparison can order these.
       makeSummary("gamma", "2026-06-12T00:00:00.000Z"),
       makeSummary("alpha", "2026-06-12T00:00:00.000Z"),
     ];

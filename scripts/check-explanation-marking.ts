@@ -7,32 +7,10 @@ import type {
   SingleChoiceQuestion,
 } from "../src/shared/lib/quiz";
 
-/**
- * Teaching-quality gate, judged rather than parsed: does a Question's
- * `explanation` argue for a different answer than the one its `isCorrect`
- * flags mark? Schema validation, the Markdown audit, and the Public catalog
- * profile all pass on that mistake — it is a claim about meaning, not shape,
- * and it is the failure an AI-generated Quiz makes most often.
- *
- * One TypeSafe noul per choice Question. Code owns the loop, the threshold,
- * and the report; the model only answers the one question code cannot.
- *
- * Needs `TYPESAFE_API_KEY` and network access, so it stays out of CI alongside
- * the other optional analysers:
- *
- *   bun run quiz:explanations:check content/quizzes/foo.json
- *   bun run quiz:explanations:check content/quizzes --all
- *
- * `--all` prints every probability rather than only the flagged Questions —
- * the calibration view for retuning `FLAG_THRESHOLD` against real content.
- */
-
 const API_URL = "https://api.typesafe.ai/v1/systemone";
 const MODEL = "jev-latest";
 
-/** Above this the report calls it a problem; below it the pair reads as consistent. */
 const FLAG_THRESHOLD = 0.5;
-/** Printed as context even when they stay under the flag line, to show the margin. */
 const NOTICE_THRESHOLD = 0.15;
 
 /** Well under the documented 1,200 requests/minute, and kind to a laptop run. */
@@ -63,11 +41,6 @@ function isChoiceQuestion(question: Question): question is ChoiceQuestion {
   return question.type === "single-choice" || question.type === "multiple-choice";
 }
 
-/**
- * Only what the judgement needs. Option identity is JSON order everywhere in
- * the Standard, so `marked_correct` carries indexes and the model reads the
- * matching texts out of `options`.
- */
 function buildState(question: ChoiceQuestion) {
   const { options } = question;
 
@@ -114,7 +87,6 @@ async function judge(quiz: Quiz, question: ChoiceQuestion, index: number): Promi
   };
 }
 
-/** Bounded fan-out: the questions are independent, so only the rate limit orders them. */
 async function judgeAll(quiz: Quiz): Promise<Judgement[]> {
   const targets = quiz.questions.flatMap((question, index) =>
     isChoiceQuestion(question) ? [{ question, index }] : [],
@@ -155,8 +127,6 @@ function formatReport(fileLabel: string, judgements: Judgement[], showAll: boole
   );
   const lines = flagged.flatMap(formatIssue);
 
-  // `--all` is the calibration view: every probability, so a maintainer can see
-  // where the real distribution sits before trusting the threshold.
   if (showAll) {
     lines.push("Every Question, highest first:");
 

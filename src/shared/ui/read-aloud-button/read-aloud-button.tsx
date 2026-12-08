@@ -10,22 +10,11 @@ interface ReadAloudButtonProps {
    * `renderMarkdownFieldText`) — the engine would otherwise read the markup.
    */
   text: string;
-  /**
-   * The voice to read with. When absent, the control renders nothing — read-aloud
-   * is opt-in: it only appears once the user has picked a voice in the footer.
-   */
   voice: SpeechSynthesisVoice | null | undefined;
-  /** Accessible label for the idle (play) state. */
   label?: string;
   className?: string;
 }
 
-/**
- * Icon toggle that reads `text` aloud with the chosen local voice and stops on a
- * second press. Renders nothing without a voice (the opt-in gate) or where speech
- * synthesis is unavailable (the server, browsers without the API), so callers can
- * drop it in unconditionally — it is purely additive.
- */
 export function ReadAloudButton({
   text,
   voice,

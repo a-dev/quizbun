@@ -12,12 +12,7 @@ export type NoteType = "info" | "warning" | "error" | "success";
 type Props = Omit<HTMLAttributes<HTMLElement>, "onClose"> & {
   type: NoteType;
   children: ReactNode;
-  /** Shows a close button and runs this callback when the button is activated. */
   onClose?: () => void;
-  /**
-   * `"output"` for a Note that is a live region: the element exposes `status`
-   * natively, so no explicit `role` is needed to announce it politely.
-   */
   as?: "div" | "output";
 };
 
@@ -35,7 +30,6 @@ const TYPE_ICON = {
   success: CircleCheck,
 } as const;
 
-// Severity prefix announced to screen readers, since color/icon alone don't convey type.
 const TYPE_LABEL = {
   info: "Information:",
   warning: "Warning:",
@@ -43,7 +37,6 @@ const TYPE_LABEL = {
   success: "Success:",
 } as const;
 
-// Non-urgent types announce politely; warning/error interrupt.
 const DEFAULT_ROLE = {
   info: "status",
   warning: "alert",
@@ -61,7 +54,6 @@ export function Note({
   ...props
 }: Props) {
   const Icon = TYPE_ICON[type];
-  // Only a bare `div` needs the role spelled out; `output` already has it.
   const resolvedRole = role ?? (Tag === "output" ? undefined : DEFAULT_ROLE[type]);
 
   return (

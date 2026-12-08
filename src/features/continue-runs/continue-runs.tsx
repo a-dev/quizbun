@@ -9,15 +9,9 @@ import { useContinueRuns } from "./use-continue-runs";
 import { layout } from "#styles";
 
 interface ContinueRunsProps {
-  /** The full public Catalog, serialized at build time, used to resolve Catalog Runs. */
   catalogSummaries: PublicQuizSummary[];
 }
 
-/**
- * "Continue learning" rail: the visitor's unfinished Runs as compact quiz cards.
- * Client-only (its data lives in IndexedDB) and self-hiding — it renders nothing
- * until there is at least one Run to resume.
- */
 export function ContinueRuns({ catalogSummaries }: ContinueRunsProps) {
   const runs = useContinueRuns(catalogSummaries);
 
@@ -28,8 +22,6 @@ export function ContinueRuns({ catalogSummaries }: ContinueRunsProps) {
       <SectionTitle title="Continue learning" />
       <div className={layout.quizCardGrid}>
         {runs.map((run) => (
-          // A bare card: no tags or description, just the title and "N answered"
-          // progress, so the visitor can pick up where they left off.
           <QuizCard
             key={run.key}
             summary={{

@@ -49,7 +49,6 @@ describe("Combobox", () => {
     await userEvent.click(page.getByRole("option", { name: "Vitest" }));
 
     await expect(onChange).toHaveBeenCalled();
-    // The selected value renders back as a chip inside the trigger.
     await expect
       .element(page.getByTestId("combobox-trigger").getByText("Vitest"))
       .toBeInTheDocument();

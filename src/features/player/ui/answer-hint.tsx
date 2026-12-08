@@ -4,12 +4,10 @@ import type { Question } from "@/shared/lib/quiz";
 
 import styles from "./answer-hint.module.css";
 
-/** The Question types that present a set of Options to choose between. */
 type ChoiceType = Extract<Question["type"], "single-choice" | "multiple-choice">;
 
 interface Props {
   type: ChoiceType;
-  /** Referenced by the Option group's `aria-describedby`. */
   id: string;
 }
 

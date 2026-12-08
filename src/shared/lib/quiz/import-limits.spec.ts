@@ -47,7 +47,6 @@ describe("checkImportSize", () => {
   });
 
   test("counts bytes, not string length, for multi-byte characters", () => {
-    // 2 bytes per character: half the characters already fill the limit.
     const fits = "é".repeat(MAX_IMPORT_BYTES / 2);
 
     expect(fits.length).toBeLessThan(MAX_IMPORT_BYTES);

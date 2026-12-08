@@ -2,12 +2,6 @@ import { resolve } from "node:path";
 
 import { collectJsonFiles, readQuizFiles, toPathLabel } from "./quiz-validation";
 
-/**
- * CI gate for the canonical examples in `docs/examples/`: every file an author
- * is told to copy must validate against the Standard. Base Standard only — the
- * Public catalog profile does not apply to docs examples.
- */
-
 const targetPath = resolve(process.cwd(), process.argv[2] ?? "docs/examples");
 
 try {

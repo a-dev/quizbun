@@ -54,7 +54,6 @@ function quizWithImage(image: Record<string, unknown>) {
   return quiz;
 }
 
-/** The issue messages for one failed parse, keyed by dotted path. */
 function issuesByPath(value: unknown): Record<string, string[]> {
   const result = quizSchema.safeParse(value);
 
@@ -103,9 +102,6 @@ describe("quizSchema", () => {
 
     const quiz = quizSchema.parse(fixture) as Quiz;
 
-    // No `.default()` on `placement`: the Renderer resolves absent to
-    // `question`, so parsing never materializes a field the author did not
-    // write and Exports stay byte-faithful.
     expect(quiz.questions[0]?.images?.[1]).not.toHaveProperty("placement");
     expect(quiz.questions[0]?.images?.[0]?.placement).toBe("question");
     expect(quiz.questions[2]?.videos?.[0]?.start).toBe(90);
@@ -169,7 +165,6 @@ describe("quizSchema", () => {
       quizWithImage({ src: "diagram.svg", alt: "A diagram", width: 100 }),
     );
 
-    // The issue is reported on the field the author still has to write.
     expect(issues["questions.0.images.0.height"]).toEqual([
       "Set `width` and `height` together, or omit both. `height` is missing.",
     ]);

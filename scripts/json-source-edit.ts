@@ -1,17 +1,3 @@
-/**
- * Position-preserving edits to a JSON document.
- *
- * `content/quizzes/**` is excluded from the formatter, so its whitespace is
- * whatever an author wrote and reserializing a file would rewrite every line of
- * it. A generator that has to stay reviewable therefore edits the source text
- * in place: parse to offsets, splice the few bytes that change, leave the rest
- * byte-for-byte identical.
- *
- * The parser accepts strict JSON only, exactly what `JSON.parse` accepts. It
- * records where each value and member key begins and ends, and nothing else —
- * it is not a general JSON AST.
- */
-
 export interface JsonMember {
   key: string;
   keyStart: number;
@@ -20,9 +6,7 @@ export interface JsonMember {
 
 export interface JsonNode {
   end: number;
-  /** Present on arrays. */
   items?: JsonNode[];
-  /** Present on objects, in source order. */
   members?: JsonMember[];
   start: number;
 }
@@ -208,7 +192,6 @@ export function createMemberInsertion(
   return { end: anchor.value.end, start: anchor.value.end, text };
 }
 
-/** The indentation of an object's members, or `undefined` when it is written on one line. */
 function readMemberIndent(source: string, object: JsonNode): string | undefined {
   const firstMember = object.members?.[0];
 

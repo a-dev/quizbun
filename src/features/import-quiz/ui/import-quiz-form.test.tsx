@@ -47,7 +47,6 @@ describe("ImportQuizForm Quiz link", () => {
       .toBeVisible();
     await expect.element(screen.getByRole("button", { name: "Save to Library" })).toBeVisible();
     expect(window.location.hash).toBe("");
-    // The textarea preserves the received JSON, as a paste would.
     await expect
       .element(screen.getByRole("textbox"))
       .toHaveValue(JSON.stringify(makeQuiz("link-valid")));

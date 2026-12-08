@@ -52,8 +52,6 @@ describe("whether the notice is suppressed", () => {
     expect(isDurabilityNoticeDismissed("nothing-stored", false)).toBe(true);
   });
 
-  // The isolation warning only becomes true once quizzes exist, so a dismissal
-  // taken when there was nothing to lose must not hide it.
   test("an empty-Library dismissal lapses once quizzes exist", () => {
     expect(isDurabilityNoticeDismissed("nothing-stored", true)).toBe(false);
   });

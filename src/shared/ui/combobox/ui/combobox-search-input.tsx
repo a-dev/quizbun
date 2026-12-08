@@ -5,7 +5,6 @@ import styles from "../combobox.module.css";
 
 const { Input } = Combobox;
 
-/** Search input rendered inside the combobox dropdown popup. */
 export function ComboboxSearchInput() {
   return (
     <div className={styles.search}>

@@ -26,12 +26,10 @@ describe("theme preference", () => {
   });
 
   test("toggles to the opposite of what is on screen", () => {
-    // System is light: "system" and "light" both render light, so both flip to dark.
     expect(getToggledThemePreference("system", "light")).toBe("dark");
     expect(getToggledThemePreference("light", "light")).toBe("dark");
     expect(getToggledThemePreference("dark", "light")).toBe("system");
 
-    // System is dark, mirrored.
     expect(getToggledThemePreference("system", "dark")).toBe("light");
     expect(getToggledThemePreference("dark", "dark")).toBe("light");
     expect(getToggledThemePreference("light", "dark")).toBe("system");
@@ -57,8 +55,6 @@ describe("theme preference", () => {
   });
 
   test("keeps an explicit preference that the system theme has caught up with", () => {
-    // Pinned light while the system was dark, then the system turns light:
-    // the pin survives, and the toggle still offers a way out of it.
     expect(getToggledThemePreference("light", "light")).toBe("dark");
     expect(getToggledThemePreference("dark", "light")).toBe("system");
   });
@@ -69,17 +65,12 @@ describe("theme preference", () => {
   });
 
   test("narrows the color-scheme metadata to a pinned scheme", () => {
-    // The browser reads <meta name="color-scheme"> before any stylesheet, so a
-    // pinned theme has to be reflected there and not only in the cascade.
     expect(metaColorSchemeFor("light")).toBe("light");
     expect(metaColorSchemeFor("dark")).toBe("dark");
-    // Following the system means advertising support for both schemes.
     expect(metaColorSchemeFor("system")).toBe("light dark");
   });
 
   test("keeps the bootstrap script in step with the meta tag", () => {
-    // The script runs before hydration and is generated as a string, so it
-    // cannot import the helper above; this catches the two drifting apart.
     const script = createThemeBootstrapScript();
 
     expect(script).toContain(JSON.stringify(COLOR_SCHEME_META_SELECTOR));

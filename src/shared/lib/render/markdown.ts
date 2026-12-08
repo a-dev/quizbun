@@ -1,32 +1,3 @@
-// ============================================================================
-// Markdown rendering pipeline
-//
-// Quiz content (author-written or AI-generated, possibly imported from an
-// untrusted JSON file) is rendered as Markdown. Two stages run, always in this
-// order — the order is the security boundary:
-//
-//   1. marked        Markdown -> HTML. Fast and spec-compliant, but performs NO
-//                    sanitization: raw HTML in the source (e.g. <script>) passes
-//                    straight through. Its output is therefore untrusted.
-//   2. sanitize-html The trust boundary. Allow-lists tags, attributes and URL
-//                    schemes; everything else (script/style/event handlers,
-//                    javascript:/data: URLs, unknown tags) is stripped. Nothing
-//                    reaches the DOM without passing through here.
-//
-// Three more libraries post-process the *already-sanitized* HTML, for plain-text
-// extraction and length-limited excerpts. Because their input is sanitized,
-// these steps can only ever remove content — never reintroduce danger:
-//
-//   3. htmlparser2   Parses the sanitized HTML string back into a DOM tree.
-//   4. domhandler    Node types (Text/Element) and type guards for that tree;
-//                    also used to build the ellipsis Text node.
-//   5. dom-serializer Serializes the (truncated) tree back into an HTML string.
-//
-// 3-5 are the same ecosystem htmlparser2 already pulls in, and htmlparser2 is a
-// dependency of sanitize-html — so declaring them directly adds no bundle
-// weight, it only makes the imports explicit.
-// ============================================================================
-
 import renderHtml from "dom-serializer";
 import { Text, hasChildren, isTag, isText, type ChildNode, type Element } from "domhandler";
 import { parseDocument } from "htmlparser2";
@@ -44,8 +15,6 @@ import "prismjs/components/prism-jsx.js";
 import "prismjs/components/prism-tsx.js";
 import sanitizeHtml, { type IOptions as SanitizeHtmlOptions } from "sanitize-html";
 
-// `async: false` forces marked to return a string (not a Promise). `gfm` enables
-// GitHub-flavored Markdown; `breaks: false` keeps single newlines as soft wraps.
 const MARKDOWN_OPTIONS = {
   async: false,
   breaks: false,
@@ -54,17 +23,6 @@ const MARKDOWN_OPTIONS = {
 
 const DEFAULT_EXCERPT_MAX_WORD_LENGTH = 32;
 
-// Tag taxonomy — the single source of truth behind every tag list below, so the
-// sanitizer allow-lists and plain-text extraction can never drift apart:
-//
-//   inline tier allow-list = INLINE_TAGS
-//   full tier allow-list   = INLINE_TAGS + BLOCK_TAGS
-//   plain-text separators  = BLOCK_TAGS
-//
-// Inline tags sit within a line; block tags open a new one, so their boundaries
-// must become whitespace when flattening to text (otherwise `<p>a</p><p>b</p>`
-// would collapse to "ab"). `<br>` is the exception — inline, but a line break —
-// so extractText handles it explicitly rather than through these sets.
 const INLINE_TAGS = ["a", "br", "code", "em", "strong"];
 const BLOCK_TAGS = [
   "blockquote",
@@ -85,17 +43,10 @@ const BLOCK_TAGS = [
   "ul",
 ];
 
-// Derived from BLOCK_TAGS, so it stays in lockstep with what the sanitizer emits
-// — e.g. h5/h6 are stripped by the allow-list, so they are correctly absent here
-// too (a hand-written list previously carried them as unreachable dead entries).
 const PLAIN_TEXT_BLOCK_TAGS = new Set(BLOCK_TAGS);
 const LANGUAGE_CLASS_PATTERN = /^language-[a-z0-9-]+$/;
 const TOKEN_CLASS_PATTERN = /^[a-z][a-z0-9-]*$/;
 
-// Markdown fence info string -> Prism grammar name. The supported set is Renderer
-// behavior; keep it in sync with the author-facing docs (docs/standard.md Markdown
-// section, the AI generation prompt, and the create-quiz skill). An unlisted
-// fence renders un-highlighted by design — see highlightPreCodeBlock.
 const PRISM_LANGUAGE_BY_MARKDOWN_LANGUAGE = {
   bash: "bash",
   css: "css",
@@ -116,13 +67,6 @@ const PRISM_LANGUAGE_BY_MARKDOWN_LANGUAGE = {
 
 type MarkdownCodeLanguage = keyof typeof PRISM_LANGUAGE_BY_MARKDOWN_LANGUAGE;
 
-// ----------------------------------------------------------------------------
-// Sanitizer configuration (the allow-lists that define what HTML is permitted)
-// ----------------------------------------------------------------------------
-
-// Rebuilds every `<a>` from scratch so only a vetted href survives, and tags
-// external links with rel="noreferrer" (strips the Referer header and implies
-// noopener). A hrefless link keeps no attributes at all.
 const transformAnchor: NonNullable<SanitizeHtmlOptions["transformTags"]>[string] = (
   _tagName,
   attribs,
@@ -148,12 +92,10 @@ const transformAnchor: NonNullable<SanitizeHtmlOptions["transformTags"]>[string]
   };
 };
 
-// Inline tier: emphasis, code spans and links only — no block elements ever.
 const INLINE_SANITIZE_OPTIONS: SanitizeHtmlOptions = {
   allowedAttributes: {
     a: ["href", "rel"],
   },
-  // Anything not http/https/mailto (javascript:, data:, vbscript:, …) is dropped.
   allowedSchemes: ["http", "https", "mailto"],
   allowedTags: [...INLINE_TAGS],
   allowProtocolRelative: false,
@@ -162,7 +104,6 @@ const INLINE_SANITIZE_OPTIONS: SanitizeHtmlOptions = {
   },
 };
 
-// Full tier: the inline set plus block structure (headings, lists, tables, …).
 const SANITIZE_OPTIONS: SanitizeHtmlOptions = {
   allowedAttributes: {
     a: ["href", "rel"],
@@ -176,8 +117,6 @@ const SANITIZE_OPTIONS: SanitizeHtmlOptions = {
   allowProtocolRelative: false,
   transformTags: {
     a: transformAnchor,
-    // Demote `<h1>` to `<h2>`: the page already owns the single top-level
-    // heading, so quiz content must not introduce a competing one.
     h1: (_tagName, attribs) => ({
       attribs,
       tagName: "h2",
@@ -201,23 +140,16 @@ const HIGHLIGHTED_SANITIZE_OPTIONS: SanitizeHtmlOptions = {
   allowedTags: [...INLINE_TAGS, "span", ...BLOCK_TAGS],
 };
 
-// ----------------------------------------------------------------------------
-// Markdown -> safe HTML (the two render tiers)
-// ----------------------------------------------------------------------------
-
-/** Markdown -> sanitized HTML. This is the trust boundary; output is safe HTML. */
 function markdownToSafeHtml(markdown: string): string {
   if (markdown.trim().length === 0) {
     return "";
   }
 
-  // marked does not sanitize — sanitizeHtml is what makes this output safe.
   const safeHtml = sanitizeHtml(marked.parse(markdown, MARKDOWN_OPTIONS), SANITIZE_OPTIONS);
 
   return highlightCodeBlocks(safeHtml);
 }
 
-/** Full tier: block-level Markdown with GitHub-style heading anchors. */
 export function renderMarkdown(markdown: string): string {
   return addHeadingIds(markdownToSafeHtml(markdown));
 }
@@ -233,19 +165,10 @@ export function renderInlineMarkdown(markdown: string): string {
     return "";
   }
 
-  // Still the trust boundary: parseInline avoids block wrappers, not sanitizing.
   return sanitizeHtml(marked.parseInline(markdown, MARKDOWN_OPTIONS), INLINE_SANITIZE_OPTIONS);
 }
 
-// ----------------------------------------------------------------------------
-// Syntax highlighting
-// ----------------------------------------------------------------------------
-
 function highlightCodeBlocks(html: string): string {
-  // `html` is already sanitized by the caller. With no fenced code block there is
-  // nothing to highlight, and the re-sanitize pass below would only repeat work
-  // the first pass did — its allow-list differs only by permitting `pre`/`span`
-  // classes, which code-free content cannot contain. So return it untouched.
   if (!html.includes("<pre")) {
     return html;
   }
@@ -320,10 +243,6 @@ function getMarkdownCodeLanguage(className: string | undefined): MarkdownCodeLan
   return language;
 }
 
-// ----------------------------------------------------------------------------
-// Heading anchors
-// ----------------------------------------------------------------------------
-
 function createHeadingSlug(text: string): string {
   const baseSlug = text
     .replace(/<[^<>]+>/g, " ")
@@ -354,28 +273,20 @@ export function addHeadingIds(html: string): string {
 
     seenHeadings.set(baseSlug, nextCount);
 
-    // Disambiguate repeated headings: "intro", "intro-2", "intro-3", …
     const slug = nextCount === 1 ? baseSlug : `${baseSlug}-${nextCount}`;
 
     return `<h${level} id="${slug}">${content}</h${level}>`;
   });
 }
 
-// ----------------------------------------------------------------------------
-// Plain-text extraction (for titles, labels, attributes, meta tags)
-// ----------------------------------------------------------------------------
-
-/** Renders the full tier, then returns its visible text only. */
 export function renderMarkdownPlainText(markdown: string): string {
   return htmlToPlainText(markdownToSafeHtml(markdown));
 }
 
-/** Renders the inline tier, then returns its visible text only. */
 export function renderInlineMarkdownPlainText(markdown: string): string {
   return htmlToPlainText(renderInlineMarkdown(markdown));
 }
 
-/** Collapses sanitized HTML to its visible text, with blocks kept word-separated. */
 function htmlToPlainText(html: string): string {
   return normalizePlainText(extractText(parseHtmlFragment(html), { separateBlocks: true }));
 }
@@ -393,16 +304,9 @@ function renderHtmlFragment(nodes: ChildNode[]): string {
 }
 
 interface ExtractTextOptions {
-  /**
-   * When true, wrap block-level elements in newlines so neighbouring blocks stay
-   * word-separated. The excerpt path leaves it off: it needs grapheme offsets to
-   * line up exactly with the text nodes it later truncates, and inline HTML has
-   * no block tags anyway.
-   */
   separateBlocks: boolean;
 }
 
-/** Concatenates the visible text of a parsed fragment (`<br>` becomes a newline). */
 function extractText(nodes: readonly ChildNode[], options: ExtractTextOptions): string {
   let text = "";
 
@@ -436,10 +340,6 @@ function normalizePlainText(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-// ----------------------------------------------------------------------------
-// Inline excerpts (length-limited summaries that keep their inline markup)
-// ----------------------------------------------------------------------------
-
 export interface InlineMarkdownExcerptOptions {
   maxLength: number;
   maxWordLength?: number;
@@ -461,7 +361,6 @@ export function renderInlineMarkdownExcerpt(
   }: InlineMarkdownExcerptOptions,
 ): string {
   const html = renderInlineMarkdown(markdown);
-  // separateBlocks: false — offsets must map 1:1 onto the text nodes below.
   const text = extractText(parseHtmlFragment(html), { separateBlocks: false });
   const cutLength = findExcerptCutLength(text, {
     ellipsis,
@@ -482,11 +381,6 @@ interface ExcerptCutOptions {
   maxWordLength: number;
 }
 
-/**
- * Decides how many visible graphemes to keep, or `undefined` if the text fits.
- * Prefers a word boundary; only forces a mid-word cut when the first word alone
- * already exceeds `maxWordLength`.
- */
 function findExcerptCutLength(
   text: string,
   { ellipsis, maxLength, maxWordLength }: ExcerptCutOptions,
@@ -552,11 +446,6 @@ interface HtmlTruncationState {
   truncated: boolean;
 }
 
-/**
- * Walks the parsed (sanitized) tree, keeping `cutLength` visible graphemes and
- * dropping the rest in place, then re-serializes. The tree is only ever pruned,
- * so no unsafe markup can appear; the appended ellipsis is a plain Text node.
- */
 function truncateHtmlFragment(html: string, cutLength: number, ellipsis: string): string {
   const nodes = parseHtmlFragment(html);
   const state = {
@@ -569,8 +458,6 @@ function truncateHtmlFragment(html: string, cutLength: number, ellipsis: string)
   return renderHtmlFragment(nodes);
 }
 
-// `appendEllipsis` is false while recursing into a child element: the ellipsis
-// belongs after the whole element, appended by the caller, not mid-subtree.
 function truncateChildren(
   children: ChildNode[],
   state: HtmlTruncationState,
@@ -590,7 +477,6 @@ function truncateChildren(
   }
 }
 
-/** Truncates within one child; `true` once the cut is made and the walk must stop. */
 function truncateChild(
   siblings: ChildNode[],
   index: number,
@@ -621,8 +507,6 @@ function truncateChild(
     return false;
   }
 
-  // Drop the elements that followed the one we cut inside, then place the
-  // ellipsis after that element so it sits outside the closed tag.
   siblings.splice(index + 1);
   appendEllipsisNode(siblings, index, ellipsis, appendEllipsis);
 
@@ -658,7 +542,6 @@ function truncateBreakNode(
   ellipsis: string,
   appendEllipsis: boolean,
 ): void {
-  // A `<br>` counts as one visible grapheme (the newline it stands for).
   if (state.remaining > 0) {
     state.remaining -= 1;
 

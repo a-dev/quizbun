@@ -29,7 +29,6 @@ interface QuestionPreviewListProps {
   onQuestionSelect: (questionId: string) => void;
 }
 
-/** SSR-visible Question titles with client-only Run outcomes. */
 export function QuestionPreviewList({
   quiz,
   answers,
@@ -66,9 +65,6 @@ export function QuestionPreviewList({
               <a
                 className={styles.link}
                 href={questionHref(question.id)}
-                // The words are already indexed here; the target serves the
-                // same HTML under a query param and only spends crawl budget
-                // (SPEC.md §4). Real `href`, so deep-link and copy still work.
                 rel="nofollow"
                 onClick={(event) => {
                   if (!shouldEnterInPlace(event)) return;

@@ -68,9 +68,7 @@ describe("renderDocMarkdown", () => {
   it("replaces an alert marker only when it is the whole line", () => {
     const context = { base: "/", fileExists: () => true, sourceRepoPath: "docs/standard.md" };
 
-    // Trailing whitespace is still just a marker line.
     expect(renderDocMarkdown("> [!NOTE]   \n> body", context)).toContain("<strong>Note:</strong>");
-    // Anything else on the line, or a marker mid-sentence, is literal text.
     expect(renderDocMarkdown("> [!NOTE] extra\n> body", context)).toContain("[!NOTE] extra");
     expect(renderDocMarkdown("text > [!NOTE] inline", context)).toContain("[!NOTE] inline");
   });

@@ -66,8 +66,6 @@ describe("MediaFigure", () => {
     expect(bounds.height).toBeLessThanOrEqual(window.innerHeight * 0.7 + 1);
     expect(getComputedStyle(image.element()).objectFit).toBe("contain");
 
-    // The box shrinks in both axes, so the capped Image leaves no gutters
-    // beside itself inside a box that kept the uncapped width.
     expect(bounds.width / bounds.height).toBeCloseTo(600 / 1200, 2);
   });
 

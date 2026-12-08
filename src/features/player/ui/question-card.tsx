@@ -26,12 +26,6 @@ interface Props {
   onSubmit: (question: Question, answer: SubmittedAnswer, isCorrect: boolean) => void;
 }
 
-/**
- * One Question, with its draft, lock/result state, and Explanation. One
- * component per list item is what lets React Compiler memoize per Question:
- * when the parent re-chunks on a submit, an unchanged card reuses its cached
- * Markdown and JSX instead of re-parsing.
- */
 export function QuestionCard({
   quizId,
   question,
@@ -47,22 +41,10 @@ export function QuestionCard({
     progress,
   );
 
-  // Drives the one-shot wave across the dotted rule. State, not `progress`:
-  // `progress` is also set for a Question answered in an earlier session, and
-  // that must not replay the wave on page load or on re-pagination.
   const [hasJustSubmitted, setHasJustSubmitted] = useState(false);
 
-  // Bridges the submit action to the later locked render: focus the result only
-  // when the user just produced it, not when reviewing an already-answered Run.
   const justSubmitted = useRef(false);
 
-  // The Submit button unmounts when the card locks; without this, keyboard
-  // focus falls back to <body>. Move it to the result the user just produced.
-  // The result element mounts exactly when the card locks, so its ref callback
-  // is that moment — no effect needed. Stable identity keeps React from
-  // detaching and re-attaching the ref on every later render.
-  // `preventScroll`: the result appears right where the user is already looking,
-  // so the default focus scroll would only yank the card's top off-screen.
   const focusJustProducedResult = (node: HTMLOutputElement | null) => {
     if (node !== null && justSubmitted.current) {
       justSubmitted.current = false;
@@ -70,7 +52,6 @@ export function QuestionCard({
     }
   };
 
-  // Title/description Markdown is stable for a given Question; render once.
   const titleHtml = renderMarkdownField("questionTitle", question.title);
   const descriptionHtml =
     question.description === undefined
@@ -87,9 +68,6 @@ export function QuestionCard({
   }
 
   return (
-    // `id` is the URL fragment target. `data-question-number` gives e2e specs
-    // the Question's global 1-based number, stable across pagination and
-    // Page-size re-chunking, unlike DOM order on the current page.
     <div
       id={questionAnchorId(question.id)}
       className={styles.root}

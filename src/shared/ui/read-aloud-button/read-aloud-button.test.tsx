@@ -22,9 +22,6 @@ class FakeUtterance {
   constructor(public text: string) {}
 }
 
-// Drive the real `window.speechSynthesis` but stop its methods short of the
-// device engine, so the test asserts our wiring without depending on installed
-// voices or audio output.
 function stubSpeech() {
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
   const speak = vi.spyOn(window.speechSynthesis, "speak").mockImplementation(() => {});

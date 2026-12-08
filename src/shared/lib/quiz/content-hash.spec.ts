@@ -74,9 +74,6 @@ describe("computeContentHash", () => {
     expect(await computeContentHash(withVideo)).not.toBe(withImageHash);
   });
 
-  // Absent `placement` means `question`, but the Renderer — not the schema —
-  // resolves that. An author who writes the default out has written different
-  // content, and the hash says so.
   test('adding an explicit `placement: "question"` changes the hash', async () => {
     const implicit = structuredClone(choiceQuestion);
     implicit.images = [{ src: "paris-map.svg", alt: "A map of Paris" }];

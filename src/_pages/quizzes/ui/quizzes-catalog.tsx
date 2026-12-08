@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useState } from "react";
 
 import type { PublicQuizSummary, TagCount } from "@/shared/lib/content";
-import { useClientValue } from "@/shared/lib/hydration";
+import { useIsHydrated } from "@/shared/lib/hydration";
 import {
   appendListSort,
   clampPage,
@@ -31,14 +31,12 @@ import { sortQuizItems, SortToggle } from "@/features/sort-quizzes";
 import { layout } from "#styles";
 
 interface QuizzesCatalogProps {
-  /** Serialized at build time from the content loader — no runtime fetch. */
   summaries: PublicQuizSummary[];
   tags: TagCount[];
   initialPage?: number;
   syncTagsToUrl?: boolean;
 }
 
-/** The shared list state plus the Sorting toggle. */
 interface CatalogUrlState extends ListUrlState {
   sort: ListSort;
 }
@@ -50,13 +48,6 @@ function readCatalogUrlState(availableTags: readonly string[]): CatalogUrlState 
   };
 }
 
-/**
- * The Catalog browser, shared by `/quizzes/` and the static `/quizzes/page/{n}/`
- * routes. The grid is prerendered at build time (the island server-renders the
- * initial page), and hydration layers on the interactive Tag filter, title
- * search, and URL synchronisation. Because filtering runs entirely client-side,
- * every route receives the full `summaries` list and re-derives the visible page.
- */
 export function QuizzesCatalog({
   summaries,
   tags,
@@ -66,12 +57,7 @@ export function QuizzesCatalog({
   const availableTags = tags.map(({ tag }) => tag);
   const tagCounts = Object.fromEntries(tags.map(({ tag, count }) => [tag, count]));
   const [navigatedState, setNavigatedState] = useState<CatalogUrlState | undefined>(undefined);
-  // The server-rendered HTML can't know the request URL, so the real filter
-  // state comes from the address bar as soon as the client takes over. Derived
-  // during render rather than written from an effect, so the server's empty
-  // filters are never committed to the screen for a frame. `syncsUrl` also
-  // gates the history writes below: before hydration there is nothing to sync.
-  const syncsUrl = useClientValue(() => true, false) && syncTagsToUrl;
+  const syncsUrl = useIsHydrated() && syncTagsToUrl;
   const readUrlState: CatalogUrlState = syncsUrl
     ? readCatalogUrlState(availableTags)
     : {
@@ -81,18 +67,10 @@ export function QuizzesCatalog({
         page: initialPage,
         sort: DEFAULT_LIST_SORT,
       };
-  // Every later change — a filter edit, a page click, Back/Forward — writes the
-  // URL and this state together, so the address bar never has to be re-read.
   const urlState = navigatedState ?? readUrlState;
-  // Typing in the search box updates `titleQuery` synchronously (so the input
-  // stays responsive) but defers the expensive re-filter to a low-priority
-  // render, keeping keystrokes smooth on large catalogs.
   const deferredTitleQuery = useDeferredValue(urlState.titleQuery);
-  // Precompute normalised search fields once per catalog, not once per keystroke.
   const preparedSummaries = prepareFilterItems(summaries);
 
-  // Keep state in sync with browser Back/Forward, which change the URL without a
-  // React update of their own.
   useEffect(() => {
     if (!syncsUrl) return;
 
@@ -105,8 +83,6 @@ export function QuizzesCatalog({
     return () => window.removeEventListener("popstate", onPopState);
   }, [availableTags, syncsUrl]);
 
-  // Sort after filtering: a title query ranks by match quality, but the
-  // explicit Sorting toggle is what the reader asked for, so it wins.
   const visibleQuizzes = sortQuizItems(
     filterQuizItems(preparedSummaries, {
       selectedTags: urlState.selectedTags,
@@ -117,18 +93,12 @@ export function QuizzesCatalog({
     (summary) => Date.parse(summary.addedAt),
   );
   const pageCount = Math.ceil(visibleQuizzes.length / QUIZZES_PER_PAGE);
-  // A page number can arrive out of range (a deep link to `/quizzes/page/9/`
-  // carrying filters that match one page), so the view always clamps. The URL
-  // catches up on the next navigation, which writes the clamped state.
   const currentPage = clampPage(urlState.page, Math.max(pageCount, 1));
   const pagedQuizzes = visibleQuizzes.slice(
     (currentPage - 1) * QUIZZES_PER_PAGE,
     currentPage * QUIZZES_PER_PAGE,
   );
 
-  // Two URL shapes: a filtered view is a query string on `/quizzes/`, while an
-  // unfiltered view uses the canonical static `/quizzes/page/{n}/` path that also
-  // exists as a prerendered route (shareable, crawlable, no JS required).
   function catalogUrlForState(nextState: CatalogUrlState): string {
     if (hasActiveListFilters(nextState) || !isDefaultListSort(nextState.sort)) {
       const query = stringifyListUrlState(nextState, availableTags);
@@ -139,11 +109,6 @@ export function QuizzesCatalog({
     return catalogPageHref(nextState.page);
   }
 
-  /**
-   * State and address bar move together. Filter changes `replaceState` (they
-   * refine the current view and shouldn't stack Back entries); explicit page
-   * navigation `pushState`, so Back returns to the previous page.
-   */
   function applyState(nextState: CatalogUrlState, history: "push" | "replace") {
     setNavigatedState(nextState);
 
@@ -158,8 +123,6 @@ export function QuizzesCatalog({
     }
   }
 
-  // Any filter edit resets to page 1: the old page number rarely makes sense
-  // against a freshly filtered, shorter result set.
   function updateFilters(nextFilters: Partial<Omit<CatalogUrlState, "page">>) {
     applyState({ ...urlState, ...nextFilters, page: 1 }, "replace");
   }
@@ -223,8 +186,6 @@ export function QuizzesCatalog({
   );
 }
 
-// The unfiltered page number lives in the path (`/quizzes/page/{n}/`), not the
-// query, so it has to be recovered from the pathname when seeding/syncing state.
 function catalogPageHref(page: number): string {
   return page <= 1 ? withBase("quizzes/") : withBase(`quizzes/page/${page}/`);
 }

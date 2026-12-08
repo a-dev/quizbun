@@ -53,8 +53,6 @@ describe("chunkIntoPages", () => {
   test("numbers every Question by its position in the whole Quiz", () => {
     const pages = chunkIntoPages(makeQuiz(7), {}, 3);
 
-    // Not just the first of each page: the index has to keep counting within a
-    // page too, or the player mislabels every Question after the first.
     expect(pages.map((page) => page.questions.map(({ index }) => index))).toEqual([
       [0, 1, 2],
       [3, 4, 5],
@@ -108,8 +106,6 @@ describe("completion", () => {
   });
 
   test("countCorrect counts only correct submissions", () => {
-    // Unbalanced on purpose: with one correct and one incorrect, counting the
-    // wrong side of the predicate gives the same total.
     expect(countCorrect(makeQuiz(3), { q1: progress(true), q2: progress(false) })).toBe(1);
     expect(
       countCorrect(makeQuiz(4), {
@@ -147,7 +143,6 @@ describe("firstUnsubmittedPageIndex", () => {
 
 describe("pageIndexAfterResize", () => {
   test("keeps the first visible Question on screen", () => {
-    // Page 2 of size 3 starts at q7 (index 6) → page 6 of size 1, page 0 of size 10.
     expect(pageIndexAfterResize(2, 3, 1)).toBe(6);
     expect(pageIndexAfterResize(2, 3, 10)).toBe(0);
     expect(pageIndexAfterResize(6, 1, 5)).toBe(1);

@@ -4,9 +4,6 @@ import { playwright } from "@vitest/browser-playwright";
 
 import { reactCompiler, sharedViteConfig } from "./vite.shared.ts";
 
-// Unit lane — `.spec.ts`, pure logic, Node environment. Co-located in `src/`
-// (and `.storybook/`). Resolves through the same Vite aliases as the app so
-// `@`/`#styles` imports behave identically in tests and production.
 export const unitProject = defineProject({
   resolve: sharedViteConfig.resolve,
   test: {
@@ -17,11 +14,6 @@ export const unitProject = defineProject({
   },
 });
 
-// Component lane — `.test.{ts,tsx}`, real-browser rendering (Chromium driven by
-// Playwright) for `src/shared/ui` and other islands. Co-located with the
-// component. TSX goes through `@vitejs/plugin-react` with the React Compiler,
-// matching the Astro build; `vitest-browser-react` provides the render
-// integration.
 const browserProject = defineProject({
   plugins: [react({ compiler: reactCompiler })],
   resolve: sharedViteConfig.resolve,
@@ -67,8 +59,6 @@ const browserProject = defineProject({
     exclude: [...defaultExclude],
     setupFiles: ["./vitest.browser-setup.ts"],
     globals: true,
-    // Browser actions share the test's remaining deadline. CI needs headroom
-    // for Chromium startup and large import fixtures on shared runners.
     testTimeout: process.env.CI ? 10_000 : 5_000,
     css: {
       modules: {

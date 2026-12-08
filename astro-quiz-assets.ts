@@ -19,7 +19,6 @@ const ASSET_MIME_TYPES = {
 
 const QUIZ_ASSETS_PATH = "/quiz-assets/";
 
-/** Serves vendored Quiz Images in development and copies them into static builds. */
 export function quizAssets(): AstroIntegration {
   let base = "/";
   let contentDirectory = fileURLToPath(new URL("./content/quizzes/", import.meta.url));
@@ -91,9 +90,6 @@ async function copyQuizAssets(contentDirectory: string, outputDirectory: string)
       .map(async (quizEntry) => {
         const sourceDirectory = resolve(contentDirectory, quizEntry.name);
         const assetEntries = await readdir(sourceDirectory, { withFileTypes: true });
-        // Same allowlist the schema and the Catalog validator use: the copy step
-        // must not widen what counts as an asset, or a stray editor or OS file
-        // would ship in `dist/`.
         const files = assetEntries.filter(
           (entry) => entry.isFile() && ASSET_FILE_NAME_PATTERN.test(entry.name),
         );
@@ -111,15 +107,6 @@ async function copyQuizAssets(contentDirectory: string, outputDirectory: string)
   );
 }
 
-/**
- * Splits an incoming request into the Quiz id and asset filename it addresses.
- *
- * Three outcomes: an object for a well-formed asset request, `null` for an
- * asset request that names something unservable (respond 404), and `undefined`
- * for a URL outside the asset route (hand back to the next middleware). Both
- * segments are validated *after* decoding and before any filesystem access, so
- * traversal is impossible by construction rather than by normalization.
- */
 /** `/^\/+|\/+$/g` backtracks over a long run of slashes, so trim without a regex. */
 function trimSlashes(value: string) {
   let start = 0;
@@ -131,6 +118,15 @@ function trimSlashes(value: string) {
   return value.slice(start, end);
 }
 
+/**
+ * Splits an incoming request into the Quiz id and asset filename it addresses.
+ *
+ * Three outcomes: an object for a well-formed asset request, `null` for an
+ * asset request that names something unservable (respond 404), and `undefined`
+ * for a URL outside the asset route (hand back to the next middleware). Both
+ * segments are validated *after* decoding and before any filesystem access, so
+ * traversal is impossible by construction rather than by normalization.
+ */
 export function parseAssetRequest(
   requestUrl: string,
   base: string,

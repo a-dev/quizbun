@@ -13,7 +13,6 @@ const { Root, Indicator } = CheckboxPrimitive;
 type Props = Omit<CheckboxRootProps, "children"> & {
   className?: string;
   children: ReactNode;
-  /** Post-submission answer state, rendered independently of checked state. */
   feedback?: AnswerFeedback;
 };
 

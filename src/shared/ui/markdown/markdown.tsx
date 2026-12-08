@@ -10,15 +10,7 @@ type Props = {
    * HTML: this is injected verbatim via dangerouslySetInnerHTML.
    */
   content: string;
-  /** Type scale + spacing preset. "s" for previews/answers, "m" for body copy. */
   size?: MarkdownSize;
-  /**
-   * Wrapper element. Defaults to a block "div"; use "span" for inline-tier
-   * content that must sit in the text flow (e.g. an answer option beside its
-   * radio), or "p" for a single inline excerpt that should read as a paragraph
-   * (e.g. a card preview). Inline tiers never contain block tags, so neither
-   * "span" nor "p" can nest a block child.
-   */
   as?: "div" | "span" | "p" | "legend";
   className?: string;
 };

@@ -15,12 +15,8 @@ import { extname, join, relative, resolve } from "node:path";
 import { checkChatgptPlugin } from "./check-chatgpt-plugin";
 import { checkClaudePlugin } from "./check-claude-plugin";
 
-// Existing standalone skills remain authoritative and are never changed here.
-// Assemble their resources beside the plugin-specific browser workflow.
 const root = process.cwd();
 const pluginDirectory = resolve(root, "plugins/quizbun");
-// The ChatGPT manifest and its icon live outside the Claude plugin folder, so
-// the Claude directory never sees a second manifest or an unused image.
 const chatgptDirectory = resolve(root, "plugins/chatgpt");
 const checkOnly = process.argv.includes("--check");
 const resources = [
@@ -37,7 +33,6 @@ const resources = [
   ],
 ] as const;
 
-// Remove only the obsolete generated launcher from the former third skill.
 const legacyLauncher = resolve(pluginDirectory, "skills/quizbun/scripts");
 if (!checkOnly) rmSync(legacyLauncher, { recursive: true, force: true });
 const legacySkillDirectory = resolve(pluginDirectory, "skills/quizbun");
@@ -70,8 +65,7 @@ for (const [source, destination] of resources) {
 }
 
 // The Claude directory accepts only Markdown, text, JSON, YAML, and images from
-// unverified publishers. The skills validate with the import page's Validate
-// action instead of shipping scripts, so neither package carries any.
+// unverified publishers.
 if (!checkOnly) {
   rmSync(resolve(pluginDirectory, "skills/create-quiz/scripts"), { recursive: true, force: true });
 }
@@ -107,7 +101,6 @@ if (
   );
 }
 
-// Stage the ChatGPT package: shared LICENSE and skills plus its own manifest and icon.
 const stagingDirectory = mkdtempSync(join(tmpdir(), "quizbun-chatgpt-plugin-"));
 cpSync(resolve(chatgptDirectory, "plugin.json"), resolve(stagingDirectory, "plugin.json"));
 cpSync(resolve(root, "public/icons/icon-512.png"), resolve(stagingDirectory, "assets/icon.png"));
@@ -129,11 +122,9 @@ try {
       "Plugin resources match the standalone skills; Claude file types, ChatGPT and Claude manifests pass.",
     );
   } else {
-    // Served by the site at /plugins/chatgpt-plugin.zip; git-ignored, built in CI.
     const outputDirectory = resolve(root, "public/plugins");
     mkdirSync(outputDirectory, { recursive: true });
     const archive = resolve(outputDirectory, "chatgpt-plugin.zip");
-    // Recreate the generated archive so removed files cannot survive a rebuild.
     rmSync(archive, { force: true });
     const zip = spawnSync(
       "zip",

@@ -3,15 +3,8 @@ import { resolve } from "node:path";
 
 import { renderDocMarkdown } from "./render-doc";
 
-/**
- * Build-time-only module: reads the repo filesystem, so it may be imported
- * from Astro frontmatter and `getStaticPaths` — never from a client island.
- */
-
 export interface LoadedDoc {
-  /** The raw Markdown source, byte-for-byte as committed. */
   source: string;
-  /** Sanitized HTML with site-rewritten links and heading ids. */
   html: string;
 }
 

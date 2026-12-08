@@ -70,11 +70,6 @@ export function stringifyListUrlState(
   return queryParts.length === 0 ? "" : `?${queryParts.join("&")}`;
 }
 
-/**
- * Href for a list (`quizzes/` or `library/`) filtered to exactly one Tag. Tag
- * badges link here: a plain link that replaces any current filter and lands on
- * page 1, so it is the same everywhere the badge renders.
- */
 export function tagFilterHref(listPath: "quizzes/" | "library/", tag: string): string {
   const state: ListUrlState = {
     selectedTags: [tag],

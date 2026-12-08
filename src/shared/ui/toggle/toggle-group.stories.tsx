@@ -18,8 +18,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/* ─── Single select (radio behaviour) ──────────────── */
-
 export const SingleSelect: Story = {
   name: "Single select (radio)",
   render: () => (
@@ -36,8 +34,6 @@ export const SingleSelect: Story = {
     </ToggleGroup>
   ),
 };
-
-/* ─── Multi select (checkbox behaviour) ─────────────── */
 
 export const MultiSelectOutline: Story = {
   name: "Multi select (checkbox)",
@@ -89,8 +85,6 @@ export const MultiSelectSoft: Story = {
     </ToggleGroup>
   ),
 };
-
-/* ─── Disabled ──────────────────────────────────────── */
 
 export const DisabledGroup: Story = {
   render: () => (

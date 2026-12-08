@@ -100,8 +100,6 @@ describe("draftIsSubmittable: numeric input", () => {
   });
 
   test("an unparseable draft is not submittable", () => {
-    // The gate that separates numeric from text: the same draft submits fine
-    // against a text Question.
     expect(draftIsSubmittable(numericInput, "forty-two")).toBe(false);
     expect(draftIsSubmittable(textInput, "forty-two")).toBe(true);
   });

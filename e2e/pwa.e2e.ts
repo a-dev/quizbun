@@ -84,13 +84,11 @@ test("the Library durability notice stays dismissed after reload", async ({ page
 
   await expect(page.getByRole("region", { name: "Your quizzes" })).toBeVisible();
   await expect(notice).toBeHidden();
-  // A dismissal taken while a Library Quiz is stored remains final.
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("quizbun.durability-notice-dismissed")))
     .toBe("data-stored");
 });
 
-// Protected is the quiet state: no notice, and no standing line reporting health.
 test("the Library says nothing about storage once it is persisted", async ({ page }) => {
   await stubPersistedStorage(page);
   await page.goto("/library/");
@@ -101,8 +99,6 @@ test("the Library says nothing about storage once it is persisted", async ({ pag
   await expect(page.getByText(/^Saved —/)).toBeHidden();
 });
 
-// A user who only takes public quizzes never opens the Library, but their
-// Progress is in the same IndexedDB — Home is where the notice has to reach them.
 test("Home surfaces durability once a Catalog Run exists, not before", async ({ page }) => {
   await stubBestEffortStorage(page);
   await page.goto("/");
@@ -110,9 +106,6 @@ test("Home surfaces durability once a Catalog Run exists, not before", async ({ 
   await expect(durabilityNotice(page)).toBeHidden();
   await expect(page.getByText(/saved only in this browser/)).toBeHidden();
 
-  // Via /library/ so the app has opened the DB (seed.ts only puts rows), and to
-  // prove the Library itself stays empty — a Run alone is enough. Waiting for the
-  // rendered region is what guarantees the island hydrated and the stores exist.
   await page.goto("/library/");
   await expect(page.getByRole("region", { name: "Your quizzes" })).toBeVisible();
   await seedCatalogRun(page);

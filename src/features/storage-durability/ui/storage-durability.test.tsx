@@ -40,7 +40,6 @@ beforeEach(() => {
 });
 
 describe("StorageDurability", () => {
-  // Protected is the quiet state: nothing to ask, so nothing rendered at all.
   it("renders nothing when storage is already persisted", async () => {
     storageMocks.isStoragePersisted.mockResolvedValue(true);
     const screen = await page.render(<StorageDurability showWhenEmpty />);
@@ -59,7 +58,6 @@ describe("StorageDurability", () => {
     await userEvent.click(screen.getByRole("button", { name: "ask browser to keep this data" }));
 
     expect(storageMocks.requestStoragePersistence).toHaveBeenCalledOnce();
-    // A successful request quietly removes the notice.
     await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
 
@@ -71,8 +69,6 @@ describe("StorageDurability", () => {
       .toHaveAttribute("href", "/docs/how-to-install-app/");
   });
 
-  // A denial is the ordinary outcome; the click must still produce visible
-  // feedback rather than looking like it did nothing.
   it("says so when the browser declines the persistence request", async () => {
     const screen = await page.render(<StorageDurability showWhenEmpty />);
 
@@ -94,8 +90,6 @@ describe("StorageDurability", () => {
     await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
 
-  // The Safari isolation warning only becomes true once there is data, so a
-  // dismissal taken on an empty browser must not bury it.
   it("returns once something is stored, when dismissed on an empty browser", async () => {
     storageMocks.hasStoredData.mockResolvedValue(true);
     localStorage.setItem("quizbun.durability-notice-dismissed", "nothing-stored");
@@ -127,8 +121,6 @@ describe("StorageDurability", () => {
     expect(localStorage.getItem("quizbun.durability-notice-dismissed")).toBe("data-stored");
   });
 
-  // Home mounts it without `showWhenEmpty`: a first-time visitor with nothing
-  // stored gets no data-loss warning at all.
   it("renders nothing on an empty browser unless asked to", async () => {
     const screen = await page.render(<StorageDurability />);
 
@@ -136,7 +128,6 @@ describe("StorageDurability", () => {
     await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
 
-  // …but a Catalog-only user with saved Progress and an empty Library does see it.
   it("renders without `showWhenEmpty` once Progress exists", async () => {
     storageMocks.hasStoredData.mockResolvedValue(true);
     const screen = await page.render(<StorageDurability />);
@@ -153,8 +144,6 @@ describe("StorageDurability", () => {
     await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
   });
 
-  // Installed is the only state where engines actually grant this, so it is
-  // requested without a click — and a grant nobody asked for says nothing.
   it("requests persistence automatically when running installed, silently", async () => {
     storageMocks.requestStoragePersistence.mockResolvedValue(true);
     vi.mocked(window.matchMedia).mockReturnValue(mediaQuery(true));

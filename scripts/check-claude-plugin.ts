@@ -1,9 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// The Claude Code manifest shares the skills folder with the ChatGPT package.
-// Keep its identity in step with plugins/chatgpt/plugin.json and the repository marketplace.
-// The marketplace installs the committed plugins/quizbun/ folder from main.
 export function checkClaudePlugin(
   directory: string,
   sharedManifestPath: string,

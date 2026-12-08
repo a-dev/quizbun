@@ -31,9 +31,6 @@ describe("YouTubeEmbed", () => {
       );
   });
 
-  // The Play control unmounts with the facade. Without an explicit move, focus
-  // falls to the document body and a keyboard learner is thrown above the
-  // Question they were working through.
   it("moves focus onto the player it just created", async () => {
     const screen = await page.render(
       <YouTubeEmbed videoId="dQw4w9WgXcQ" title="Video for cache hierarchy" />,

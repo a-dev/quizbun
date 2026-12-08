@@ -26,9 +26,6 @@ export function CodeTextarea({
   const [uncontrolledValue, setUncontrolledValue] = useState(() => asText(defaultValue));
   const [scrollPosition, setScrollPosition] = useState<ScrollPosition>({ block: 0, inline: 0 });
   const text = value === undefined ? uncontrolledValue : asText(value);
-  // Highlighting re-tokenizes the whole document, which is too costly to run
-  // synchronously on every keystroke. Deferring lets React keep typing and the
-  // caret responsive while the syntax layer catches up at a lower priority.
   const deferredText = useDeferredValue(text);
   const highlightedJson = highlightJson(deferredText);
 

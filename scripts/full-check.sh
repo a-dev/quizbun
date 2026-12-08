@@ -1,25 +1,28 @@
 #!/usr/bin/env bash
-# Full check: everything CI runs, plus the optional local-only analysers
-# (knip, jscpd, mutation testing) that never gate CI.
-#
-# Steps run in CI order, each one reported as PASS/FAIL, and the run keeps
-# going after a failure so one command doesn't hide the rest — the summary at
-# the end lists every failure and the exit code is non-zero if any step failed.
-# Use --bail to stop at the first failure instead.
-#
-# Usage:
-#   bun run full-check                 # CI steps + optional analysers
-#   bun run full-check -- --ci         # CI steps only
-#   bun run full-check -- --extras     # optional analysers only
-#   bun run full-check -- --skip mutate --skip e2e
-#   bun run full-check -- --bail
-#   bun run full-check -- --list
 set -uo pipefail
+
+usage() {
+  cat <<'USAGE'
+Full check: everything CI runs, plus the optional local-only analysers
+(knip, jscpd, mutation testing) that never gate CI.
+
+Steps run in CI order, each one reported as PASS/FAIL, and the run keeps
+going after a failure so one command doesn't hide the rest — the summary at
+the end lists every failure and the exit code is non-zero if any step failed.
+Use --bail to stop at the first failure instead.
+
+Usage:
+  bun run full-check                 # CI steps + optional analysers
+  bun run full-check -- --ci         # CI steps only
+  bun run full-check -- --extras     # optional analysers only
+  bun run full-check -- --skip mutate --skip e2e
+  bun run full-check -- --bail
+  bun run full-check -- --list
+USAGE
+}
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-# Step table: "id<TAB>group<TAB>description<TAB>command".
-# group: ci = mirrors .github/workflows/ci.yml, extra = optional, never in CI.
 STEPS=(
   "css:dts	ci	Generate CSS Modules typings	bun run css:dts"
   "astro:sync	ci	Generate Astro types	bun run astro sync"
@@ -64,7 +67,7 @@ while [[ $# -gt 0 ]]; do
         printf '%-26s %-6s %s\n' "$id" "$group" "$desc"
       done
       exit 0 ;;
-    -h|--help) sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) usage; exit 0 ;;
     *) echo "error: unknown option '$1' (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -95,9 +98,6 @@ for step in "${STEPS[@]}"; do
     continue
   fi
 
-  # The dist URL guard only means anything against a fresh build,
-  # so it goes with the build step — a stale dist/ would report
-  # failures that say nothing about the current tree.
   if [[ "$id" == "dist:base-paths" ]] && [[ " ${passed[*]+"${passed[*]}"} " != *" build "* ]]; then
     skipped+=("$id")
     echo "── skip  $id — build did not run, dist/ may be stale"

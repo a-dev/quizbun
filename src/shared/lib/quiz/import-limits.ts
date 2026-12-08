@@ -1,18 +1,8 @@
-/**
- * The Import limits: the largest Quiz Quizbun, as a Renderer, imports. They
- * belong to this site, not to the Quiz Object Standard: another Renderer may
- * accept larger Quizzes, and the Standard stays at `schemaVersion: 1`. Keep
- * both constants together and change them with the docs.
- */
 export const MAX_IMPORT_QUESTIONS = 200;
 export const MAX_IMPORT_BYTES = 1_048_576;
 
 const LIMIT_PREAMBLE = "This is a Quizbun limit, not a Standard error.";
 
-/**
- * The report for a Quiz text over `MAX_IMPORT_BYTES`; shared by paste, file and
- * link. A link decoder stops reading at the limit, so it passes no size.
- */
 export function formatImportSizeReport(actualBytes?: number): string {
   const size = actualBytes === undefined ? "over 1 MB" : formatMegabytes(actualBytes);
 
@@ -31,10 +21,7 @@ export function formatImportQuestionCountReport(count: number): string {
   });
 }
 
-/** Measures the UTF-8 bytes of the text Import received, before it is parsed. */
 export function checkImportSize(text: string): string | undefined {
-  // A UTF-8 byte is at least one UTF-16 code unit, and at most three per unit,
-  // so only text in the ambiguous band needs the real encoder.
   if (text.length > MAX_IMPORT_BYTES) return formatImportSizeReport(utf8ByteLength(text));
   if (text.length * 3 <= MAX_IMPORT_BYTES) return undefined;
 
@@ -43,7 +30,6 @@ export function checkImportSize(text: string): string | undefined {
   return bytes > MAX_IMPORT_BYTES ? formatImportSizeReport(bytes) : undefined;
 }
 
-/** Runs on parsed JSON, before schema validation, so a huge Quiz skips full validation. */
 export function checkImportQuestionCount(quiz: unknown): string | undefined {
   if (typeof quiz !== "object" || quiz === null || !("questions" in quiz)) return undefined;
 

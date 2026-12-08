@@ -21,19 +21,7 @@
 
   .quiz-card-grid {
     display: grid;
-
-    /* One row band per card (each card spans 4): counter, title, description,
-       then a flexible track that absorbs slack so tags sit at the bottom.
-       Shared tracks mean every title — and every description below it — lines
-       up across the row, regardless of how many lines a title wraps to. */
     grid-auto-rows: auto auto auto 1fr;
-
-    /* Column count follows the grid's own inline size, not the viewport's: the
-       grid lives inside `.main`, which is capped at `--max-content-width` and
-       inset by `--body-inline-padding`, so a viewport breakpoint would switch
-       at the wrong moment. `min(20rem, 100%)` is what makes this work without a
-       query -- it lets the track floor collapse below 20rem in a narrow
-       container instead of overflowing it. */
     grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
     gap: var(--_section-gap);
   }

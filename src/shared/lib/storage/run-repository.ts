@@ -3,12 +3,6 @@ import { computeContentHash } from "../quiz/content-hash";
 import { requestToPromise, RUNS_STORE, withTransaction } from "./db";
 import type { QuestionProgress, Run, RunSource, RunStatus } from "./types";
 
-/**
- * The quiz itself is injected by the caller (Library: IndexedDB; Catalog:
- * build-time props), so this repository never reads the `quizzes` store —
- * the same Run machinery serves both namespaces.
- */
-
 export function runKey(source: RunSource, quizId: string) {
   return `${source}:${quizId}`;
 }
@@ -39,10 +33,6 @@ export async function listUnfinishedRuns(): Promise<Run[]> {
   });
 }
 
-/**
- * Auto-save on every submit: records one Question's progress, creating the Run
- * on the first answer and marking it finished once every Question is answered.
- */
 export async function saveAnswer(
   source: RunSource,
   quiz: Quiz,
@@ -75,27 +65,16 @@ export async function saveAnswer(
   });
 }
 
-/** Retake and Reset progress are the same operation: the saved Run is deleted. */
 export async function resetRun(source: RunSource, quizId: string): Promise<void> {
   await withTransaction([RUNS_STORE], "readwrite", async (transaction) => {
     await requestToPromise(transaction.objectStore(RUNS_STORE).delete(runKey(source, quizId)));
   });
 }
 
-/**
- * Feeds the state-aware primary action (Start / Continue / See summary) and the
- * header progress meta ("X of Y answered"); the count lives in the header, not
- * the button label.
- */
 export async function getRunStatus(source: RunSource, quiz: Quiz): Promise<RunStatus> {
   return (await getRunStatusAndAnswers(source, quiz)).status;
 }
 
-/**
- * The one derivation both detail reads share: status plus per-Question outcomes
- * from a single IndexedDB read. An empty answer map distinguishes a loaded quiz
- * with no Run from the controller's initial `undefined` state.
- */
 export async function getRunStatusAndAnswers(
   source: RunSource,
   quiz: Quiz,
@@ -118,13 +97,6 @@ export async function getRunStatusAndAnswers(
   };
 }
 
-/**
- * Content-hash invalidation against the current quiz content: a saved answer
- * survives iff a Question with the same id exists and its Content hash still
- * matches. The Library applies this on re-import (`replaceQuiz`); the Catalog
- * applies it on page load, because a deployed quiz changes via PR without any
- * import step on the visitor's device.
- */
 export async function reconcileRunWithQuiz(source: RunSource, quiz: Quiz): Promise<void> {
   const existingRun = await getRun(source, quiz.id);
   if (existingRun === undefined) return;

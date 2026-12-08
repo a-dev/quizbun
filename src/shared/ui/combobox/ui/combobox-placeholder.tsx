@@ -1,7 +1,6 @@
 import { cx } from "#styles";
 import styles from "../combobox.module.css";
 
-/** Renders placeholder text when no value is selected. */
 export function ComboboxPlaceholder({
   placeholder,
   classNames,

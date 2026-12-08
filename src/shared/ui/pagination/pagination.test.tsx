@@ -75,7 +75,6 @@ describe("Pagination", () => {
       .element(screen.getByRole("link", { name: "Page 3" }))
       .toHaveAttribute("href", "/items/page/3/");
 
-    // Previous/Next are real links too when hrefs are provided.
     await expect
       .element(screen.getByRole("link", { name: "Previous page" }))
       .toHaveAttribute("href", "/items/page/1/");
@@ -103,7 +102,6 @@ describe("Pagination", () => {
       />,
     );
 
-    // Disabled Previous at the first page has no navigable href, so it stays a button.
     await expect.element(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
     await expect
       .element(screen.getByRole("link", { name: "Next page" }))

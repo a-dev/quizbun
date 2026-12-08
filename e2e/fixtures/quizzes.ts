@@ -1,10 +1,5 @@
 import type { Quiz } from "../../src/shared/lib/quiz";
 
-// Canonical Quiz fixtures reused across specs. Keep these valid against the
-// Standard (src/shared/lib/quiz/schema.ts); a quiz that fails import is a bug
-// in the fixture, not the app under test.
-
-/** Minimal single-choice quiz — the simplest Library/Player journey. */
 export const singleChoiceQuiz: Quiz = {
   schemaVersion: 1,
   id: "e2e-single-choice",
@@ -27,7 +22,6 @@ export const singleChoiceQuiz: Quiz = {
   ],
 };
 
-/** One quiz covering all three Question types — for the player matrix specs. */
 export const mixedTypesQuiz: Quiz = {
   schemaVersion: 1,
   id: "e2e-mixed-types",
@@ -92,7 +86,6 @@ export const mixedTypesQuiz: Quiz = {
   ],
 };
 
-/** Two-question quiz for proving Content hash reconciliation keeps only unchanged progress. */
 export const contentHashQuiz: Quiz = {
   schemaVersion: 1,
   id: "e2e-content-hash",
@@ -136,7 +129,6 @@ export const changedContentHashQuiz: Quiz = {
   ],
 };
 
-/** A valid single-choice Quiz with `questionCount` Questions, for the Import limit journeys. */
 export function makeQuiz(questionCount: number, id = `e2e-generated-${questionCount}`): Quiz {
   return {
     schemaVersion: 1,

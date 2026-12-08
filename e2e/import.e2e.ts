@@ -109,8 +109,6 @@ test("Import invalidates only changed Questions when Content hashes differ", asy
 
   await expect(stableQuestion.getByRole("radio").first()).toBeDisabled();
   await expect(stableQuestion.getByRole("status")).toContainText("Correct!");
-  // The re-import changed Question 2's title; its content reflects the new text
-  // and the Question is unlocked again (its answer controls re-enabled).
   await expect(editedQuestion).toContainText("Which letter follows A");
   await expect(editedQuestion.getByRole("radio").first()).toBeEnabled();
   await expect(editedQuestion.getByRole("button", { name: "Submit" })).toBeDisabled();
@@ -120,7 +118,6 @@ test("A Quiz link opens in Import, saves, and plays", async ({ page }) => {
   await page.goto(await quizLinkPath(singleChoiceQuiz));
 
   await expect(page.getByRole("article", { name: singleChoiceQuiz.title })).toBeVisible();
-  // The fragment is cleared right away; nothing is saved until the explicit click.
   expect(page.url()).not.toContain("qos");
 
   await page.getByRole("button", { name: "Save to Library" }).click();

@@ -1,5 +1,7 @@
 import type { ZodError } from "zod";
 
+import { REQUIRED_FIELD_MESSAGE } from "./schema";
+
 type QuizValidationIssue = ZodError["issues"][number];
 
 export function formatQuizValidationErrors(error: ZodError): string {
@@ -18,12 +20,6 @@ function formatIssueReport(issue: QuizValidationIssue, index: number) {
   return [`${index + 1}. Path: \`${path}\``, `   Problem: ${problem}`, `   Fix: ${fix}`].join("\n");
 }
 
-/**
- * The report for one issue, from the most specific rule that matches it. Read
- * the three functions below as a single top-to-bottom chain: they are split for
- * length alone, so moving a check between them changes which report an issue
- * comes back with.
- */
 function explainIssue(issue: QuizValidationIssue) {
   if (issue.code === "unrecognized_keys") {
     const keys = issue.keys.map((key) => `\`${key}\``).join(", ");
@@ -47,9 +43,6 @@ function explainIssue(issue: QuizValidationIssue) {
     };
   }
 
-  // Media issues are matched by path suffix, so they must not shadow the
-  // generic missing-field report below: a `src` that is absent is a different
-  // problem from a `src` that is malformed.
   if (!isMissingField(issue)) {
     const mediaExplanation = explainMediaIssue(issue);
 
@@ -61,7 +54,6 @@ function explainIssue(issue: QuizValidationIssue) {
   return explainFieldIssue(issue);
 }
 
-/** Shape and presence problems on a single field. */
 function explainFieldIssue(issue: QuizValidationIssue) {
   if (issue.code === "invalid_union" && "options" in issue && issue.options !== undefined) {
     const options = issue.options.map((option) => `\`${String(option)}\``).join(", ");
@@ -108,7 +100,6 @@ function explainFieldIssue(issue: QuizValidationIssue) {
   return explainRefinementIssue(issue);
 }
 
-/** Cross-field rules the Standard enforces with a refinement, and the catch-all. */
 function explainRefinementIssue(issue: QuizValidationIssue) {
   if (issue.code === "custom" && isPathEnding(issue.path, ["options"])) {
     return {
@@ -133,17 +124,10 @@ function explainRefinementIssue(issue: QuizValidationIssue) {
   };
 }
 
-/**
- * `schema.ts` emits this exact message wherever `issue.input === undefined`,
- * across several issue codes — a union reports an absent value as a failed
- * union, not as a missing field. Keying on the sentinel rather than the code
- * keeps every absent field reporting as absent.
- */
 function isMissingField(issue: QuizValidationIssue) {
-  return issue.message === "Required field missing.";
+  return issue.message === REQUIRED_FIELD_MESSAGE;
 }
 
-/** Media-specific reports, keyed on the field the issue landed on. */
 function explainMediaIssue(issue: QuizValidationIssue) {
   if (isPathEnding(issue.path, ["src"])) {
     return {
@@ -245,7 +229,6 @@ function isIdLikePath(path: QuizValidationIssue["path"]) {
   return lastSegment === "id" || parentSegment === "tags";
 }
 
-/** `videos[n].id` is a YouTube video id, not a kebab-case Standard id. */
 function isVideoIdPath(path: QuizValidationIssue["path"]) {
   return path.at(-1) === "id" && path.at(-3) === "videos";
 }

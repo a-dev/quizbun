@@ -11,30 +11,14 @@ import { QuestionsView } from "./questions-view";
 import { Summary } from "./summary";
 
 export interface PlayerProps {
-  /** Injected by the hosting surface: IndexedDB (Library) or build-time props (Catalog). */
   quiz: Quiz;
-  /** Run namespace the player reads and writes. */
   source: RunSource;
-  /** Initial view requested by the route URL. */
   urlView?: View;
-  /** Question anchor requested by the route URL. */
   urlQuestionId?: string;
-  /** Emits durable route state: mode plus Question anchor, never raw page. */
   onUrlStateChange?: (state: PlayerUrlState, pageSize?: PageSize) => void;
-  /** Returns to the detail surface on the same route (SPEC.md §4). */
   onExit: () => void;
 }
 
-/**
- * Run player: thin shell over `usePlayer`. All loading, navigation, and
- * persistence live in the hook; this component only chooses which screen to
- * render and wires handlers through.
- *
- * Loaded on demand through `player.tsx`, which is the code-split boundary —
- * everything this module reaches (the questions view, the summary, their
- * answer controls) stays off the detail surface until someone enters the
- * player.
- */
 export function PlayerRuntime({
   quiz,
   source,

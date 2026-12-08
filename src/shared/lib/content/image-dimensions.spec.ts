@@ -44,7 +44,6 @@ describe("parseSvgDimensions", () => {
       height: 96,
       width: 96,
     });
-    // The unit is case-insensitive, and whitespace may sit between the two.
     expect(parseSvgDimensions('<svg width="2 IN" height="1e2px"></svg>')).toEqual({
       height: 100,
       width: 192,
@@ -61,7 +60,6 @@ describe("parseSvgDimensions", () => {
       });
     }
 
-    // Only one of the two: an intrinsic size needs both.
     expect(parseSvgDimensions(`<svg width="320" ${viewBox}></svg>`)).toEqual({
       height: 600,
       width: 800,
@@ -84,7 +82,6 @@ describe("parseSvgDimensions", () => {
       height: 180,
       width: 320,
     });
-    // `stroke-width` must not be mistaken for `width`.
     expect(parseSvgDimensions('<svg stroke-width="4" viewBox="0 0 200 100"></svg>')).toEqual({
       height: 100,
       width: 200,
@@ -127,7 +124,6 @@ describe("parseSvgDimensions", () => {
     });
     expect(parseSvgDimensions('<svg width=".25" height="2e1"></svg>')).toEqual({
       height: 20,
-      // Rounds to the Standard's minimum of one whole pixel.
       width: 1,
     });
   });
@@ -269,7 +265,6 @@ describe("parsePngDimensions", () => {
     wrongSignature[0] = 0x88;
 
     expect(() => parsePngDimensions(wrongSignature)).toThrow(/signature or IHDR/);
-    // 23 bytes: the signature and IHDR tag are there, the sizes are not.
     expect(() => parsePngDimensions(makePng(10, 10).subarray(0, 23))).toThrow(/signature or IHDR/);
   });
 
@@ -320,7 +315,6 @@ describe("parseJpegDimensions", () => {
     expect(() => parseJpegDimensions(Buffer.from([0x00, 0x01, 0x02, 0x03]))).toThrow(
       /Start-of-Image/,
     );
-    // Two bytes is a Start-of-Image and nothing else.
     expect(() => parseJpegDimensions(Buffer.from([0xff, 0xd8]))).toThrow(/Start-of-Image/);
   });
 
@@ -357,7 +351,6 @@ describe("parseJpegDimensions", () => {
   test("rejects a Start-of-Frame segment that is truncated", () => {
     const bytes = Buffer.concat([
       Buffer.from([0xff, 0xd8, 0xff, 0xc0]),
-      // A declared segment length of 6 cannot hold the 7 bytes a frame needs.
       Buffer.from([0x00, 0x06, 0x08, 0x00, 0x10, 0x00, 0x10]),
     ]);
 
@@ -435,7 +428,6 @@ describe("parseAvifDimensions", () => {
 
     expect(() => parseAvifDimensions(meta)).toThrow("AVIF has no `iprp`/`ipco` property boxes.");
 
-    // `iprp` present but empty: still no `ipco` to read properties from.
     const emptyIprp = makeBox(
       "meta",
       Buffer.concat([Buffer.alloc(4), makeBox("iprp", Buffer.alloc(0))]),
@@ -505,16 +497,12 @@ function makeJpeg({
   }
 
   for (const decoy of decoyMarkers) {
-    // A length-carrying segment whose payload would read as a frame header if
-    // the marker were mistaken for a Start-of-Frame.
     const segment = Buffer.alloc(8);
     segment.writeUInt16BE(segment.length, 0);
     parts.push(Buffer.from([0xff, decoy]), segment);
   }
 
   if (withMetadata) {
-    // An APP0 segment long enough that a reader which ignored segment lengths
-    // would walk into its payload instead of the frame header.
     const app0 = Buffer.alloc(16);
     app0.writeUInt16BE(app0.length, 0);
     app0.write("JFIF\0", 2, "latin1");

@@ -13,7 +13,6 @@ interface QuestionMediaProps {
   images: Image[] | undefined;
   videos: Video[] | undefined;
   surface: MediaPlacement;
-  /** Marks this surface's first Image as the page's likely LCP candidate. */
   priority?: boolean;
 }
 
@@ -26,7 +25,6 @@ function belongsOnSurface(placement: MediaPlacement | undefined, surface: MediaP
   return (placement ?? "question") === surface;
 }
 
-/** Media for one Question surface, in authored order with Images before Videos. */
 export function QuestionMedia({
   quizId,
   questionTitle,
@@ -43,9 +41,6 @@ export function QuestionMedia({
   const plainQuestionTitle = renderMarkdownFieldText("questionTitle", questionTitle);
 
   return (
-    // `fieldset` for its native `group` role: the media belongs to the
-    // Question the surrounding controls answer, and it needs an accessible
-    // name to separate Question media from Explanation media.
     <fieldset
       aria-label={surface === "question" ? "Question media" : "Explanation media"}
       className={cx(styles.root, SURFACE_CLASS[surface])}

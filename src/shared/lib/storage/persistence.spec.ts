@@ -69,8 +69,6 @@ describe("storage API availability", () => {
     expect(isStorageApiAvailable()).toBe(false);
   });
 
-  // A partial StorageManager would otherwise leave the durability UI offering a
-  // "Protect storage" action that can never succeed.
   test("is unavailable when persist() is missing", () => {
     stubStorage({
       persisted: vi.fn<StorageManager["persisted"]>(),

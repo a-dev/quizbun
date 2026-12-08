@@ -12,9 +12,6 @@ const migrations: ReadonlyArray<(db: IDBDatabase, transaction: IDBTransaction) =
     db.createObjectStore(QUIZZES_STORE, { keyPath: "quiz.id" });
     db.createObjectStore(RUNS_STORE, { keyPath: "quizId" });
   },
-  // M3: Runs move from `quizId` keys to namespaced `${source}:${quizId}` keys
-  // so Catalog and Library Runs never collide. Existing Runs predate the
-  // Catalog, so they all belong to the "library" namespace.
   (db, transaction) => {
     const getAllRequest = transaction.objectStore(RUNS_STORE).getAll();
 
@@ -87,7 +84,6 @@ export async function withTransaction<Result>(
   return result;
 }
 
-/** Test-only: closes the cached connection so a fresh (fake) IndexedDB can be swapped in. */
 export async function closeDatabaseForTests(): Promise<void> {
   if (databasePromise === undefined) return;
 

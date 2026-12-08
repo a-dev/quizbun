@@ -5,10 +5,6 @@ interface NoFilterMatchesProps {
   onClearFilters: () => void;
 }
 
-/**
- * The empty state for a filtered Quiz list: the filters hid everything the list
- * holds. Shared by the Catalog and the Library so both offer the same way out.
- */
 export function NoFilterMatches({ onClearFilters }: NoFilterMatchesProps) {
   return (
     <Note type="warning">

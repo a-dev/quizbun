@@ -293,7 +293,6 @@ describe("run repository", () => {
 
 describe("database migration", () => {
   test("v1 Runs keyed by quizId migrate into the library namespace", async () => {
-    // Build a version-1 database by hand, as M2 left it on a device.
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.open("quizbun", 1);
 
@@ -398,8 +397,6 @@ describe("local data presence", () => {
     expect(await hasStoredData()).toBe(true);
   });
 
-  // The case the Library-only check used to miss: Progress on a public Catalog
-  // Quiz is stored locally and just as evictable, with no Library import at all.
   test("Progress on a Catalog Quiz counts with an empty Library", async () => {
     await saveAnswer("catalog", sampleQuiz, "q-one", await progressFor(sampleQuiz.questions[0]!));
 

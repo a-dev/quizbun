@@ -10,10 +10,6 @@ describe("shared style layer order", () => {
     expect(await read("./index.css")).toContain(LAYER_ORDER);
   });
 
-  // index.css alone cannot pin the order: Astro inlines some component styles
-  // above the `<link>` to the bundle, and Lightning CSS strips the statement
-  // from the chunk while minifying. The app shell has to state it inline,
-  // before anything else in `<head>`.
   test("the app shell inlines the same order ahead of every other style", async () => {
     const head = (await read("../../app/layout.astro")).split("<head>")[1] ?? "";
 

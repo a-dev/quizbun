@@ -16,16 +16,10 @@ function embedUrl(videoId: string, start: number | undefined): string {
   return `https://www.youtube-nocookie.com/embed/${videoId}?${startParam}autoplay=1`;
 }
 
-/** A privacy-preserving YouTube facade that creates its iframe only on click. */
 export function YouTubeEmbed({ videoId, title, start, className }: YouTubeEmbedProps) {
   const [loadedVideoId, setLoadedVideoId] = useState<string>();
   const loaded = loadedVideoId === videoId;
 
-  // The activated Play control unmounts with the facade, so focus would fall
-  // back to the document body and strand a keyboard learner above the whole
-  // Question. Move it onto the player that replaced the control — on attach
-  // rather than in the click handler, since the iframe does not exist yet
-  // while the click is being handled.
   const focusOnAttach = (iframe: HTMLIFrameElement | null) => {
     iframe?.focus();
   };

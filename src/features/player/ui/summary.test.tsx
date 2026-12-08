@@ -59,8 +59,6 @@ describe("Summary", () => {
   it("invokes onReviewQuestion with the Question id when its Review button is clicked", async () => {
     const { screen, onReviewQuestion } = await renderSummary();
 
-    // The first list item's Review button must be the real click target — a CSS
-    // overlay (e.g. a sibling spanning the grid cell) would make this fail.
     await screen.getByRole("button", { name: "Review" }).first().click();
 
     expect(onReviewQuestion).toHaveBeenCalledExactlyOnceWith("falsy");

@@ -73,8 +73,6 @@ describe("renderMarkdown", () => {
   });
 
   test("leaves a link that merely contains a scheme free of rel", () => {
-    // The href has to *start* with http(s), not contain it: a relative link
-    // carrying an absolute URL in its query is still same-origin.
     expect(renderMarkdown("[go](/go?to=http://example.com)")).not.toContain("rel=");
     expect(renderMarkdown("[frag](#https://example.com)")).not.toContain("rel=");
   });
@@ -86,8 +84,6 @@ describe("renderMarkdown", () => {
 
 describe("addHeadingIds", () => {
   test("slugs the visible text, dropping tags and entities", () => {
-    // Tags and entities become separators, not nothing: `Set<em>up</em>` is two
-    // words on screen, so its slug has to be too.
     expect(addHeadingIds("<h2>Set<em>up</em>the CLI</h2>")).toBe(
       '<h2 id="set-up-the-cli">Set<em>up</em>the CLI</h2>',
     );
@@ -129,8 +125,6 @@ describe("renderInlineMarkdown", () => {
   });
 
   test("a link with no usable href keeps no attributes at all", () => {
-    // The anchor is rebuilt from scratch, so a dropped href must not come back
-    // as an empty one.
     expect(renderInlineMarkdown("[x]()")).toBe("<a>x</a>");
     expect(renderInlineMarkdown("[x](<>)")).toBe("<a>x</a>");
   });
@@ -269,10 +263,6 @@ describe("hostile input is stripped in both tiers", () => {
       expect(html).not.toContain("<img");
     });
 
-    // D13: the structured `images` field is the only image channel, so the
-    // sanitizer must close the Markdown one too. docs/standard.md states this
-    // normatively, and the validator is pure Zod over JSON — it cannot police
-    // prose, so the guarantee lives here or nowhere.
     test(`${tier}: Markdown image syntax is inert`, () => {
       const html = render("![a diagram](cache-tiers.svg)");
       expect(html).not.toContain("<img");

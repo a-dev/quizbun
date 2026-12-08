@@ -7,10 +7,6 @@ import {
 } from "@/shared/lib/quiz";
 import type { Quiz } from "@/shared/lib/quiz";
 
-/**
- * Both failure kinds (JSON syntax, Standard violation) produce one copyable
- * `report` string: pasting it back into an AI chat is the repair loop.
- */
 export type QuizJsonValidationResult =
   | { status: "valid"; quiz: Quiz }
   | { status: "invalid"; report: string };

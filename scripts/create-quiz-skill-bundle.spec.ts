@@ -4,13 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
-/**
- * Guards the committed skill bundle. `skill:create-quiz:check` proves it matches
- * a fresh build; these tests prove that build is still the one we want — that
- * the syntax highlighter stays out (see `generate-create-quiz-skill.ts`) and
- * that dropping it did not disturb the Markdown audit it sits next to.
- */
-
 const bundlePath = resolve("skills/create-quiz/scripts/validate-quiz.mjs");
 const fixturePath = resolve("docs/examples/public-quiz-single-choice.json");
 const temporaryDirectories: string[] = [];
@@ -63,7 +56,6 @@ function readFixture(): MutableFixture {
   return JSON.parse(readFileSync(fixturePath, "utf8")) as MutableFixture;
 }
 
-/** Runs the bundle the way a skill user does: plain `node`, no dependencies. */
 function runBundle(args: string[], input?: string): string {
   return execFileSync("node", [bundlePath, ...args], {
     encoding: "utf8",

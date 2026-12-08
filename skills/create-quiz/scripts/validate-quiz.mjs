@@ -12264,213 +12264,6 @@ var In = x.walkTokens;
 var An = x.parseInline;
 var zn = w.parse;
 var Mn = O.lex;
-// src/shared/lib/quiz/format-errors.ts
-function formatQuizValidationErrors(error) {
-  const issueReports = error.issues.map(formatIssueReport);
-  return [
-    "Quiz JSON is invalid. Please revise it to satisfy the Quiz Object Standard.",
-    "",
-    ...issueReports
-  ].join(`
-`);
-}
-function formatIssueReport(issue, index) {
-  const { path, problem, fix } = explainIssue(issue);
-  return [`${index + 1}. Path: \`${path}\``, `   Problem: ${problem}`, `   Fix: ${fix}`].join(`
-`);
-}
-function explainIssue(issue) {
-  if (issue.code === "unrecognized_keys") {
-    const keys = issue.keys.map((key) => `\`${key}\``).join(", ");
-    const path = issue.keys.length === 1 ? formatPath([...issue.path, issue.keys[0] ?? ""]) : formatPath(issue.path);
-    return {
-      path,
-      problem: `Unknown field${issue.keys.length === 1 ? "" : "s"} ${keys}.`,
-      fix: "Remove unknown fields; the Standard is strict at every level."
-    };
-  }
-  if (isPath(issue.path, ["schemaVersion"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: 'Use `"schemaVersion": 1`. Version strings such as `"1.0"` are invalid.'
-    };
-  }
-  if (!isMissingField(issue)) {
-    const mediaExplanation = explainMediaIssue(issue);
-    if (mediaExplanation !== undefined) {
-      return mediaExplanation;
-    }
-  }
-  return explainFieldIssue(issue);
-}
-function explainFieldIssue(issue) {
-  if (issue.code === "invalid_union" && "options" in issue && issue.options !== undefined) {
-    const options = issue.options.map((option) => `\`${String(option)}\``).join(", ");
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: `Use one of: ${options}.`
-    };
-  }
-  if (isPathEnding(issue.path, ["validation"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: 'Add a `validation` object with `mode: "text"` or `mode: "numeric"` and at least one accepted answer.'
-    };
-  }
-  if (isMissingField(issue)) {
-    return {
-      path: formatPath(issue.path),
-      problem: "Required field is missing.",
-      fix: "Add this required field using the shape defined by the Standard."
-    };
-  }
-  if (issue.code === "invalid_format" && isIdLikePath(issue.path)) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use lowercase latin letters, digits, and single hyphens; do not use spaces, underscores, or leading/trailing hyphens."
-    };
-  }
-  if (issue.code === "too_small" && "origin" in issue && issue.origin === "array") {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Add the required item or remove the incomplete object."
-    };
-  }
-  return explainRefinementIssue(issue);
-}
-function explainRefinementIssue(issue) {
-  if (issue.code === "custom" && isPathEnding(issue.path, ["options"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Set the required correct Options: exactly one for `single-choice`, at least one for `multiple-choice`."
-    };
-  }
-  if (issue.code === "custom" && isPathEnding(issue.path, ["id"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Give each Question a unique `id` within this Quiz."
-    };
-  }
-  return {
-    path: formatPath(issue.path),
-    problem: issue.message,
-    fix: "Change this value to match the Standard at the reported path."
-  };
-}
-function isMissingField(issue) {
-  return issue.message === "Required field missing.";
-}
-function explainMediaIssue(issue) {
-  if (isPathEnding(issue.path, ["src"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use a bare asset filename such as `cache-tiers.svg`, or an `https://` URL. `http://`, protocol-relative, and `data:` sources are not accepted."
-    };
-  }
-  if (isPathEnding(issue.path, ["placement"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use `question` or `explanation`, or omit `placement` entirely — an absent `placement` already means `question`."
-    };
-  }
-  if (isPathEnding(issue.path, ["width"]) || isPathEnding(issue.path, ["height"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Set both to the image file's own pixel size, or omit both. Never estimate them: an absent pair is valid, a wrong one is not. In the Quizbun repository, `bun run quiz:sizes:generate` writes them for you."
-    };
-  }
-  if (isPathEnding(issue.path, ["provider"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "`youtube` is the only video provider in version 1."
-    };
-  }
-  if (isVideoIdPath(issue.path)) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Take the 11 characters after `v=` or `youtu.be/` in the video URL and use those alone."
-    };
-  }
-  if (isPathEnding(issue.path, ["start"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use a whole number of seconds, such as `90` for one minute thirty."
-    };
-  }
-  if (issue.code === "too_small" && (isPathEnding(issue.path, ["images"]) || isPathEnding(issue.path, ["videos"]))) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Both media fields are optional; omit the field instead of leaving it empty."
-    };
-  }
-  return;
-}
-function formatPath(path) {
-  if (path.length === 0) {
-    return "root";
-  }
-  return path.reduce((formattedPath, segment) => {
-    if (typeof segment === "number") {
-      return `${formattedPath}[${segment}]`;
-    }
-    const key = String(segment);
-    return formattedPath.length === 0 ? key : `${formattedPath}.${key}`;
-  }, "");
-}
-function isPath(path, expectedPath) {
-  return path.length === expectedPath.length && path.every((segment, index) => segment === expectedPath[index]);
-}
-function isPathEnding(path, ending) {
-  if (path.length < ending.length) {
-    return false;
-  }
-  return ending.every((segment, index) => path[path.length - ending.length + index] === segment);
-}
-function isIdLikePath(path) {
-  const lastSegment = path.at(-1);
-  const parentSegment = path.at(-2);
-  return lastSegment === "id" || parentSegment === "tags";
-}
-function isVideoIdPath(path) {
-  return path.at(-1) === "id" && path.at(-3) === "videos";
-}
-// src/shared/lib/quiz/import-limits.ts
-var MAX_IMPORT_QUESTIONS = 200;
-var MAX_IMPORT_BYTES = 1048576;
-function utf8ByteLength(text) {
-  return new TextEncoder().encode(text).byteLength;
-}
-// src/shared/lib/quiz/parse-quiz-json.ts
-function parseQuizJson(rawText, sourceLabel) {
-  try {
-    return JSON.parse(rawText);
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      throw new Error([
-        `JSON syntax error in ${sourceLabel}:`,
-        "Path: `root`",
-        `Problem: ${error.message}`,
-        "Fix: Provide exactly one valid JSON object with no markdown fences, comments, or trailing commas."
-      ].join(`
-`), { cause: error });
-    }
-    throw error;
-  }
-}
 // node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -18074,6 +17867,7 @@ function superRefine(fn, params) {
   return _superRefine(fn, params);
 }
 // src/shared/lib/quiz/schema.ts
+var REQUIRED_FIELD_MESSAGE = "Required field missing.";
 var ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var languagePattern = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/;
 var ASSET_FILE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:png|jpe?g|webp|avif|gif|svg)$/;
@@ -18084,22 +17878,22 @@ function strictObject(shape) {
 }
 function requiredString() {
   return string2({
-    error: (issue) => issue.input === undefined ? "Required field missing." : "Expected a string."
+    error: (issue) => issue.input === undefined ? REQUIRED_FIELD_MESSAGE : "Expected a string."
   });
 }
 function requiredArray(itemSchema) {
   return array(itemSchema, {
-    error: (issue) => issue.input === undefined ? "Required field missing." : "Expected an array."
+    error: (issue) => issue.input === undefined ? REQUIRED_FIELD_MESSAGE : "Expected an array."
   });
 }
 function requiredBoolean() {
   return boolean2({
-    error: (issue) => issue.input === undefined ? "Required field missing." : "Expected a boolean (`true` or `false`)."
+    error: (issue) => issue.input === undefined ? REQUIRED_FIELD_MESSAGE : "Expected a boolean (`true` or `false`)."
   });
 }
 function requiredNumber() {
   return number2({
-    error: (issue) => issue.input === undefined ? "Required field missing." : "Expected a number."
+    error: (issue) => issue.input === undefined ? REQUIRED_FIELD_MESSAGE : "Expected a number."
   });
 }
 var nonEmptyStringSchema = requiredString().refine((value) => value.trim().length > 0, "Use a non-empty string.");
@@ -18119,7 +17913,7 @@ var imageSrcSchema = union([
 ], {
   error: (issue) => {
     if (issue.input === undefined)
-      return "Required field missing.";
+      return REQUIRED_FIELD_MESSAGE;
     return typeof issue.input === "string" && issue.input.startsWith("http://") ? "Use `https`, not `http`." : "Use an `https://` URL or a bare asset filename (kebab-case name plus png/jpg/jpeg/webp/avif/gif/svg).";
   }
 });
@@ -18229,6 +18023,214 @@ var quizSchema = strictObject({
     seenQuestionIds.add(question.id);
   }
 });
+
+// src/shared/lib/quiz/format-errors.ts
+function formatQuizValidationErrors(error) {
+  const issueReports = error.issues.map(formatIssueReport);
+  return [
+    "Quiz JSON is invalid. Please revise it to satisfy the Quiz Object Standard.",
+    "",
+    ...issueReports
+  ].join(`
+`);
+}
+function formatIssueReport(issue, index) {
+  const { path, problem, fix } = explainIssue(issue);
+  return [`${index + 1}. Path: \`${path}\``, `   Problem: ${problem}`, `   Fix: ${fix}`].join(`
+`);
+}
+function explainIssue(issue) {
+  if (issue.code === "unrecognized_keys") {
+    const keys = issue.keys.map((key) => `\`${key}\``).join(", ");
+    const path = issue.keys.length === 1 ? formatPath([...issue.path, issue.keys[0] ?? ""]) : formatPath(issue.path);
+    return {
+      path,
+      problem: `Unknown field${issue.keys.length === 1 ? "" : "s"} ${keys}.`,
+      fix: "Remove unknown fields; the Standard is strict at every level."
+    };
+  }
+  if (isPath(issue.path, ["schemaVersion"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: 'Use `"schemaVersion": 1`. Version strings such as `"1.0"` are invalid.'
+    };
+  }
+  if (!isMissingField(issue)) {
+    const mediaExplanation = explainMediaIssue(issue);
+    if (mediaExplanation !== undefined) {
+      return mediaExplanation;
+    }
+  }
+  return explainFieldIssue(issue);
+}
+function explainFieldIssue(issue) {
+  if (issue.code === "invalid_union" && "options" in issue && issue.options !== undefined) {
+    const options = issue.options.map((option) => `\`${String(option)}\``).join(", ");
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: `Use one of: ${options}.`
+    };
+  }
+  if (isPathEnding(issue.path, ["validation"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: 'Add a `validation` object with `mode: "text"` or `mode: "numeric"` and at least one accepted answer.'
+    };
+  }
+  if (isMissingField(issue)) {
+    return {
+      path: formatPath(issue.path),
+      problem: "Required field is missing.",
+      fix: "Add this required field using the shape defined by the Standard."
+    };
+  }
+  if (issue.code === "invalid_format" && isIdLikePath(issue.path)) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Use lowercase latin letters, digits, and single hyphens; do not use spaces, underscores, or leading/trailing hyphens."
+    };
+  }
+  if (issue.code === "too_small" && "origin" in issue && issue.origin === "array") {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Add the required item or remove the incomplete object."
+    };
+  }
+  return explainRefinementIssue(issue);
+}
+function explainRefinementIssue(issue) {
+  if (issue.code === "custom" && isPathEnding(issue.path, ["options"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Set the required correct Options: exactly one for `single-choice`, at least one for `multiple-choice`."
+    };
+  }
+  if (issue.code === "custom" && isPathEnding(issue.path, ["id"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Give each Question a unique `id` within this Quiz."
+    };
+  }
+  return {
+    path: formatPath(issue.path),
+    problem: issue.message,
+    fix: "Change this value to match the Standard at the reported path."
+  };
+}
+function isMissingField(issue) {
+  return issue.message === REQUIRED_FIELD_MESSAGE;
+}
+function explainMediaIssue(issue) {
+  if (isPathEnding(issue.path, ["src"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Use a bare asset filename such as `cache-tiers.svg`, or an `https://` URL. `http://`, protocol-relative, and `data:` sources are not accepted."
+    };
+  }
+  if (isPathEnding(issue.path, ["placement"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Use `question` or `explanation`, or omit `placement` entirely — an absent `placement` already means `question`."
+    };
+  }
+  if (isPathEnding(issue.path, ["width"]) || isPathEnding(issue.path, ["height"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Set both to the image file's own pixel size, or omit both. Never estimate them: an absent pair is valid, a wrong one is not. In the Quizbun repository, `bun run quiz:sizes:generate` writes them for you."
+    };
+  }
+  if (isPathEnding(issue.path, ["provider"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "`youtube` is the only video provider in version 1."
+    };
+  }
+  if (isVideoIdPath(issue.path)) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Take the 11 characters after `v=` or `youtu.be/` in the video URL and use those alone."
+    };
+  }
+  if (isPathEnding(issue.path, ["start"])) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Use a whole number of seconds, such as `90` for one minute thirty."
+    };
+  }
+  if (issue.code === "too_small" && (isPathEnding(issue.path, ["images"]) || isPathEnding(issue.path, ["videos"]))) {
+    return {
+      path: formatPath(issue.path),
+      problem: issue.message,
+      fix: "Both media fields are optional; omit the field instead of leaving it empty."
+    };
+  }
+  return;
+}
+function formatPath(path) {
+  if (path.length === 0) {
+    return "root";
+  }
+  return path.reduce((formattedPath, segment) => {
+    if (typeof segment === "number") {
+      return `${formattedPath}[${segment}]`;
+    }
+    const key = String(segment);
+    return formattedPath.length === 0 ? key : `${formattedPath}.${key}`;
+  }, "");
+}
+function isPath(path, expectedPath) {
+  return path.length === expectedPath.length && path.every((segment, index) => segment === expectedPath[index]);
+}
+function isPathEnding(path, ending) {
+  if (path.length < ending.length) {
+    return false;
+  }
+  return ending.every((segment, index) => path[path.length - ending.length + index] === segment);
+}
+function isIdLikePath(path) {
+  const lastSegment = path.at(-1);
+  const parentSegment = path.at(-2);
+  return lastSegment === "id" || parentSegment === "tags";
+}
+function isVideoIdPath(path) {
+  return path.at(-1) === "id" && path.at(-3) === "videos";
+}
+// src/shared/lib/quiz/import-limits.ts
+var MAX_IMPORT_QUESTIONS = 200;
+var MAX_IMPORT_BYTES = 1048576;
+function utf8ByteLength(text) {
+  return new TextEncoder().encode(text).byteLength;
+}
+// src/shared/lib/quiz/parse-quiz-json.ts
+function parseQuizJson(rawText, sourceLabel) {
+  try {
+    return JSON.parse(rawText);
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new Error([
+        `JSON syntax error in ${sourceLabel}:`,
+        "Path: `root`",
+        `Problem: ${error.message}`,
+        "Fix: Provide exactly one valid JSON object with no markdown fences, comments, or trailing commas."
+      ].join(`
+`), { cause: error });
+    }
+    throw error;
+  }
+}
 // src/shared/lib/render/markdown.ts
 init_dist3();
 init_dist4();

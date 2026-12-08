@@ -7,12 +7,6 @@ interface QuizLinkHandlers {
   onLoaded: (json: string) => void;
 }
 
-/**
- * Opens a Quiz link from `location.hash`, once after hydration and again on
- * `hashchange`, so pasting a second link into the address bar also loads it.
- * The fragment is cleared before decoding (a large URL must not stay in
- * history, session restore, or a reload). Never saves anything.
- */
 export function useQuizLink({ onFailed, onLoaded }: QuizLinkHandlers): { isOpening: boolean } {
   const [isOpening, setIsOpening] = useState(false);
   const handlersRef = useRef({ onFailed, onLoaded });
@@ -36,7 +30,6 @@ export function useQuizLink({ onFailed, onLoaded }: QuizLinkHandlers): { isOpeni
 
       const result = await decodeQuizLink(payload);
 
-      // A newer link superseded this one while it was decoding.
       if (request !== latestRequestRef.current) return;
 
       setIsOpening(false);

@@ -88,8 +88,6 @@ const options = [
 
     button.dataset.themeCurrent = preference;
     button.ariaLabel = action;
-    // Only the tooltip mentions the third state, so the control stays
-    // two-state visually while the pin remains discoverable.
     button.title =
       nextPreference === "system"
         ? `${action} (back to system default)`
@@ -126,9 +124,6 @@ const options = [
   mediaQuery.addEventListener("change", () => {
     const preference = readPreference();
 
-    // An explicit preference is only ever re-evaluated on click: dropping a
-    // pin because the system theme changed would make pinning impossible for
-    // anyone on an OS-level light/dark schedule.
     if (preference === "system") {
       syncAll(preference);
     } else {

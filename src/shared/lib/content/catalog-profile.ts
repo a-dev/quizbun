@@ -4,16 +4,8 @@ import { MAX_IMPORT_BYTES, MAX_IMPORT_QUESTIONS, utf8ByteLength } from "../quiz"
 import type { Quiz } from "../quiz";
 import { MARKDOWN_FIELD_TIERS, type MarkdownField, renderMarkdownField } from "../render";
 
-/**
- * The Public catalog profile: a stricter rule set applied in CI on top of the
- * Standard — never a second schema. Quizzes are assumed to already be valid
- * per the Standard (the loader guarantees it); these checks only add the
- * Catalog-publishing requirements and the Markdown/sanitization audit.
- */
-
 export interface ProfileIssue {
   severity: "error" | "warning";
-  /** Field path in the same dotted/indexed notation as the M1 formatter. */
   path: string;
   problem: string;
   fix: string;
@@ -64,7 +56,6 @@ export function checkCatalogProfile(quiz: Quiz): ProfileIssue[] {
   return issues;
 }
 
-/** A Catalog Quiz must be importable by Quizbun itself, so the Import limits are errors here. */
 function checkImportLimits(quiz: Quiz): ProfileIssue[] {
   const issues: ProfileIssue[] = [];
 
@@ -77,7 +68,6 @@ function checkImportLimits(quiz: Quiz): ProfileIssue[] {
     });
   }
 
-  // The pretty-printed form is what a contributor commits and Import receives.
   const bytes = utf8ByteLength(JSON.stringify(quiz, null, 2));
 
   if (bytes > MAX_IMPORT_BYTES) {

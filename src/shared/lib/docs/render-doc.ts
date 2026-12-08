@@ -4,13 +4,6 @@ import sanitizeHtml, { type IOptions as SanitizeHtmlOptions } from "sanitize-htm
 import { addHeadingIds } from "../render/markdown";
 import { type DocLinkContext, resolveDocLink } from "./rewrite-links";
 
-/**
- * Docs-tier Markdown rendering: unlike quiz content (two restricted tiers),
- * repo docs are trusted prose, so the full heading hierarchy survives
- * (T1.2). Raw HTML is still stripped — the docs pipeline shares the
- * "Markdown in, sanitized HTML out" contract with the quiz renderer.
- */
-
 const DOCS_SANITIZE_OPTIONS: SanitizeHtmlOptions = {
   allowedAttributes: {
     a: ["href", "rel"],

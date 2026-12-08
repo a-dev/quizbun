@@ -48,7 +48,6 @@ type LoadState =
 const EMPTY_QUIZ_SUMMARIES: QuizSummary[] = [];
 const QUIZZES_PER_PAGE = 12;
 
-/** The shared list state plus the Sorting toggle. */
 interface LibraryUrlState extends ListUrlState {
   sort: ListSort;
 }
@@ -74,12 +73,6 @@ function libraryHref(state: LibraryUrlState, availableTags: readonly string[]): 
   return `${withBase("library/")}${appendListSort(query, state.sort)}`;
 }
 
-/**
- * Pulls a page number back into range for the filters it travels with. The
- * render below clamps for display anyway; this clamps the value that reaches
- * state and the address bar, so Back never returns to a page with nothing on
- * it.
- */
 function clampToResults(
   nextState: LibraryUrlState,
   preparedQuizzes: ReturnType<typeof prepareFilterItems>,
@@ -141,15 +134,11 @@ export function LibraryList() {
       const loadedPrepared = prepareFilterItems(loadedQuizzes);
 
       if (hasReadUrl) {
-        // A delete can drop the match count below the page being viewed.
         applyState(clampToResults(urlState, loadedPrepared), "replace");
 
         return;
       }
 
-      // The server-rendered shell can't know the request URL, and the URL's Tag
-      // slugs only resolve against the Tags that exist — so the first read has
-      // to wait for the Library to load.
       const parsedState = readLibraryUrlState(collectTags(loadedQuizzes));
       const nextState = clampToResults(parsedState, loadedPrepared);
 
@@ -176,9 +165,6 @@ export function LibraryList() {
 
         setState({ status: "ready", quizzes: loadedQuizzes });
 
-        // The server-rendered shell can't know the request URL, and the URL's Tag
-        // slugs only resolve against the Tags that exist — so the first read has
-        // to wait for the Library to load.
         const loadedPrepared = prepareFilterItems(loadedQuizzes);
         const parsedState = readLibraryUrlState(collectTags(loadedQuizzes));
         const nextState = clampToResults(parsedState, loadedPrepared);
@@ -252,11 +238,6 @@ export function LibraryList() {
     return libraryHref(nextState, availableTags);
   }
 
-  /**
-   * State and address bar move together. Filter changes `replaceState` (they
-   * refine the current view and shouldn't stack Back entries); explicit page
-   * navigation `pushState`, so Back returns to the previous page.
-   */
   function applyState(nextState: LibraryUrlState, history: "push" | "replace") {
     setUrlState(nextState);
 
@@ -373,7 +354,6 @@ export function LibraryList() {
         </>
       )}
 
-      {/* Closing via Cancel / overlay / Escape clears the pending target. */}
       <Dialog
         open={pendingDelete !== undefined}
         onOpenChange={(open) => {

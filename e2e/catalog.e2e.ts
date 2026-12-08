@@ -2,12 +2,6 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { QUIZZES_PER_PAGE } from "../src/shared/lib/routing";
 
-// This spec is deliberately content-agnostic: it derives every expectation from
-// whatever `content/quizzes/` currently holds instead of naming quiz titles or
-// pinning them to a page number. Adding a quiz shifts the alphabetical order and
-// therefore which titles land on which Catalog page — a spec that hardcodes them
-// fails on every contribution, which is noise, not signal.
-
 function quizCards(page: Page): Locator {
   return page.getByRole("article");
 }
@@ -30,12 +24,6 @@ function tagFilterCombobox(page: Page): Locator {
   return page.getByRole("combobox", { name: "Filter by tags and / or" });
 }
 
-/**
- * Opens the Tag combobox and selects the most-used Tag — the widest filter the
- * Catalog offers, so the assertions below run against a real result set rather
- * than a lone quiz. Returns the Tag with the quiz count its option advertises
- * (`tag (7)`), which the filtered Catalog then has to agree with.
- */
 async function selectMostCommonTag(page: Page): Promise<{ tag: string; count: number }> {
   await waitForIslands(page);
   await page.getByTestId("combobox-trigger").click();
@@ -68,7 +56,6 @@ async function selectMostCommonTag(page: Page): Promise<{ tag: string; count: nu
   return { tag: widest.tag, count: widest.count };
 }
 
-/** Every rendered card really carries the Tag — a count alone wouldn't prove that. */
 async function expectEveryCardTagged(page: Page, tag: string) {
   const cards = quizCards(page);
   const cardCount = await cards.count();
@@ -106,7 +93,6 @@ test("Catalog lists Quizzes, filters by Tags, syncs deep links, and opens a Quiz
   await page.goto("/quizzes/");
 
   const { tag, count } = await selectMostCommonTag(page);
-  // A Tag with more matches than one page still paginates.
   const filteredCardCount = Math.min(count, QUIZZES_PER_PAGE);
 
   await expect(tagFilterCombobox(page)).toContainText(tag);

@@ -5,22 +5,10 @@ import { loadPublicQuizzes, PUBLIC_QUIZZES_DIR } from "../src/shared/lib/content
 import { checkCatalogQuizzes, formatCatalogProfileSummary } from "./catalog-profile-validation";
 import { toPathLabel } from "./quiz-validation";
 
-/**
- * CI gate for contributor PRs: validates every public Quiz against the
- * Standard (via the loader — invalid files, duplicate ids, and filename ≠ id
- * throw there) and then against the Public catalog profile. Errors fail the
- * run; warnings print but pass. What belongs to CI alone is the
- * contributor-guide hint below.
- */
-
-// A rejected contributor must land on the page that explains what to do with
-// this report — the round-trip section of the contributor guide.
 const CONTRIBUTOR_GUIDE_HINT =
   "\nHow to fix this (and how to paste the report back into an AI chat):\n" +
   "https://quizbun.fyi/docs/contributing/#the-error-message-round-trip";
 
-// Stays exactly as given: the loader dates Quizzes from `git log` output, whose
-// paths are repo-relative, so an absolute directory would match nothing there.
 const contentDir = process.argv[2] ?? PUBLIC_QUIZZES_DIR;
 
 try {

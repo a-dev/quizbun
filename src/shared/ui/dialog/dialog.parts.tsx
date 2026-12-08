@@ -14,26 +14,18 @@ import styles from "./dialog.module.css";
 export type DialogTrigger = DialogTriggerProps["render"];
 
 type Props = {
-  /** Element that opens the dialog. Omit when controlling `open` externally. */
   trigger?: DialogTrigger;
   triggerIsNativeButton?: boolean;
   handle?: DialogRootProps["handle"];
-  /**
-   * `true` traps focus and locks page scroll, `false` leaves the page
-   * interactive, `"trap-focus"` traps focus without locking scroll.
-   */
   modal?: DialogRootProps["modal"];
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: DialogRootProps["onOpenChange"];
   /** Close on outside click. Base UI defaults this off; we keep it on. */
   dismissible?: boolean;
-  /** Rendered as the labelling `<h2>`; wires up `aria-labelledby`. */
   title?: ReactNode;
-  /** Rendered as the describing `<p>`; wires up `aria-describedby`. */
   description?: ReactNode;
   children?: ReactNode;
-  /** Optional action row pinned to the bottom of the popup. */
   footer?: ReactNode;
   showCloseButton?: boolean;
   initialFocus?: DialogPopupProps["initialFocus"];

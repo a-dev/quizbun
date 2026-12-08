@@ -46,7 +46,6 @@ describe("validateQuizJson", () => {
 
     assertInvalidResult(result);
 
-    // `trailing` starts at the third character of the third line.
     expect(result.report).toContain("Problem at line 3, column 3:");
   });
 
@@ -57,7 +56,6 @@ describe("validateQuizJson", () => {
   });
 
   test("omits the position when the parser message carries none", () => {
-    // `Unexpected end of JSON input` names neither a line/column nor a position.
     const result = validateQuizJson("[1, 2,");
 
     assertInvalidResult(result);

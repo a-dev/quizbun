@@ -2,9 +2,6 @@ import type { Question } from "./schema";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
-// Object key order is not part of a Question's content, but array order is
-// (Option identity is original JSON order), so keys are sorted while arrays
-// keep their position.
 function stableSerialize(value: JsonValue): string {
   if (Array.isArray(value)) {
     return `[${value.map(stableSerialize).join(",")}]`;

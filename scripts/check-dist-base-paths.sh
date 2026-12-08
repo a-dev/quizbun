@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Check the production artifact for legacy internal paths and canonical URLs.
 set -euo pipefail
 
 DIST_DIR="${1:-dist}"

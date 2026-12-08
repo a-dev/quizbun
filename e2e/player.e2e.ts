@@ -18,11 +18,6 @@ async function seedAndOpenLibraryQuiz(page: Page) {
   await expect(page.getByRole("heading", { name: mixedTypesQuiz.title })).toBeVisible();
 }
 
-/**
- * Start the seeded mixed-types quiz one Question per page and submit the first
- * two answers: Question 1 correct, Question 2 incorrect. Leaves the Player on
- * page 2 with two locked Questions.
- */
 async function submitFirstTwoAnswers(page: Page) {
   await seedAndOpenLibraryQuiz(page);
 
@@ -59,8 +54,6 @@ test("Question preview opens the selected Question in the player", async ({ page
 
   expect(questionCount).toBeGreaterThan(5);
 
-  // With the default five Questions per page, the first Question on each page
-  // needs no fragment: selecting it should leave the Player at the page top.
   const pageUrl = page.url();
   for (const firstQuestionLink of [questionLinks.first(), questionLinks.nth(5)]) {
     const href = await firstQuestionLink.getAttribute("href");
@@ -133,7 +126,6 @@ test("Catalog single-choice Run locks the Question, shows the Explanation, and c
   await expect(page.getByRole("heading", { name: /Undo, redo, and back/ })).toBeVisible();
   await expect(page.getByText(/exactly what Undo needs/)).toBeHidden();
 
-  // Finish only appears once every Question is answered, so show all 10 on one page.
   await selectPageSize(page, 10);
 
   const firstQuestion = questionGroup(page, 1);
@@ -143,9 +135,6 @@ test("Catalog single-choice Run locks the Question, shows the Explanation, and c
 
   await expect(firstQuestion.getByRole("status")).toContainText("Correct!");
   await expect(page.getByText(/exactly what Undo needs/)).toBeVisible();
-  // Locking now disables each answer control individually (the <fieldset> itself
-  // stays enabled so the Explanation's read-aloud button keeps working) and
-  // unmounts Submit, so assert both the control state and Submit's removal.
   await expect(firstQuestion.getByRole("radio").first()).toBeDisabled();
   await expectLocked(firstQuestion);
 
@@ -197,7 +186,6 @@ test("Catalog single-choice Run locks the Question, shows the Explanation, and c
 
   await page.getByRole("button", { name: "Retake" }).click();
 
-  // A fresh Run has nothing submitted yet, so the "answered" counter is hidden.
   await expect(page.getByText(/answered/)).toBeHidden();
   await expect(page.getByText(/exactly what Undo needs/)).toBeHidden();
   await expect(firstQuestion.getByRole("radio").first()).toBeEnabled();
@@ -293,8 +281,6 @@ test("Player Run can be completed with the keyboard", async ({ page }) => {
   await expect(page.getByText("page 1 of 1")).toBeVisible();
 
   const firstQuestion = questionGroup(page, 1);
-  // Options are shuffled per load, so address the correct radio by name rather
-  // than assuming its position, then check it from the keyboard.
   const correctOption = firstQuestion.getByRole("radio", { name: "0" });
   await correctOption.focus();
   await page.keyboard.press("Space");
@@ -319,7 +305,6 @@ test("Summary 'Review' opens the Question and does not bounce back to the Summar
   page,
 }) => {
   await page.goto("/library/");
-  // Wait for the Library to mount so its IndexedDB stores exist before seeding.
   await expect(page.getByRole("region", { name: "Your quizzes" })).toBeVisible();
   await seedQuiz(page, singleChoiceQuiz);
   await page.goto(`/library/quiz/?id=${singleChoiceQuiz.id}`);
@@ -327,7 +312,6 @@ test("Summary 'Review' opens the Question and does not bounce back to the Summar
 
   await page.getByRole("button", { name: "Start" }).click();
 
-  // Single-question Run, so page-scoped locators are unambiguous.
   await page.getByRole("radio", { name: "0" }).click();
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText("Correct!")).toBeVisible();
@@ -335,9 +319,6 @@ test("Summary 'Review' opens the Question and does not bounce back to the Summar
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "Summary" })).toBeVisible();
 
-  // Regression: a finished Run forced the Summary view even when the URL anchored
-  // a Question, so the emit from "Review" re-ran the load effect and bounced the
-  // user straight back. Review must now open the Question and stay there.
   await page.getByRole("button", { name: "Review" }).click();
   await expect(page.getByRole("heading", { name: "Summary" })).toBeHidden();
   await expect(page.getByText(/built-in falsy values/)).toBeVisible();

@@ -10,13 +10,6 @@ import {
   QUIZ_LINK_PARAM,
 } from "../src/shared/lib/quiz-link/quiz-link";
 
-/**
- * The CLI bundled into the `quizbun` skill. It checks a Quiz with the sibling
- * `create-quiz` validator, applies the Import limits, and writes a launcher
- * HTML file that opens the Quiz on Quizbun's Import page. The link itself is
- * never printed unless `--print-url` asks for it.
- */
-
 const EXIT_INVALID_QUIZ = 1;
 const EXIT_OVER_LIMITS = 2;
 const EXIT_MISSING_CREATE_QUIZ = 3;

@@ -6,10 +6,6 @@ import { afterEach, describe, expect, test } from "vitest";
 
 const OPTIONS = '[{ "text": "This one", "isCorrect": true }, { "text": "No", "isCorrect": false }]';
 
-/**
- * Runs the generator the way `package.json` does, as a real child process — the
- * script's contract is its exit code and the bytes it leaves on disk.
- */
 function runGenerator(args: readonly string[]) {
   return spawnSync("bun", ["scripts/generate-quiz-image-sizes.ts", ...args], {
     cwd: process.cwd(),
@@ -17,7 +13,6 @@ function runGenerator(args: readonly string[]) {
   });
 }
 
-/** Deliberately uneven author formatting; every byte outside an Image must survive. */
 const UNSIZED_QUIZ_SOURCE = `{
   "schemaVersion": 1,
   "id": "sample-quiz",
@@ -87,9 +82,6 @@ describe("quiz:sizes:generate", () => {
     );
 
     const quizPath = join(contentDirectory, "sample-quiz.json");
-    // Author formatting this script must leave alone, written inline rather
-    // than as a fixture file so the formatter cannot tidy it away: an Image on
-    // one line, and one carrying a stale lone `width` the Standard rejects.
     writeFileSync(quizPath, UNSIZED_QUIZ_SOURCE);
 
     const result = runGenerator([contentDirectory]);

@@ -19,8 +19,6 @@ describe("parseJsonSource", () => {
     expect(source.slice(width.start, width.end)).toBe("20");
   });
 
-  // The generator splices source text, so a value must slice back byte for
-  // byte — re-serializing it would rewrite escapes and number formatting.
   test.each([
     ["a string holding braces and escapes", '"A \\"quoted\\" {caption}"', "alt"],
     ["an exponent number", "-1.5e-3", "ratio"],

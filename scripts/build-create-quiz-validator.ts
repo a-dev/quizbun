@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { BunPlugin } from "bun";
 
-/** Builds the standalone `validate-quiz.mjs` bundle for the create-quiz skill. */
 export async function buildCreateQuizValidator(options: { header: string }): Promise<string> {
   const workspaceRoot = process.cwd();
   const temporaryDirectory = mkdtempSync(join(tmpdir(), "create-quiz-validator-"));
@@ -34,19 +33,6 @@ export async function buildCreateQuizValidator(options: { header: string }): Pro
   }
 }
 
-/**
- * The validator reaches the Markdown pipeline through the Public catalog
- * profile's sanitization audit, and that pipeline imports Prism plus seven
- * grammars for the site. Nothing the validator reports depends on syntax
- * highlighting: it asks whether a field renders to anything and whether raw
- * HTML survived, and highlighting only rewrites the inside of a `<pre><code>`
- * block that is non-empty either way.
- *
- * So the skill bundle ships without the highlighter (~57 KB). The stub has an
- * empty `languages` map, which lands `highlightPreCodeBlock` on the branch it
- * already takes for an unlisted fence — un-highlighted by design, not a new
- * code path. `create-quiz-skill-bundle.spec.ts` guards both halves of that.
- */
 const stubSyntaxHighlighterPlugin: BunPlugin = {
   name: "stub-prismjs",
   setup(build) {

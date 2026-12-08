@@ -9,7 +9,6 @@ import {
   subscribe,
 } from "./voice-store";
 
-/** The voices the local engine exposes (empty until they load, or if unsupported). */
 export function useSpeechVoices(): SpeechSynthesisVoice[] {
   return useSyncExternalStore(subscribe, getVoicesSnapshot, getServerVoicesSnapshot);
 }
@@ -22,11 +21,6 @@ function useSelectedVoiceUri(): string | null {
   );
 }
 
-/**
- * The chosen voice resolved to a live `SpeechSynthesisVoice`, or null when
- * nothing is selected or the stored voice isn't available in this browser.
- * Read-aloud controls render only when this is non-null — that is the opt-in.
- */
 export function useSelectedVoice(): SpeechSynthesisVoice | null {
   const voices = useSpeechVoices();
   const selectedVoiceUri = useSelectedVoiceUri();
@@ -40,7 +34,6 @@ interface VoicePreference {
   selectVoice: (voiceUri: string | null) => void;
 }
 
-/** Picker-facing view: the available voices, the current choice, and a setter. */
 export function useVoicePreference(): VoicePreference {
   const voices = useSpeechVoices();
   const selectedVoiceUri = useSelectedVoiceUri();

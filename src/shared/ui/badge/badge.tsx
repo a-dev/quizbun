@@ -21,7 +21,6 @@ type Props = {
   children?: ReactNode;
   size?: Size;
   intent?: Intent;
-  /** Renders the badge as a link (e.g. a Tag badge linking to its filtered list). */
   href?: string;
 } & HTMLAttributes<HTMLElement>;
 export function Badge({

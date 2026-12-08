@@ -211,8 +211,6 @@ describe("formatQuizValidationErrors", () => {
     `);
   });
 
-  // The media handlers match on path suffix, so they must not intercept an
-  // absent field and answer it as if it were a malformed one.
   test("formats a missing image `src` as a missing field", () => {
     expect(reportForQuestionMedia({ images: [{ alt: "A diagram" }] })).toMatchInlineSnapshot(`
       "Quiz JSON is invalid. Please revise it to satisfy the Quiz Object Standard.

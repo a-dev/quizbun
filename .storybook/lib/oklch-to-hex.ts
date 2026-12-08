@@ -1,4 +1,3 @@
-// OKLCH to HEX converter
 type CssAngleUnit = "deg" | "grad" | "rad" | "turn";
 
 export function oklchToHex(l: number, c: number, h: number): string {

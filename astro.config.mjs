@@ -16,8 +16,6 @@ const allowedHosts = ALLOWED_HOSTS.split(",")
   .map((host) => host.trim())
   .filter(Boolean);
 
-// Duplicates (`/quizzes/page/1/` canonicals to
-// `/quizzes/`) and the two device-local Library shells have nothing to index.
 const excludedSitemapRoutes = new Set(["/library/", "/library/quiz/", "/quizzes/page/1/"]);
 
 /** @param {string} page */

@@ -12,7 +12,6 @@ const { Root, Indicator } = RadioPrimitive;
 type Props = RadioRootProps & {
   className?: string;
   children?: ReactNode;
-  /** Post-submission answer state, rendered independently of checked state. */
   feedback?: AnswerFeedback;
 };
 

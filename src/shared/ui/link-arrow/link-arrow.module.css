@@ -1,18 +1,4 @@
 @layer ui {
-  /*
-   * `--_reach` is how far the head travels, in viewBox units. The shaft is
-   * `--_shaft` units long (14 by default, x 5 → 19; more with `length`) and is scaled from its left end by the same amount,
-   * so its tip stays under the head through every frame of the motion.
-   *
-   * The line stays one shape, with no overlapping copies: where antialiased
-   * edges of a thin stroke overlap they add up and the overlap reads bolder.
-   * Scaling would also stretch round caps, so the shaft has butt ends — the
-   * tip end hides inside the head's stroke — and its round tail is a separate
-   * dot that never moves and only overlaps the line's opaque interior.
-   *
-   * The way out uses the motion's own easing; the way back is a plain
-   * ease-out, so leaving mid-bounce settles calmly instead of bouncing again.
-   */
   .root {
     --_reach: 0;
     --_shaft: 14;
@@ -30,7 +16,6 @@
     text-decoration: none;
   }
 
-  /* Hits the end and rebounds twice, like a dropped ball. */
   .motion-bounce {
     --_ease-in: linear(
       0,
@@ -62,7 +47,6 @@
     --_duration-in: 0.6s;
   }
 
-  /* Loosely damped spring: ~40% overshoot, then several wobbles. */
   .motion-wobbly {
     --_ease-in: linear(
       0,

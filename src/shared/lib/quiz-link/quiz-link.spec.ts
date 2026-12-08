@@ -31,7 +31,6 @@ async function deflate(bytes: Uint8Array) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** The report of an invalid result; a decoded one yields an empty string so the match fails loudly. */
 function reportOf(result: Awaited<ReturnType<typeof decodeQuizLink>>): string {
   return result.status === "invalid" ? result.report : `decoded: ${result.json}`;
 }
@@ -158,7 +157,6 @@ describe("decodeQuizLink failures", () => {
   });
 
   test("stops a decompression bomb right after the cap instead of unpacking it", async () => {
-    // 20 MB of zeros deflates to about 20 KB: a tiny link with a huge payload.
     const bomb = await deflate(new Uint8Array(20 * 1024 * 1024));
     const result = await decodeQuizLink(`1.${toBase64Url(bomb)}`);
 

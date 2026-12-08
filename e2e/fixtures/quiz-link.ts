@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 import type { Quiz } from "../../src/shared/lib/quiz";
 import { encodeQuizLink, QUIZ_LINK_PARAM } from "../../src/shared/lib/quiz-link";
 
-/** The Import path with a Quiz link fragment, built by the same encoder the site decodes with. */
 export async function quizLinkPath(quiz: Quiz): Promise<string> {
   return `/import/#${QUIZ_LINK_PARAM}=${await encodeQuizLink(JSON.stringify(quiz))}`;
 }

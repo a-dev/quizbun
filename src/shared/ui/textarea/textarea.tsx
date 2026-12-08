@@ -7,7 +7,6 @@ import styles from "./textarea.module.css";
 
 export type TextareaProps = ComponentPropsWithRef<"textarea">;
 
-/** Normalizes every shape a textarea `value` or `defaultValue` can take. */
 export function asText(value: TextareaProps["value"] | TextareaProps["defaultValue"]): string {
   if (Array.isArray(value)) return value.join("\n");
 
@@ -57,8 +56,6 @@ export function Textarea({
 
     if (SIZES_TO_CONTENT_NATIVELY || textarea === null) return;
 
-    // Store the rendered minimum before setting an explicit height. This preserves
-    // the caller's `rows` value while allowing the field to shrink after edits.
     if (minimumHeightRef.current === undefined) {
       minimumHeightRef.current = textarea.offsetHeight;
     }
@@ -66,9 +63,6 @@ export function Textarea({
     // Measure at the intrinsic height instead of collapsing a focused field to
     // zero. A zero-height textarea can make the browser scroll the caret into
     // view before the final height is restored.
-    // Imperative measurement is an integration boundary: using React state here
-    // would add a render to each keystroke. This private property is not a
-    // caller-facing styling API, so it is intentionally managed on the element.
     textarea.style.removeProperty("--_height");
 
     const borderHeight = textarea.offsetHeight - textarea.clientHeight;

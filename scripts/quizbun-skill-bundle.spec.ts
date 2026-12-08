@@ -7,12 +7,6 @@ import { afterEach, describe, expect, test } from "vitest";
 import { MAX_IMPORT_QUESTIONS } from "../src/shared/lib/quiz/import-limits";
 import { decodeQuizLink, readQuizLinkFragment } from "../src/shared/lib/quiz-link";
 
-/**
- * Guards the committed `quizbun` skill bundle. Both skills are installed as
- * siblings in a temporary folder, the way the Skills CLI lays them out, and
- * the generated script runs with plain `node`.
- */
-
 const fixturePath = resolve("docs/examples/public-quiz-single-choice.json");
 const temporaryDirectories: string[] = [];
 

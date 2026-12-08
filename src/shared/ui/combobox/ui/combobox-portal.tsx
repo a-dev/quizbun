@@ -1,8 +1,3 @@
-/**
- * ComboboxPortal — Dropdown popup rendered via portal.
- * Contains search input, empty state, and the fuzzy-search option list.
- */
-
 import type { ComponentProps, ReactNode } from "react";
 
 import { Combobox as ComboboxBaseUI } from "@base-ui/react/combobox";

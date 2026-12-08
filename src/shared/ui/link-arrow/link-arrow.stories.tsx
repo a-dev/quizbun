@@ -57,7 +57,6 @@ export const InALink: Story = {
   ),
 };
 
-/** Each row is its own link: hover them one at a time. */
 export const Variants: Story = {
   parameters: {
     controls: { disable: true },
