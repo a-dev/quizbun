@@ -76,9 +76,19 @@ browser tools the session already has.
 The plugin is published from `plugins/quizbun/` on `main`. CI runs
 `bun run plugin:check`, which fails when a committed copy differs from its
 source. Anthropic's directory reads the same folder. Its listing icon is
-`.claude-plugin/icon.png`, copied from `public/icons/icon-maskable-512.png`.
+`.claude-plugin/icon.png`, copied from `public/icons/icon.png`.
 
-Users install the published plugin with:
+The plugin is listed in Anthropic's directory as
+`quizbun@anthropic-plugin-directory`. The listing reads `documentationUrl`,
+`supportUrl`, `privacyPolicyUrl`, and `termsOfServiceUrl` from `plugin.json`.
+They point to `/docs/claude-plugin/`, GitHub Issues, `/docs/privacy/`, and
+`/docs/terms/`. Users install the published plugin with:
+
+```sh
+claude plugin install quizbun@anthropic-plugin-directory
+```
+
+The repository marketplace still works:
 
 ```sh
 claude plugin marketplace add a-dev/quizbun

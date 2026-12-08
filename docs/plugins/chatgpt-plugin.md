@@ -39,19 +39,19 @@ codex plugin marketplace list
 ```
 
 Replace the path with your repository root. The list should include
-`quizbun-development`. If it shows no marketplaces, the local plugins feature is
+`quizbun`. If it shows no marketplaces, the local plugins feature is
 probably off. Turn it on with `codex features enable plugins` and list again.
 To check the package, run:
 
 ```sh
-codex plugin list --marketplace quizbun-development --available --json
+codex plugin list --marketplace quizbun --available --json
 ```
 
 To install the plugin:
 
 1. Restart the ChatGPT desktop app.
 2. Open the Plugins Directory in Work mode or Codex.
-3. Select **Quizbun development** and install **Quizbun**.
+3. Select **Quizbun** and install **Quizbun**.
 4. Start a new conversation with the plugin enabled.
 5. Run the plugin's setup workflow.
 

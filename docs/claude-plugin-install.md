@@ -1,10 +1,14 @@
-## Install the Claude plugin
+## Install the Claude or Codex plugin
 
-In Claude Code or the Code tab of the Claude desktop app:
+The Quizbun plugin writes a Quiz on your topic and saves it to your Library. Install it from Anthropic's plugin directory in Claude, or from the Quizbun repository in Codex:
 
 ```sh
-claude plugin marketplace add a-dev/quizbun
-claude plugin install quizbun@quizbun
+claude plugin install quizbun@anthropic-plugin-directory
 ```
 
-Run `/quizbun:create-quiz` and describe your topic. With browser access, Claude saves the quiz to your Library. Otherwise, it gives you a file that opens the quiz in Quizbun.
+```sh
+codex plugin marketplace add a-dev/quizbun
+codex plugin add quizbun@quizbun
+```
+
+See the [Claude plugin](https://quizbun.fyi/docs/claude-plugin/) and [Codex plugin](https://quizbun.fyi/docs/codex-plugin/) guides for details.

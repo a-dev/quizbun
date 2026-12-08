@@ -21,8 +21,8 @@ const chatgptDirectory = resolve(root, "plugins/chatgpt");
 const checkOnly = process.argv.includes("--check");
 const resources = [
   ["LICENSE", "LICENSE"],
-  // Claude directory listing icon: square, opaque, 512 px or larger.
-  ["public/icons/icon-maskable-512.png", ".claude-plugin/icon.png"],
+  // Claude directory listing icon: square, 512 px or larger.
+  ["public/icons/icon.png", ".claude-plugin/icon.png"],
   [
     "skills/create-quiz/references/quiz-generation-prompt.md",
     "skills/create-quiz/references/quiz-generation-prompt.md",
