@@ -1,8 +1,8 @@
 # Quizbun specification
 
-Status: app v1.1.0 and standard v1.2 shipped. Quiz JSON still uses `schemaVersion: 1`.
+Status: app v1.2.0 and standard v1.2 shipped. Quiz JSON still uses `schemaVersion: 1`.
 
-Last updated: 2026-08-28
+Last updated: 2026-12-08
 
 This file is the maintainer reference for Quizbun's product behavior, architecture, decisions, release state, and deferred work. It describes the system as it exists and replaces the earlier planning and decision documents.
 
@@ -391,6 +391,7 @@ While the repository is private, CI runs only through `workflow_dispatch`. Resto
 
 - The `v1.0.0` tag froze standard v1. Breaking changes now require `schemaVersion: 2`.
 - App v1.1.0 added installation guidance and persistent browser storage for library and run durability.
+- App v1.2.0 changed the Claude and ChatGPT plugins: create-quiz settles the destination before any save and hands over a `#qos=` launcher file by default.
 - Standard v1.1 added question images and videos across schema, docs, validation, assets, rendering, and tests without changing `schemaVersion`.
 - Standard v1.2 added optional image `width` and `height` across schema, docs, and the JSON Schema artifact, with `scripts/generate-quiz-image-sizes.ts` generating them. The pre-launch catalog migration wrote dimensions for 743 images across 726 questions in 55 quizzes. The public catalog profile verifies every pair against its vendored file.
 - The production build targets the custom domain at the root path. Live GitHub Pages acceptance follows the domain cutover.
