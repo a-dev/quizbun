@@ -9,8 +9,10 @@ export const sharedViteConfig = {
       "#storybook": fileURLToPath(new URL(".storybook", import.meta.url)),
     },
   },
+  dev: {
+    sourcemap: { js: true, css: true },
+  },
   css: {
-    devSourcemap: true,
     modules: {
       localsConvention: "camelCaseOnly",
     },

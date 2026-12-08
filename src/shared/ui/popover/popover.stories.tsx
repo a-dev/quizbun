@@ -13,25 +13,21 @@ const meta: Meta<typeof Popover> = {
   argTypes: {
     ...disableControlsView(["trigger", "children", "positioner", "modal", "classNames"]),
     openOnHover: {
-      defaultValue: true,
       control: {
         type: "boolean",
       },
     },
     delay: {
-      defaultValue: 200,
       control: {
         type: "number",
       },
     },
     closeDelay: {
-      defaultValue: undefined,
       control: {
         type: "number",
       },
     },
     maxWidth: {
-      defaultValue: undefined,
       control: {
         type: "text",
       },
