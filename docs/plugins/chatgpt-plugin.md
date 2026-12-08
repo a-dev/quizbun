@@ -69,7 +69,7 @@ browser access. Building the package doesn't publish it to the public directory.
 
 ## Prepare a public submission
 
-Version 0.3.0 adds public listing metadata and the Quizbun icon, and keeps the
+Version 1.1.0 adds public listing metadata and the Quizbun icon, and keeps the
 same two skills. The package credits Quizbun as the project, but the public
 publisher name comes from the OpenAI dashboard. It uses the verified developer
 identity you pick during upload. No GitHub username is needed.
