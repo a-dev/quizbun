@@ -4,10 +4,12 @@ import { basename, resolve } from "node:path";
 import { readImageDimensions } from "../src/shared/lib/content";
 import {
   applyJsonEdits,
+  arrayItems,
   createMemberInsertion,
   findMember,
   type JsonMember,
   type JsonNode,
+  type JsonObjectNode,
   parseJsonSource,
   type SourceEdit,
 } from "./json-source-edit";
@@ -133,7 +135,7 @@ function processQuizFile(filePath: string): QuizFileResult {
 
 function planDimensionEdits(
   source: string,
-  imageNode: JsonNode,
+  imageNode: JsonObjectNode,
   dimensions: { height: number; width: number },
 ) {
   const existing = {
@@ -170,7 +172,7 @@ function planDimensionEdits(
   }
 
   if (additions.length > 0) {
-    const anchor = existing.height ?? existing.width ?? imageNode.members?.at(-1);
+    const anchor = existing.height ?? existing.width ?? imageNode.members.at(-1);
 
     if (anchor === undefined) {
       throw new Error("Cannot add dimensions to an empty Image object.");
@@ -204,12 +206,11 @@ function readNumber(source: string, member: JsonMember | undefined) {
 }
 
 function listImageNodes(root: JsonNode) {
-  const questions = findMember(root, "questions")?.value.items ?? [];
-
-  return questions.flatMap((question, questionIndex) =>
-    (findMember(question, "images")?.value.items ?? []).map((imageNode, imageIndex) => ({
-      imageNode,
-      path: `questions[${questionIndex}].images[${imageIndex}]`,
-    })),
+  return arrayItems(findMember(root, "questions")?.value).flatMap((question, questionIndex) =>
+    arrayItems(findMember(question, "images")?.value).flatMap((imageNode, imageIndex) =>
+      imageNode.kind === "object"
+        ? [{ imageNode, path: `questions[${questionIndex}].images[${imageIndex}]` }]
+        : [],
+    ),
   );
 }

@@ -3,10 +3,18 @@ import { describe, expect, test } from "vitest";
 import {
   applyJsonEdits,
   createMemberInsertion,
+  arrayItems,
   findMember,
   type JsonNode,
+  type JsonObjectNode,
   parseJsonSource,
 } from "./json-source-edit";
+
+function asObject(node: JsonNode | undefined): JsonObjectNode {
+  if (node?.kind !== "object") throw new Error("Expected a JSON object node.");
+
+  return node;
+}
 
 describe("parseJsonSource", () => {
   test("records offsets that slice back to the original value text", () => {
@@ -34,10 +42,10 @@ describe("parseJsonSource", () => {
 
   test("walks nested arrays and objects", () => {
     const source = '{ "questions": [ { "images": [ { "src": "a.svg" } ] } ] }';
-    const question = findMember(parseJsonSource(source), "questions")!.value.items![0] as JsonNode;
-    const image = findMember(question, "images")!.value.items![0] as JsonNode;
+    const question = arrayItems(findMember(parseJsonSource(source), "questions")?.value)[0];
+    const image = arrayItems(findMember(asObject(question), "images")?.value)[0];
 
-    expect(findMember(image, "src")).toBeDefined();
+    expect(findMember(asObject(image), "src")).toBeDefined();
     expect(findMember(image, "width")).toBeUndefined();
   });
 
@@ -86,8 +94,8 @@ describe("createMemberInsertion", () => {
       "}",
     ].join("\n");
     const root = parseJsonSource(source);
-    const image = findMember(root, "images")!.value.items![0]!;
-    const edit = createMemberInsertion(source, image, image.members!.at(-1)!, [
+    const image = asObject(arrayItems(findMember(root, "images")?.value)[0]);
+    const edit = createMemberInsertion(source, image, image.members.at(-1)!, [
       { key: "width", value: "20" },
     ]);
 
@@ -127,8 +135,8 @@ describe("applyJsonEdits", () => {
 });
 
 function insert(source: string, additions: Array<{ key: string; value: string }>) {
-  const object = parseJsonSource(source);
-  const edit = createMemberInsertion(source, object, object.members!.at(-1)!, additions);
+  const object = asObject(parseJsonSource(source));
+  const edit = createMemberInsertion(source, object, object.members.at(-1)!, additions);
 
   return applyJsonEdits(source, [edit]);
 }

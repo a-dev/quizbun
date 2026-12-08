@@ -1,3 +1,5 @@
+import { readLocalStorage, writeLocalStorage } from "./local-storage";
+
 export const PAGE_SIZES = [1, 3, 5, 10] as const;
 
 export type PageSize = (typeof PAGE_SIZES)[number];
@@ -12,22 +14,16 @@ function isPageSize(value: number): value is PageSize {
 }
 
 export function getPageSize(): PageSize {
-  try {
-    const raw = localStorage.getItem(PAGE_SIZE_KEY);
-    if (raw === null) return DEFAULT_PAGE_SIZE;
+  const raw = readLocalStorage(PAGE_SIZE_KEY);
+  if (raw === null) return DEFAULT_PAGE_SIZE;
 
-    const parsed = Number(raw);
+  const parsed = Number(raw);
 
-    return isPageSize(parsed) ? parsed : DEFAULT_PAGE_SIZE;
-  } catch {
-    return DEFAULT_PAGE_SIZE;
-  }
+  return isPageSize(parsed) ? parsed : DEFAULT_PAGE_SIZE;
 }
 
 export function setPageSize(pageSize: PageSize): void {
-  try {
-    localStorage.setItem(PAGE_SIZE_KEY, String(pageSize));
-  } catch {}
+  writeLocalStorage(PAGE_SIZE_KEY, String(pageSize));
 
   for (const listener of pageSizeListeners) listener();
 }
@@ -49,19 +45,9 @@ export function subscribePageSize(listener: () => void): () => void {
 const VOICE_URI_KEY = "quizbun.voice-uri";
 
 export function getVoicePreference(): string | null {
-  try {
-    return localStorage.getItem(VOICE_URI_KEY);
-  } catch {
-    return null;
-  }
+  return readLocalStorage(VOICE_URI_KEY);
 }
 
 export function setVoicePreference(voiceUri: string | null): void {
-  try {
-    if (voiceUri === null) {
-      localStorage.removeItem(VOICE_URI_KEY);
-    } else {
-      localStorage.setItem(VOICE_URI_KEY, voiceUri);
-    }
-  } catch {}
+  writeLocalStorage(VOICE_URI_KEY, voiceUri);
 }

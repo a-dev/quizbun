@@ -1,3 +1,5 @@
+import { readLocalStorage, writeLocalStorage } from "@/shared/lib/storage";
+
 export type DurabilityDismissal = "nothing-stored" | "data-stored";
 
 const DURABILITY_NOTICE_DISMISSED_KEY = "quizbun.durability-notice-dismissed";
@@ -9,19 +11,13 @@ function isDurabilityDismissal(value: string): value is DurabilityDismissal {
 }
 
 export function getDurabilityDismissal(): DurabilityDismissal | null {
-  try {
-    const raw = localStorage.getItem(DURABILITY_NOTICE_DISMISSED_KEY);
+  const raw = readLocalStorage(DURABILITY_NOTICE_DISMISSED_KEY);
 
-    return raw !== null && isDurabilityDismissal(raw) ? raw : null;
-  } catch {
-    return null;
-  }
+  return raw !== null && isDurabilityDismissal(raw) ? raw : null;
 }
 
 export function setDurabilityDismissal(dismissal: DurabilityDismissal): void {
-  try {
-    localStorage.setItem(DURABILITY_NOTICE_DISMISSED_KEY, dismissal);
-  } catch {}
+  writeLocalStorage(DURABILITY_NOTICE_DISMISSED_KEY, dismissal);
 }
 
 export function isDurabilityNoticeDismissed(

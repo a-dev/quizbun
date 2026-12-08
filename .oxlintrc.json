@@ -313,6 +313,11 @@
               {
                 "group": ["@/_pages", "@/_pages/**"],
                 "message": "Only route files (src/pages/) may import page slices. Lower layers never import upward, and page slices never import each other — duplicate small glue instead."
+              },
+              {
+                "group": ["@/shared/lib/content", "@/shared/lib/docs", "@/shared/lib/site"],
+                "allowTypeImports": true,
+                "message": "Build-time only: these modules read the filesystem. Import them from route files (src/pages/, src/app/) only; lower layers may import their types."
               }
             ]
           }

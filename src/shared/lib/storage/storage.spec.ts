@@ -1,9 +1,9 @@
-import { IDBFactory } from "fake-indexeddb";
+import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import type { Question, Quiz } from "../quiz";
 import { computeContentHash } from "../quiz/content-hash";
-import { closeDatabaseForTests, requestToPromise, RUNS_STORE, withTransaction } from "./db";
+import { requestToPromise, RUNS_STORE, withTransaction } from "./db";
 import { hasStoredData } from "./local-data";
 import {
   deleteQuiz,
@@ -60,8 +60,7 @@ async function putRunForTests(run: Run | Omit<Run, "updatedAt">): Promise<void> 
 }
 
 beforeEach(async () => {
-  await closeDatabaseForTests();
-  globalThis.indexedDB = new IDBFactory();
+  await requestToPromise(indexedDB.deleteDatabase("quizbun"));
 });
 
 describe("quiz repository", () => {

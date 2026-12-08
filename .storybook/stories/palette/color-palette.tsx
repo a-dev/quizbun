@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { ColorFamilyColumn } from "./color-family-column";
 import { type ParsedColor } from "./types";
-import { parseAndConvertOklchToHex } from "../../lib/oklch-to-hex";
+import { parseAndConvertOklchToHex } from "@/shared/lib/color";
 
 export function ColorPalette({ paletteCss }: { paletteCss: string }) {
   const colors = useMemo(() => {

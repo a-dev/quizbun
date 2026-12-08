@@ -38,12 +38,12 @@ export function quizAssets(): AstroIntegration {
           }
 
           const asset = parseAssetRequest(request.url, base);
-          if (asset === undefined) {
+          if (asset.kind === "pass") {
             next();
             return;
           }
 
-          if (asset === null) {
+          if (asset.kind === "not-found") {
             response.statusCode = 404;
             response.end();
             return;
@@ -118,19 +118,16 @@ function trimSlashes(value: string) {
   return value.slice(start, end);
 }
 
+export type AssetRoute =
+  | { kind: "asset"; fileName: string; quizId: string }
+  | { kind: "not-found" }
+  | { kind: "pass" };
+
 /**
- * Splits an incoming request into the Quiz id and asset filename it addresses.
- *
- * Three outcomes: an object for a well-formed asset request, `null` for an
- * asset request that names something unservable (respond 404), and `undefined`
- * for a URL outside the asset route (hand back to the next middleware). Both
- * segments are validated *after* decoding and before any filesystem access, so
- * traversal is impossible by construction rather than by normalization.
+ * Both segments are validated after decoding and before any filesystem access,
+ * so traversal is impossible by construction rather than by normalization.
  */
-export function parseAssetRequest(
-  requestUrl: string,
-  base: string,
-): { fileName: string; quizId: string } | null | undefined {
+export function parseAssetRequest(requestUrl: string, base: string): AssetRoute {
   const pathname = new URL(requestUrl, "http://localhost").pathname;
   const normalizedBase = base === "/" ? "" : `/${trimSlashes(base)}`;
   const baseAssetPath = `${normalizedBase}${QUIZ_ASSETS_PATH}`;
@@ -138,10 +135,10 @@ export function parseAssetRequest(
     baseAssetPath === QUIZ_ASSETS_PATH ? [QUIZ_ASSETS_PATH] : [baseAssetPath, QUIZ_ASSETS_PATH];
   const prefix = acceptedAssetPaths.find((assetPath) => pathname.startsWith(assetPath));
 
-  if (prefix === undefined) return undefined;
+  if (prefix === undefined) return { kind: "pass" };
 
   const encodedParts = pathname.slice(prefix.length).split("/");
-  if (encodedParts.length !== 2) return null;
+  if (encodedParts.length !== 2) return { kind: "not-found" };
 
   try {
     const [quizId, fileName] = encodedParts.map((part) => decodeURIComponent(part));
@@ -152,12 +149,12 @@ export function parseAssetRequest(
       !ID_PATTERN.test(quizId) ||
       !ASSET_FILE_NAME_PATTERN.test(fileName)
     ) {
-      return null;
+      return { kind: "not-found" };
     }
 
-    return { fileName, quizId };
+    return { kind: "asset", fileName, quizId };
   } catch {
-    return null;
+    return { kind: "not-found" };
   }
 }
 

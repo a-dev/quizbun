@@ -20,175 +20,129 @@ function formatIssueReport(issue: QuizValidationIssue, index: number) {
   return [`${index + 1}. Path: \`${path}\``, `   Problem: ${problem}`, `   Fix: ${fix}`].join("\n");
 }
 
+interface IssueRule {
+  matches: (issue: QuizValidationIssue) => boolean;
+  fix: string | ((issue: QuizValidationIssue) => string);
+  path?: (issue: QuizValidationIssue) => string;
+  problem?: (issue: QuizValidationIssue) => string;
+}
+
 function explainIssue(issue: QuizValidationIssue) {
-  if (issue.code === "unrecognized_keys") {
-    const keys = issue.keys.map((key) => `\`${key}\``).join(", ");
-    const path =
-      issue.keys.length === 1
-        ? formatPath([...issue.path, issue.keys[0] ?? ""])
-        : formatPath(issue.path);
-
-    return {
-      path,
-      problem: `Unknown field${issue.keys.length === 1 ? "" : "s"} ${keys}.`,
-      fix: "Remove unknown fields; the Standard is strict at every level.",
-    };
-  }
-
-  if (isPath(issue.path, ["schemaVersion"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: 'Use `"schemaVersion": 1`. Version strings such as `"1.0"` are invalid.',
-    };
-  }
-
-  if (!isMissingField(issue)) {
-    const mediaExplanation = explainMediaIssue(issue);
-
-    if (mediaExplanation !== undefined) {
-      return mediaExplanation;
-    }
-  }
-
-  return explainFieldIssue(issue);
-}
-
-function explainFieldIssue(issue: QuizValidationIssue) {
-  if (issue.code === "invalid_union" && "options" in issue && issue.options !== undefined) {
-    const options = issue.options.map((option) => `\`${String(option)}\``).join(", ");
-
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: `Use one of: ${options}.`,
-    };
-  }
-
-  if (isPathEnding(issue.path, ["validation"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: 'Add a `validation` object with `mode: "text"` or `mode: "numeric"` and at least one accepted answer.',
-    };
-  }
-
-  if (isMissingField(issue)) {
-    return {
-      path: formatPath(issue.path),
-      problem: "Required field is missing.",
-      fix: "Add this required field using the shape defined by the Standard.",
-    };
-  }
-
-  if (issue.code === "invalid_format" && isIdLikePath(issue.path)) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use lowercase latin letters, digits, and single hyphens; do not use spaces, underscores, or leading/trailing hyphens.",
-    };
-  }
-
-  if (issue.code === "too_small" && "origin" in issue && issue.origin === "array") {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Add the required item or remove the incomplete object.",
-    };
-  }
-
-  return explainRefinementIssue(issue);
-}
-
-function explainRefinementIssue(issue: QuizValidationIssue) {
-  if (issue.code === "custom" && isPathEnding(issue.path, ["options"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Set the required correct Options: exactly one for `single-choice`, at least one for `multiple-choice`.",
-    };
-  }
-
-  if (issue.code === "custom" && isPathEnding(issue.path, ["id"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Give each Question a unique `id` within this Quiz.",
-    };
-  }
+  const rule = ISSUE_RULES.find((candidate) => candidate.matches(issue)) ?? FALLBACK_RULE;
 
   return {
-    path: formatPath(issue.path),
-    problem: issue.message,
-    fix: "Change this value to match the Standard at the reported path.",
+    path: rule.path?.(issue) ?? formatPath(issue.path),
+    problem: rule.problem?.(issue) ?? issue.message,
+    fix: typeof rule.fix === "string" ? rule.fix : rule.fix(issue),
   };
 }
 
-function isMissingField(issue: QuizValidationIssue) {
-  return issue.message === REQUIRED_FIELD_MESSAGE;
+function mediaRule(
+  matchesPath: (path: QuizValidationIssue["path"]) => boolean,
+  fix: string,
+): IssueRule {
+  return { matches: (issue) => !isMissingField(issue) && matchesPath(issue.path), fix };
 }
 
-function explainMediaIssue(issue: QuizValidationIssue) {
-  if (isPathEnding(issue.path, ["src"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use a bare asset filename such as `cache-tiers.svg`, or an `https://` URL. `http://`, protocol-relative, and `data:` sources are not accepted.",
-    };
-  }
+const FALLBACK_RULE: IssueRule = {
+  matches: () => true,
+  fix: "Change this value to match the Standard at the reported path.",
+};
 
-  if (isPathEnding(issue.path, ["placement"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use `question` or `explanation`, or omit `placement` entirely — an absent `placement` already means `question`.",
-    };
-  }
+const ISSUE_RULES: readonly IssueRule[] = [
+  {
+    matches: (issue) => issue.code === "unrecognized_keys",
+    path: (issue) => {
+      const keys = issue.code === "unrecognized_keys" ? issue.keys : [];
 
-  if (isPathEnding(issue.path, ["width"]) || isPathEnding(issue.path, ["height"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Set both to the image file's own pixel size, or omit both. Never estimate them: an absent pair is valid, a wrong one is not. In the Quizbun repository, `bun run quiz:sizes:generate` writes them for you.",
-    };
-  }
+      return keys.length === 1
+        ? formatPath([...issue.path, keys[0] ?? ""])
+        : formatPath(issue.path);
+    },
+    problem: (issue) => {
+      const keys = issue.code === "unrecognized_keys" ? issue.keys : [];
 
-  if (isPathEnding(issue.path, ["provider"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "`youtube` is the only video provider in version 1.",
-    };
-  }
+      const fieldList = keys.map((key) => `\`${key}\``).join(", ");
 
-  if (isVideoIdPath(issue.path)) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Take the 11 characters after `v=` or `youtu.be/` in the video URL and use those alone.",
-    };
-  }
+      return `Unknown field${keys.length === 1 ? "" : "s"} ${fieldList}.`;
+    },
+    fix: "Remove unknown fields; the Standard is strict at every level.",
+  },
+  {
+    matches: (issue) => isPath(issue.path, ["schemaVersion"]),
+    fix: 'Use `"schemaVersion": 1`. Version strings such as `"1.0"` are invalid.',
+  },
+  mediaRule(
+    (path) => isPathEnding(path, ["src"]),
+    "Use a bare asset filename such as `cache-tiers.svg`, or an `https://` URL. `http://`, protocol-relative, and `data:` sources are not accepted.",
+  ),
+  mediaRule(
+    (path) => isPathEnding(path, ["placement"]),
+    "Use `question` or `explanation`, or omit `placement` entirely — an absent `placement` already means `question`.",
+  ),
+  mediaRule(
+    (path) => isPathEnding(path, ["width"]) || isPathEnding(path, ["height"]),
+    "Set both to the image file's own pixel size, or omit both. Never estimate them: an absent pair is valid, a wrong one is not. In the Quizbun repository, `bun run quiz:sizes:generate` writes them for you.",
+  ),
+  mediaRule(
+    (path) => isPathEnding(path, ["provider"]),
+    "`youtube` is the only video provider in version 1.",
+  ),
+  mediaRule(
+    isVideoIdPath,
+    "Take the 11 characters after `v=` or `youtu.be/` in the video URL and use those alone.",
+  ),
+  mediaRule(
+    (path) => isPathEnding(path, ["start"]),
+    "Use a whole number of seconds, such as `90` for one minute thirty.",
+  ),
+  {
+    matches: (issue) =>
+      !isMissingField(issue) &&
+      issue.code === "too_small" &&
+      (isPathEnding(issue.path, ["images"]) || isPathEnding(issue.path, ["videos"])),
+    fix: "Both media fields are optional; omit the field instead of leaving it empty.",
+  },
+  {
+    matches: (issue) =>
+      issue.code === "invalid_union" && "options" in issue && issue.options !== undefined,
+    fix: (issue) => {
+      const options = "options" in issue && Array.isArray(issue.options) ? issue.options : [];
 
-  if (isPathEnding(issue.path, ["start"])) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Use a whole number of seconds, such as `90` for one minute thirty.",
-    };
-  }
+      const optionList = options.map((option) => `\`${String(option)}\``).join(", ");
 
-  if (
-    issue.code === "too_small" &&
-    (isPathEnding(issue.path, ["images"]) || isPathEnding(issue.path, ["videos"]))
-  ) {
-    return {
-      path: formatPath(issue.path),
-      problem: issue.message,
-      fix: "Both media fields are optional; omit the field instead of leaving it empty.",
-    };
-  }
+      return `Use one of: ${optionList}.`;
+    },
+  },
+  {
+    matches: (issue) => isPathEnding(issue.path, ["validation"]),
+    fix: 'Add a `validation` object with `mode: "text"` or `mode: "numeric"` and at least one accepted answer.',
+  },
+  {
+    matches: isMissingField,
+    problem: () => "Required field is missing.",
+    fix: "Add this required field using the shape defined by the Standard.",
+  },
+  {
+    matches: (issue) => issue.code === "invalid_format" && isIdLikePath(issue.path),
+    fix: "Use lowercase latin letters, digits, and single hyphens; do not use spaces, underscores, or leading/trailing hyphens.",
+  },
+  {
+    matches: (issue) => issue.code === "too_small" && "origin" in issue && issue.origin === "array",
+    fix: "Add the required item or remove the incomplete object.",
+  },
+  {
+    matches: (issue) => issue.code === "custom" && isPathEnding(issue.path, ["options"]),
+    fix: "Set the required correct Options: exactly one for `single-choice`, at least one for `multiple-choice`.",
+  },
+  {
+    matches: (issue) => issue.code === "custom" && isPathEnding(issue.path, ["id"]),
+    fix: "Give each Question a unique `id` within this Quiz.",
+  },
+];
 
-  return undefined;
+function isMissingField(issue: QuizValidationIssue) {
+  return issue.message === REQUIRED_FIELD_MESSAGE;
 }
 
 function formatPath(path: QuizValidationIssue["path"]) {

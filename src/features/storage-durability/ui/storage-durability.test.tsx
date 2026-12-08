@@ -10,7 +10,10 @@ const storageMocks = vi.hoisted(() => ({
   requestStoragePersistence: vi.fn<() => Promise<boolean>>(),
 }));
 
-vi.mock("@/shared/lib/storage", () => storageMocks);
+vi.mock("@/shared/lib/storage", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib/storage")>()),
+  ...storageMocks,
+}));
 
 const STORAGE_RISK_COPY = /Browsers may delete a site's stored data to free up space/;
 

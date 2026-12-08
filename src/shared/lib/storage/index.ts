@@ -17,6 +17,8 @@ export {
 
 export { hasStoredData } from "./local-data";
 
+export { readLocalStorage, writeLocalStorage } from "./local-storage";
+
 export {
   deleteQuiz,
   getQuiz,

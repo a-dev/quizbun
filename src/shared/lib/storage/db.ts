@@ -48,7 +48,15 @@ function openDatabase(): Promise<IDBDatabase> {
       }
     };
 
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+
+      db.onversionchange = () => {
+        db.close();
+        databasePromise = undefined;
+      };
+      resolve(db);
+    };
     request.onerror = () => reject(request.error ?? new Error("Failed to open the database."));
   });
 
@@ -82,12 +90,4 @@ export async function withTransaction<Result>(
   });
 
   return result;
-}
-
-export async function closeDatabaseForTests(): Promise<void> {
-  if (databasePromise === undefined) return;
-
-  const db = await databasePromise;
-  db.close();
-  databasePromise = undefined;
 }

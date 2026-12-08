@@ -78,6 +78,7 @@ export function usePlayer({
   const [optionOrderByQuestionId, setOptionOrderByQuestionId] = useState<OptionOrderByQuestionId>(
     {},
   );
+  const [entryUrl] = useState(() => ({ view: urlView, questionId: urlQuestionId }));
   const headingRef = useRef<HTMLHeadingElement>(null);
   const optionOrderSessionRef = useRef<{ quiz: Quiz; source: RunSource } | undefined>(undefined);
 
@@ -148,9 +149,9 @@ export function usePlayer({
           setOptionOrderByQuestionId(createOptionOrderByQuestionId(quiz));
         }
 
-        const reviewingQuestion = urlView === "questions" && urlQuestionId !== undefined;
+        const entersOnQuestion = entryUrl.view === "questions" && entryUrl.questionId !== undefined;
 
-        if (isRunComplete(quiz, loaded) && !reviewingQuestion) {
+        if (isRunComplete(quiz, loaded) && !entersOnQuestion) {
           commitNavigation(() => {
             setView("summary");
             emitSummary();
@@ -160,9 +161,11 @@ export function usePlayer({
         }
 
         const urlPageIndex =
-          urlQuestionId === undefined ? undefined : pageIndexForQuestionId(pages, urlQuestionId);
+          entryUrl.questionId === undefined
+            ? undefined
+            : pageIndexForQuestionId(pages, entryUrl.questionId);
         const nextPageIndex = urlPageIndex ?? firstUnsubmittedPageIndex(pages);
-        const anchor = urlQuestionId ?? firstQuestionIdOnPage(pages[nextPageIndex]!);
+        const anchor = entryUrl.questionId ?? firstQuestionIdOnPage(pages[nextPageIndex]!);
 
         commitNavigation(() => {
           setView("questions");
@@ -178,7 +181,7 @@ export function usePlayer({
     return () => {
       cancelled = true;
     };
-  }, [quiz, source, urlQuestionId, urlView, emitRunAnchor, emitSummary]);
+  }, [quiz, source, entryUrl, emitRunAnchor, emitSummary]);
 
   const isLoaded = answers !== undefined;
 
