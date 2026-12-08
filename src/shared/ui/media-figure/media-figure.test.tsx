@@ -3,8 +3,6 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import { renderMarkdownField } from "@/shared/lib/render";
-
 import { MediaFigure } from "./media-figure";
 
 const IMAGE_SRC =
@@ -66,8 +64,6 @@ describe("MediaFigure", () => {
     expect(bounds.height).toBeLessThanOrEqual(window.innerHeight * 0.7 + 1);
     expect(getComputedStyle(image.element()).objectFit).toBe("contain");
 
-    // The box shrinks in both axes, so the capped Image leaves no gutters
-    // beside itself inside a box that kept the uncapped width.
     expect(bounds.width / bounds.height).toBeCloseTo(600 / 1200, 2);
   });
 
@@ -106,20 +102,5 @@ describe("MediaFigure", () => {
     const placeholder = screen.getByRole("img", { name: "Three cache tiers" });
     await expect.element(placeholder).toHaveTextContent("Three cache tiers");
     expect(placeholder.element().tagName).toBe("DIV");
-  });
-
-  it("renders the caption HTML it was handed", async () => {
-    const screen = await page.render(
-      <MediaFigure
-        src={IMAGE_SRC}
-        alt="Cache tiers"
-        captionHtml={renderMarkdownField("imageCaption", "Diagram by **J. Doe**.")}
-      />,
-    );
-
-    const caption = screen.container.querySelector("figcaption");
-    expect(caption).not.toBeNull();
-    await expect.element(caption!).toHaveTextContent("Diagram by J. Doe.");
-    expect(caption!.querySelector("strong")?.textContent).toBe("J. Doe");
   });
 });

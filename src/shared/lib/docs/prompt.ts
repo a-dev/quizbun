@@ -1,12 +1,3 @@
-/**
- * Extracts the copyable prompt text from the create-quiz skill's bundled
- * `references/quiz-generation-prompt.md`.
- *
- * The "Copy prompt" action must copy the prompt **source text** — everything
- * under the `## Prompt` heading, including the embedded JSON Schema and the
- * canonical example — never the rendered HTML (T3.2).
- */
-
 const PROMPT_HEADING = "## Prompt";
 
 export function extractPromptText(promptDocSource: string): string {

@@ -4,10 +4,6 @@ import { quizSchema } from "../src/shared/lib/quiz/schema";
 
 type JsonSchemaObject = Record<string, unknown>;
 
-/**
- * The committed JSON Schema artifact, resolved relative to this module so the
- * generator and the drift checker can never disagree on where it lives.
- */
 export const SCHEMA_ARTIFACT_URL = new URL("../public/schema/quiz.v1.json", import.meta.url);
 
 const finalAuthorityNote =
@@ -55,9 +51,6 @@ function addCrossFieldAnnotations(schema: JsonSchemaObject) {
 
     const image = asObject(images.items, "image schema");
 
-    // Draft 2020-12 expresses both-or-neither directly, so this one rule is
-    // enforceable by any third-party tool reading the artifact. What stays
-    // unenforceable is the other half: that the pair matches the real file.
     image.dependentRequired = { height: ["width"], width: ["height"] };
     appendDescription(
       image,

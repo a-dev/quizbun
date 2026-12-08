@@ -1,13 +1,7 @@
 import type { Quiz } from "@/shared/lib/quiz";
 
-/** Display-only mapping from a Question id to original JSON Option indexes. */
 export type OptionOrderByQuestionId = Record<string, readonly number[]>;
 
-/**
- * Returns a random ordering of original Option indexes. The indexes, rather
- * than Option objects, make it impossible for the renderer to change the
- * Quiz's content order or the answer values saved for a Run.
- */
 export function shuffleOptionIndexes(
   optionCount: number,
   random: () => number = Math.random,
@@ -22,10 +16,6 @@ export function shuffleOptionIndexes(
   return indexes;
 }
 
-/**
- * Creates an in-memory display order for one player load. This deliberately
- * does not belong to the Quiz object or the saved Run.
- */
 export function createOptionOrderByQuestionId(
   quiz: Quiz,
   random: () => number = Math.random,

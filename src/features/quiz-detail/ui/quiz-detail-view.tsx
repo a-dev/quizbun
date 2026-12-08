@@ -11,11 +11,6 @@ import { typography } from "#styles";
 export interface QuizDetailViewProps {
   renderPlayer: QuizDetailProps["renderPlayer"];
 }
-/**
- * Library wrapper for `/library/quiz/?id={id}` (SPEC.md §4): resolves the quiz
- * from IndexedDB by query param, then hosts the source-agnostic `QuizDetail`.
- * Catalog pages host the same component with build-time props instead.
- */
 export function QuizDetailView({ renderPlayer }: QuizDetailViewProps) {
   const state = useStoredQuiz();
 

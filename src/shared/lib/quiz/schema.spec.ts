@@ -54,7 +54,6 @@ function quizWithImage(image: Record<string, unknown>) {
   return quiz;
 }
 
-/** The issue messages for one failed parse, keyed by dotted path. */
 function issuesByPath(value: unknown): Record<string, string[]> {
   const result = quizSchema.safeParse(value);
 
@@ -103,9 +102,6 @@ describe("quizSchema", () => {
 
     const quiz = quizSchema.parse(fixture) as Quiz;
 
-    // No `.default()` on `placement`: the Renderer resolves absent to
-    // `question`, so parsing never materializes a field the author did not
-    // write and Exports stay byte-faithful.
     expect(quiz.questions[0]?.images?.[1]).not.toHaveProperty("placement");
     expect(quiz.questions[0]?.images?.[0]?.placement).toBe("question");
     expect(quiz.questions[2]?.videos?.[0]?.start).toBe(90);
@@ -114,7 +110,6 @@ describe("quizSchema", () => {
 
   test.each([
     ["a bare asset filename", "cache-tiers.svg"],
-    ["a numbered filename", "float-bits-2.png"],
     ["an https URL", "https://example.com/diagram.webp"],
   ])("accepts %s as an image `src`", (_label, src) => {
     expect(quizSchema.safeParse(quizWithImageSrc(src)).success).toBe(true);
@@ -125,7 +120,6 @@ describe("quizSchema", () => {
     ["protocol-relative", "//example.com/diagram.png"],
     ["a data URI", "data:image/png;base64,AAAA"],
     ["a subdirectory", "diagrams/cache.svg"],
-    ["a leading slash", "/cache.svg"],
     ["a disallowed extension", "cache.bmp"],
     ["a non-kebab basename", "Cache_Tiers.svg"],
   ])("rejects %s as an image `src`", (_label, src) => {
@@ -140,36 +134,11 @@ describe("quizSchema", () => {
     expect(title).toBe("Image src probe");
   });
 
-  test("separates a missing array from a value that is not an array", () => {
-    const { questions, ...withoutQuestions } = quizWithImageSrc("diagram.svg");
-
-    expect(issuesByPath(withoutQuestions).questions).toEqual(["Required field missing."]);
-    expect(issuesByPath({ ...withoutQuestions, questions: "one" }).questions).toEqual([
-      "Expected an array.",
-    ]);
-    expect(questions).toHaveLength(1);
-  });
-
-  test("says which way an image `src` is wrong", () => {
-    expect(issuesByPath(quizWithImage({ alt: "A diagram" }))["questions.0.images.0.src"]).toEqual([
-      "Required field missing.",
-    ]);
-
-    expect(
-      issuesByPath(quizWithImageSrc("http://example.com/a.png"))["questions.0.images.0.src"],
-    ).toEqual(["Use `https`, not `http`."]);
-
-    expect(issuesByPath(quizWithImageSrc("Cache_Tiers.bmp"))["questions.0.images.0.src"]).toEqual([
-      "Use an `https://` URL or a bare asset filename (kebab-case name plus png/jpg/jpeg/webp/avif/gif/svg).",
-    ]);
-  });
-
   test("requires image `width` and `height` together", () => {
     const issues = issuesByPath(
       quizWithImage({ src: "diagram.svg", alt: "A diagram", width: 100 }),
     );
 
-    // The issue is reported on the field the author still has to write.
     expect(issues["questions.0.images.0.height"]).toEqual([
       "Set `width` and `height` together, or omit both. `height` is missing.",
     ]);

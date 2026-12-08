@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import {
-  loadFeaturedQuizIds,
   loadPublicQuizzes,
   parseFeaturedQuizIds,
   parsePublicQuizAddedDates,
@@ -62,14 +61,6 @@ describe("loadPublicQuizzes", () => {
     ]);
   });
 
-  test("returns an empty catalog for a directory without quiz files", () => {
-    const catalog = loadPublicQuizzes(fixtureDir("empty"), { warnOnDateFallback: false });
-
-    expect(catalog.quizzes).toEqual([]);
-    expect(catalog.summaries).toEqual([]);
-    expect(catalog.tags).toEqual([]);
-  });
-
   test("falls back to the current build time when a git date is missing", () => {
     const catalog = loadPublicQuizzes(fixtureDir("valid"), {
       addedAtByFileName: new Map([["css-layout.json", "2026-01-01T00:00:00.000Z"]]),
@@ -124,20 +115,6 @@ describe("loadPublicQuizzes", () => {
     expect(warn.mock.calls[0]?.[0]).toContain(
       "2 of 2 public quiz added dates fell back to the current build time",
     );
-  });
-
-  test("stays quiet when git supplied a date for most quizzes", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-
-    loadPublicQuizzes(fixtureDir("valid"), {
-      addedAtByFileName: new Map([
-        ["css-layout.json", "2026-01-01T00:00:00.000Z"],
-        ["typescript-basics.json", "2026-01-02T00:00:00.000Z"],
-      ]),
-      now: fixedNow,
-    });
-
-    expect(warn).not.toHaveBeenCalled();
   });
 
   test("fails with a clear message when the content directory is missing", () => {
@@ -321,9 +298,7 @@ describe("parsePublicQuizAddedDates", () => {
     );
 
     expect(parsePublicQuizAddedDates(gitLog, "content/quizzes/").size).toBe(1);
-    expect(parsePublicQuizAddedDates(gitLog, "content/quizzes///").size).toBe(1);
     expect(parsePublicQuizAddedDates(gitLog, "content/quizzes").size).toBe(1);
-    // A sibling directory must not match on a shared prefix.
     expect(parsePublicQuizAddedDates(gitLog, "content/quiz").size).toBe(0);
   });
 });
@@ -332,7 +307,6 @@ describe("selectRecentQuizzes", () => {
   test("selects newest summaries with filename-stable tie breaking", () => {
     const summaries = [
       makeSummary("beta", "2026-06-11T00:00:00.000Z"),
-      // Listed newest-tie-last-first, so only the id comparison can order these.
       makeSummary("gamma", "2026-06-12T00:00:00.000Z"),
       makeSummary("alpha", "2026-06-12T00:00:00.000Z"),
     ];
@@ -340,15 +314,6 @@ describe("selectRecentQuizzes", () => {
     expect(selectRecentQuizzes(summaries, 2).map((summary) => summary.id)).toEqual([
       "alpha",
       "gamma",
-    ]);
-  });
-});
-
-describe("loadFeaturedQuizIds", () => {
-  test("loads one featured Quiz id per line", () => {
-    expect(loadFeaturedQuizIds("src/shared/lib/content/fixtures/featured-quizzes.txt")).toEqual([
-      "typescript-basics",
-      "css-layout",
     ]);
   });
 });

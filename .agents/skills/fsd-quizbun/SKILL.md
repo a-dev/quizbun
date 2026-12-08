@@ -43,8 +43,8 @@ app → pages(routes) → _pages(page slices) → features → entities → shar
   features/shared directly. Slice names mirror the URL surface: `home`,
   `quizzes`, `quiz`, `library`, `library-quiz`.
 - **Page slices never import each other.** Small glue shared between two
-  page slices is duplicated into each (`render-player.tsx` lives in both
-  quiz-screen slices by design) — the only shared home would re-create the
+  page slices is duplicated into each (both quiz-screen slices inline
+  their own `renderPlayer` arrow by design) — the only shared home would re-create the
   widget layer.
 - **There is no `widgets/` layer.** Recreate it only when a true widget
   appears: a reusable block with limited business logic that composes

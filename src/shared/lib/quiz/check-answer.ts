@@ -1,13 +1,5 @@
 import type { InputQuestion, Question } from "./schema";
 
-/**
- * Answer matching per docs/standard.md ("Text matching rules", "Numeric
- * matching rules", "Correctness model"). Pure comparison: a submitted answer
- * references Option indexes in the original JSON order for choice Questions
- * and the raw input string for input Questions.
- */
-
-/** Trim → collapse internal whitespace → NFC → optional case fold. */
 function normalizeText(value: string, caseSensitive: boolean): string {
   const normalized = value.trim().replace(/\s+/g, " ").normalize("NFC");
 

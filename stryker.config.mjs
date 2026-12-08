@@ -1,13 +1,4 @@
 /**
- * Mutation testing — optional, never part of CI. Run it with `bun run test:mutation`
- * (or `bun run test:mutate  <glob>`) when you want to know whether a test suite
- * actually asserts on the behaviour it covers.
- *
- * `@stryker-mutator/vitest-runner` is patched (see `patches/`): it builds
- * Vitest's `testNamePattern` by joining suite and test names with a space,
- * while Vitest 5 matches them joined with " > ". Unpatched, every mutant runs
- * zero tests and reports as survived (stryker-js#6210).
- *
  * @type {import("@stryker-mutator/api/core").PartialStrykerOptions}
  */
 export default {
@@ -27,12 +18,6 @@ export default {
   // the rewrite was a no-op even on TypeScript 6.
   tsconfigFile: "tsconfig.stryker-disabled.json",
 
-  // Scope: the project's non-UI logic. React hooks (`use-*.ts`), `.tsx` islands
-  // and Astro routes are left out — the browser and e2e lanes exercise them and
-  // this runner does not execute those lanes, so mutating them would only
-  // produce noise. Modules in scope that no `.spec.ts` reaches report as "no
-  // coverage" rather than as survivors, which is the signal worth keeping: it
-  // says where unit coverage stops.
   mutate: [
     "astro-quiz-assets.ts",
     ".storybook/lib/**/*.ts",
@@ -81,7 +66,5 @@ export default {
   incremental: false,
   incrementalFile: "tmp/stryker/incremental.json",
 
-  // Informational. `break: null` keeps a low score from failing the command —
-  // this is a tool for finding weak tests, not a gate.
   thresholds: { high: 90, low: 80, break: null },
 };

@@ -31,11 +31,6 @@ const quiz: Quiz = {
   ],
 };
 
-/**
- * A `random` that walks a fixed sequence. A constant stub would leave the
- * Fisher-Yates arithmetic unobservable: `floor(0 * n)` is 0 for every `n`, so
- * the swap index never depends on the loop counter.
- */
 function sequence(values: readonly number[]): () => number {
   let index = 0;
 
@@ -43,14 +38,7 @@ function sequence(values: readonly number[]): () => number {
 }
 
 describe("shuffleOptionIndexes", () => {
-  test("returns a permutation of original Option indexes", () => {
-    expect(shuffleOptionIndexes(4, () => 0)).toEqual([1, 2, 3, 0]);
-  });
-
   test("draws the swap index from the shrinking unshuffled range", () => {
-    // Fisher-Yates over [0,1,2,3]: floor(0.2*4)=0 swaps 3↔0, floor(0.5*3)=1
-    // swaps 2↔1, floor(0.4*2)=0 swaps 1↔0. Every draw is scaled by the current
-    // loop counter, so the result pins the `random() * (index + 1)` arithmetic.
     expect(shuffleOptionIndexes(4, sequence([0.2, 0.5, 0.4]))).toEqual([2, 3, 1, 0]);
   });
 

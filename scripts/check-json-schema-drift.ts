@@ -21,12 +21,6 @@ if (actual !== expected) {
   process.exitCode = 1;
 }
 
-/**
- * Returns a 1-based line number pointing at the first divergence, so a failing
- * CI log can lead straight to the offending line. When one file is merely a
- * prefix of the other (no differing line), the divergence is the first missing
- * line, i.e. one past the shorter file.
- */
 function findFirstDriftedLine(expected: string, actual: string): number {
   const expectedLines = expected.split("\n");
   const actualLines = actual.split("\n");

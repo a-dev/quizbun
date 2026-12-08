@@ -10,29 +10,19 @@ type Props = {
    * HTML: this is injected verbatim via dangerouslySetInnerHTML.
    */
   content: string;
-  /** Type scale + spacing preset. "s" for previews/answers, "m" for body copy. */
   size?: MarkdownSize;
-  /**
-   * Wrapper element. Defaults to a block "div"; use "span" for inline-tier
-   * content that must sit in the text flow (e.g. an answer option beside its
-   * radio), or "p" for a single inline excerpt that should read as a paragraph
-   * (e.g. a card preview). Inline tiers never contain block tags, so neither
-   * "span" nor "p" can nest a block child.
-   */
   as?: "div" | "span" | "p" | "legend";
   className?: string;
 };
 
 // Typed class lookup (not styles[`size-${size}`], which is undefined under
-// camelCaseOnly). `satisfies` makes a new MarkdownSize a compile error here
-// until the matching .size-* class exists in the prose module. The `article`
-// size is intentionally absent: it is the docs <article>'s scale, not a quiz one.
+// camelCaseOnly). `m` is the `.prose` default, so it has no class.
 const sizeClass = {
   xs: styles.sizeXs,
   s: styles.sizeS,
-  m: styles.sizeM,
+  m: undefined,
   article: styles.sizeArticle,
-} satisfies Record<MarkdownSize, string>;
+} satisfies Record<MarkdownSize, string | undefined>;
 
 export function MarkdownRender({ content, size = "m", as: Tag = "div", className }: Props) {
   return (

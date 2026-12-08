@@ -41,12 +41,9 @@ export interface UsePlayerParams {
   onUrlStateChange?: (state: PlayerUrlState, pageSize?: PageSize) => void;
 }
 
-/** What the player UI needs to render — no storage or routing concerns leak out. */
 export interface PlayerModel {
-  /** Drives the top-level render branch in the component. */
   status: "loading" | "load-error" | "ready";
   view: View;
-  /** Inline, recoverable error (a failed submit/retake); the screen stays put. */
   error: string | undefined;
   answers: Answers;
   pages: PlayerPage[];
@@ -54,7 +51,6 @@ export interface PlayerModel {
   pageSize: PageSize;
   submitted: number;
   complete: boolean;
-  /** In-memory display order; answer values remain original Option indexes. */
   optionOrderByQuestionId: OptionOrderByQuestionId;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onSubmit: (question: Question, answer: SubmittedAnswer, isCorrect: boolean) => void;
@@ -65,16 +61,6 @@ export interface PlayerModel {
   retake: () => void;
 }
 
-/**
- * Player orchestration (T6): turns a Quiz + its persisted Run into renderable
- * state and the handlers that mutate it. The component is left purely
- * presentational.
- *
- * Answers always key by Question id, never by page, so re-chunking on a
- * Page-size change loses nothing. URL state is emitted directly from each
- * transition (rather than via an effect that mirrors state) — fewer effects,
- * and no re-fire when the parent passes a fresh `onUrlStateChange`.
- */
 export function usePlayer({
   quiz,
   source,
@@ -82,7 +68,6 @@ export function usePlayer({
   urlQuestionId,
   onUrlStateChange,
 }: UsePlayerParams): PlayerModel {
-  // `undefined` answers = the Run hasn't loaded yet (IndexedDB is async).
   const [answers, setAnswers] = useState<Answers | undefined>(undefined);
   const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE);
   const [pageIndex, setPageIndex] = useState(0);
@@ -93,6 +78,7 @@ export function usePlayer({
   const [optionOrderByQuestionId, setOptionOrderByQuestionId] = useState<OptionOrderByQuestionId>(
     {},
   );
+  const [entryUrl] = useState(() => ({ view: urlView, questionId: urlQuestionId }));
   const headingRef = useRef<HTMLHeadingElement>(null);
   const optionOrderSessionRef = useRef<{ quiz: Quiz; source: RunSource } | undefined>(undefined);
 
@@ -140,11 +126,6 @@ export function usePlayer({
     document.getElementById(anchorId)?.scrollIntoView();
   }
 
-  // Initial load: read the persisted Run + Page-size preference, then resume
-  // where the user left off (T6.5). A finished Run defaults to its Summary —
-  // unless the URL explicitly anchors a Question (the Summary's "Review" action),
-  // which must win: that emit re-runs this effect, so forcing Summary here would
-  // bounce the user straight back and Review would appear to do nothing.
   useEffect(() => {
     let cancelled = false;
 
@@ -160,9 +141,6 @@ export function usePlayer({
 
         setPageSize(initialPageSize);
         setAnswers(loaded);
-        // Renderer-only state: generated once for this mounted player session,
-        // then kept stable while navigating its pages. It is never written to
-        // the Quiz or the persisted Run.
         if (
           optionOrderSessionRef.current?.quiz !== quiz ||
           optionOrderSessionRef.current.source !== source
@@ -171,11 +149,9 @@ export function usePlayer({
           setOptionOrderByQuestionId(createOptionOrderByQuestionId(quiz));
         }
 
-        // An anchored Question in "questions" view is an explicit Review request
-        // (the id is already validated against the Quiz by `parsePlayerUrlState`).
-        const reviewingQuestion = urlView === "questions" && urlQuestionId !== undefined;
+        const entersOnQuestion = entryUrl.view === "questions" && entryUrl.questionId !== undefined;
 
-        if (isRunComplete(quiz, loaded) && !reviewingQuestion) {
+        if (isRunComplete(quiz, loaded) && !entersOnQuestion) {
           commitNavigation(() => {
             setView("summary");
             emitSummary();
@@ -185,9 +161,11 @@ export function usePlayer({
         }
 
         const urlPageIndex =
-          urlQuestionId === undefined ? undefined : pageIndexForQuestionId(pages, urlQuestionId);
+          entryUrl.questionId === undefined
+            ? undefined
+            : pageIndexForQuestionId(pages, entryUrl.questionId);
         const nextPageIndex = urlPageIndex ?? firstUnsubmittedPageIndex(pages);
-        const anchor = urlQuestionId ?? firstQuestionIdOnPage(pages[nextPageIndex]!);
+        const anchor = entryUrl.questionId ?? firstQuestionIdOnPage(pages[nextPageIndex]!);
 
         commitNavigation(() => {
           setView("questions");
@@ -203,22 +181,19 @@ export function usePlayer({
     return () => {
       cancelled = true;
     };
-  }, [quiz, source, urlQuestionId, urlView, emitRunAnchor, emitSummary]);
+  }, [quiz, source, entryUrl, emitRunAnchor, emitSummary]);
 
   const isLoaded = answers !== undefined;
 
   const pages = answers === undefined ? [] : chunkIntoPages(quiz, answers, pageSize);
   const currentPage = pages[Math.min(pageIndex, pages.length - 1)];
 
-  // React Compiler keeps this stable while `quiz` and `source` are unchanged,
-  // so it never invalidates a QuestionCard's cached output on its own.
   const onSubmit = (question: Question, answer: SubmittedAnswer, isCorrect: boolean) => {
     void (async () => {
       setActionError(undefined);
       try {
         const contentHash = await computeContentHash(question);
         const progress = { contentHash, submittedAnswer: answer, isCorrect };
-        // Auto-save on every submit: a reload never loses a submitted answer.
         await saveAnswer(source, quiz, question.id, progress);
 
         // Replace only the submitted entry. The saved Run comes back from
@@ -236,7 +211,6 @@ export function usePlayer({
 
     const anchorQuestionId = activeQuestionId ?? firstQuestionIdOnPage(currentPage);
     const nextPages = chunkIntoPages(quiz, answers, next);
-    // Immediate re-chunking: keep the current page's first Question visible.
     const nextPageIndex =
       anchorQuestionId === ""
         ? pageIndexAfterResize(currentPage.index, pageSize, next)
@@ -252,8 +226,6 @@ export function usePlayer({
       emitRunAnchor(nextAnchor, next);
     };
 
-    // Resizing in place is not a navigation: only a re-chunk that lands the
-    // Learner on a different page moves focus and the viewport.
     if (nextPageIndex === pageIndex) {
       applyResize();
 
@@ -340,10 +312,6 @@ export function usePlayer({
   };
 }
 
-/**
- * A load failure replaces the screen; an action failure (submit/retake) is
- * inline and recoverable, so the player stays mounted and reports `ready`.
- */
 function resolveStatus(isLoaded: boolean, loadError: string | undefined): PlayerModel["status"] {
   if (isLoaded) return "ready";
   if (loadError !== undefined) return "load-error";

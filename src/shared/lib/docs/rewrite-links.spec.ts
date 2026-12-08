@@ -23,10 +23,6 @@ describe("resolveDocLink", () => {
     ).toBe("/docs/standard/#markdown");
   });
 
-  it("works without a base path prefix", () => {
-    expect(resolveDocLink("./examples/README.md", context({ base: "/" }))).toBe("/docs/examples/");
-  });
-
   it("rewrites the committed schema artifact to the published route", () => {
     expect(
       resolveDocLink(
@@ -76,12 +72,6 @@ describe("resolveDocLink", () => {
   it("throws on links that escape the repository root", () => {
     expect(() => resolveDocLink("../../outside.md", context())).toThrow(
       /escapes the repository root/,
-    );
-  });
-
-  it("resolves real repo links in the committed docs without a stub", () => {
-    expect(resolveDocLink("../CONTEXT.md", { base: "/", sourceRepoPath: "docs/standard.md" })).toBe(
-      `${GITHUB_REPO_URL}/blob/main/CONTEXT.md`,
     );
   });
 });

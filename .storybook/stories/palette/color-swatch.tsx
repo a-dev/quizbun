@@ -5,7 +5,7 @@ export function ColorSwatch({ color }: { color: ParsedColor }) {
     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
       <div
         style={{
-          backgroundColor: color.hex, // Fallback
+          backgroundColor: color.hex,
         }}
       >
         <div

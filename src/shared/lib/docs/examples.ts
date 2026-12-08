@@ -1,27 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-/**
- * Build-time loader for the canonical example quizzes (T3.3). The JSON files
- * and their one-line descriptions in `docs/examples/README.md` are the
- * single source of truth; the examples page renders what this module reads.
- */
-
 export const DOC_EXAMPLES_DIR = "docs/examples";
 
 export interface DocExample {
-  /** File name inside `docs/examples/`, e.g. `public-quiz-single-choice.json`. */
   fileName: string;
-  /** One-line "what it demonstrates" from the examples README. */
   description: string;
-  /** Raw JSON source, byte-for-byte as committed. */
   json: string;
 }
 
-/**
- * Parses the `- [name.json](./name.json): description` bullets from the
- * "What each example demonstrates" list in the examples README.
- */
 export function parseExampleDescriptions(readmeSource: string): Map<string, string> {
   const descriptions = new Map<string, string>();
   const bulletPattern = /^- \[([a-z0-9-]+\.json)\]\([^()]+\):[ \t]*(\S.*)$/gm;

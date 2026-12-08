@@ -20,10 +20,8 @@ interface QuestionsViewProps {
   currentPage: PlayerPage;
   pageSize: PageSize;
   submitted: number;
-  /** Every Question answered — the only state in which Finish appears (T6.6). */
   complete: boolean;
   optionOrderByQuestionId: OptionOrderByQuestionId;
-  /** Inline, recoverable error from a failed submit. */
   error: string | undefined;
   headingRef: Ref<HTMLHeadingElement>;
   onSubmit: (question: Question, answer: SubmittedAnswer, isCorrect: boolean) => void;
@@ -33,7 +31,6 @@ interface QuestionsViewProps {
   onExit: () => void;
 }
 
-/** The active-Run screen: status bar, the current page of cards, and paging. */
 export function QuestionsView({
   quiz,
   pages,

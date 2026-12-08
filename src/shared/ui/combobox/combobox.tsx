@@ -1,8 +1,3 @@
-/**
- * Combobox — multiple-select combobox with client-side fuzzy search via fuzzysort.
- * Highlights matching text in the dropdown items.
- */
-
 import { useState } from "react";
 
 import { Combobox as ComboboxBaseUI } from "@base-ui/react/combobox";
@@ -35,8 +30,6 @@ export function Combobox<T extends ComboboxOptionValue>({
   const isControlled = Object.hasOwn(rest, "value");
   const { value } = rest;
 
-  // An immutable snapshot indexes the labels once per option list, instead of
-  // re-running `fuzzysort.prepare()` for every option on every render.
   const labelIndex = fuzzysort.snapshot(options, { key: "label" });
 
   const controlledSelection = Array.isArray(value) ? value : [];

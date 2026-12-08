@@ -9,12 +9,10 @@ import { MarkdownRender } from "@/shared/ui/markdown";
 import { cx, typography } from "#styles";
 import styles from "./quiz-card.module.css";
 
-/** The metadata a card needs; both Library and Catalog summaries satisfy it. */
 export type QuizCardSummary = Pick<
   QuizSummary,
   "id" | "title" | "description" | "tags" | "questionCount"
 > & {
-  /** ISO 8601 timestamp for when the public quiz file was added to the repo. */
   addedAt?: string;
   answeredCount?: number;
 };
@@ -26,9 +24,7 @@ export interface QuizCardProps {
   showCreatedAt?: boolean;
   isPreview?: boolean;
   size?: "s" | "m";
-  /** Href for a Tag badge; when set (and not a preview), each badge links there. */
   tagHref?: (tag: string) => string;
-  /** Caller-provided actions (Export, delete, …); the card stays data-only. */
   actions?: ReactNode;
 }
 
@@ -49,7 +45,6 @@ const TITLE_SIZE_CLASS = {
 
 const DESCRIPTION_EXCERPT_MAX_LENGTH = 180;
 
-/** Presentational list item for quiz metadata. Knows nothing about storage. */
 export function QuizCard({
   summary,
   href,
@@ -124,7 +119,6 @@ export function QuizCard({
   );
 }
 
-/** Excerpt rule: first paragraph, inline tier, capped for card grid stability. */
 function firstParagraph(markdown: string): string {
   return markdown.split(/\n\s*\n/, 1)[0].trim();
 }

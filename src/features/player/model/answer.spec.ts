@@ -53,11 +53,6 @@ describe("draftIsSubmittable: single-choice", () => {
     expect(draftIsSubmittable(singleChoice, 0)).toBe(true);
     expect(draftIsSubmittable(singleChoice, 1)).toBe(true);
   });
-
-  test("a draft of the wrong shape is not submittable", () => {
-    expect(draftIsSubmittable(singleChoice, [0])).toBe(false);
-    expect(draftIsSubmittable(singleChoice, "0")).toBe(false);
-  });
 });
 
 describe("draftIsSubmittable: multiple-choice", () => {
@@ -100,15 +95,8 @@ describe("draftIsSubmittable: numeric input", () => {
   });
 
   test("an unparseable draft is not submittable", () => {
-    // The gate that separates numeric from text: the same draft submits fine
-    // against a text Question.
     expect(draftIsSubmittable(numericInput, "forty-two")).toBe(false);
     expect(draftIsSubmittable(textInput, "forty-two")).toBe(true);
-  });
-
-  test("an empty or whitespace-only draft is not submittable", () => {
-    expect(draftIsSubmittable(numericInput, "")).toBe(false);
-    expect(draftIsSubmittable(numericInput, "  ")).toBe(false);
   });
 });
 

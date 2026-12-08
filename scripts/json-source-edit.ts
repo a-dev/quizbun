@@ -1,31 +1,29 @@
-/**
- * Position-preserving edits to a JSON document.
- *
- * `content/quizzes/**` is excluded from the formatter, so its whitespace is
- * whatever an author wrote and reserializing a file would rewrite every line of
- * it. A generator that has to stay reviewable therefore edits the source text
- * in place: parse to offsets, splice the few bytes that change, leave the rest
- * byte-for-byte identical.
- *
- * The parser accepts strict JSON only, exactly what `JSON.parse` accepts. It
- * records where each value and member key begins and ends, and nothing else —
- * it is not a general JSON AST.
- */
-
 export interface JsonMember {
   key: string;
   keyStart: number;
   value: JsonNode;
 }
 
-export interface JsonNode {
+interface JsonSpan {
   end: number;
-  /** Present on arrays. */
-  items?: JsonNode[];
-  /** Present on objects, in source order. */
-  members?: JsonMember[];
   start: number;
 }
+
+export interface JsonObjectNode extends JsonSpan {
+  kind: "object";
+  members: JsonMember[];
+}
+
+export interface JsonArrayNode extends JsonSpan {
+  kind: "array";
+  items: JsonNode[];
+}
+
+export interface JsonScalarNode extends JsonSpan {
+  kind: "scalar";
+}
+
+export type JsonNode = JsonObjectNode | JsonArrayNode | JsonScalarNode;
 
 /** A replacement of `[start, end)` with `text`. An empty range is an insertion. */
 export interface SourceEdit {
@@ -76,7 +74,7 @@ export function parseJsonSource(text: string): JsonNode {
     fail("Unterminated string");
   }
 
-  function parseObject(): JsonNode {
+  function parseObject(): JsonObjectNode {
     const start = index;
     const members: JsonMember[] = [];
 
@@ -85,7 +83,7 @@ export function parseJsonSource(text: string): JsonNode {
 
     if (text[index] === "}") {
       index += 1;
-      return { end: index, members, start };
+      return { end: index, kind: "object", members, start };
     }
 
     for (;;) {
@@ -108,11 +106,11 @@ export function parseJsonSource(text: string): JsonNode {
 
       consume("}");
 
-      return { end: index, members, start };
+      return { end: index, kind: "object", members, start };
     }
   }
 
-  function parseArray(): JsonNode {
+  function parseArray(): JsonArrayNode {
     const start = index;
     const items: JsonNode[] = [];
 
@@ -121,7 +119,7 @@ export function parseJsonSource(text: string): JsonNode {
 
     if (text[index] === "]") {
       index += 1;
-      return { end: index, items, start };
+      return { end: index, items, kind: "array", start };
     }
 
     for (;;) {
@@ -136,17 +134,17 @@ export function parseJsonSource(text: string): JsonNode {
 
       consume("]");
 
-      return { end: index, items, start };
+      return { end: index, items, kind: "array", start };
     }
   }
 
-  function parseLiteral(): JsonNode {
+  function parseLiteral(): JsonScalarNode {
     const start = index;
 
     for (const literal of ["true", "false", "null"]) {
       if (text.startsWith(literal, index)) {
         index += literal.length;
-        return { end: index, start };
+        return { end: index, kind: "scalar", start };
       }
     }
 
@@ -154,7 +152,7 @@ export function parseJsonSource(text: string): JsonNode {
 
     if (index === start) fail("Expected a JSON value");
 
-    return { end: index, start };
+    return { end: index, kind: "scalar", start };
   }
 
   function parseValue(): JsonNode {
@@ -169,7 +167,7 @@ export function parseJsonSource(text: string): JsonNode {
       const start = index;
       parseString();
 
-      return { end: index, start };
+      return { end: index, kind: "scalar", start };
     }
 
     return parseLiteral();
@@ -185,7 +183,11 @@ export function parseJsonSource(text: string): JsonNode {
 }
 
 export function findMember(node: JsonNode, key: string): JsonMember | undefined {
-  return node.members?.find((member) => member.key === key);
+  return node.kind === "object" ? node.members.find((member) => member.key === key) : undefined;
+}
+
+export function arrayItems(node: JsonNode | undefined): readonly JsonNode[] {
+  return node?.kind === "array" ? node.items : [];
 }
 
 /**
@@ -195,7 +197,7 @@ export function findMember(node: JsonNode, key: string): JsonMember | undefined 
  */
 export function createMemberInsertion(
   source: string,
-  object: JsonNode,
+  object: JsonObjectNode,
   anchor: JsonMember,
   additions: ReadonlyArray<{ key: string; value: string }>,
 ): SourceEdit {
@@ -208,9 +210,8 @@ export function createMemberInsertion(
   return { end: anchor.value.end, start: anchor.value.end, text };
 }
 
-/** The indentation of an object's members, or `undefined` when it is written on one line. */
-function readMemberIndent(source: string, object: JsonNode): string | undefined {
-  const firstMember = object.members?.[0];
+function readMemberIndent(source: string, object: JsonObjectNode): string | undefined {
+  const firstMember = object.members[0];
 
   if (firstMember === undefined) return undefined;
 

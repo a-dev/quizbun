@@ -17,12 +17,6 @@ interface QuizDetailHeaderProps {
   tagHref: (tag: string) => string;
 }
 
-/**
- * The parent re-renders on each progress load, dialog toggle and error, but the
- * header's only changing input is `runStatus`. React Compiler memoizes the
- * element and the parsed Markdown title/description (`marked` +
- * `sanitize-html`), so the quiz is parsed once instead of on every render.
- */
 export function QuizDetailHeader({ quiz, runStatus, tagHref }: QuizDetailHeaderProps) {
   const titleHtml = renderMarkdownField("quizTitle", quiz.title);
   const descriptionHtml =
@@ -51,7 +45,6 @@ export function QuizDetailHeader({ quiz, runStatus, tagHref }: QuizDetailHeaderP
           {quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}
         </span>
         {quiz.author !== undefined && <> · by {quiz.author}</>}
-        {/* Progress lives in the header meta, not the button label (description.md). */}
         {runStatus !== undefined && runStatus.kind !== "none" && runStatus.answered > 0 && (
           <div className={styles.progress}>
             {`${runStatus.answered} of ${runStatus.total} answered`}

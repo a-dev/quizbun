@@ -35,8 +35,6 @@ export function ImportQuizForm() {
     setResult(validateQuizJson(text));
   }
 
-  // Preserve the received JSON so formatting cannot push it over the Import
-  // size limit. Saving stays an explicit click.
   const { isOpening } = useQuizLink({
     onLoaded(json) {
       updateText(json);

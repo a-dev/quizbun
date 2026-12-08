@@ -12,43 +12,29 @@ import {
 } from "../quiz";
 import { readImageDimensions } from "./image-dimensions";
 
-/**
- * Build-time-only module: reads the repo filesystem, so it may be imported
- * from Astro frontmatter, `getStaticPaths`, and bun scripts — never from a
- * client island.
- */
-
-/** Repo directory holding one `{id}.json` file per public Quiz. */
 export const PUBLIC_QUIZZES_DIR = "content/quizzes";
 
-/** Manually curated list of public Quiz ids to feature on the homepage. */
 export const FEATURED_QUIZZES_FILE = "content/featured-quizzes.txt";
 
 const MAX_ASSET_FILE_SIZE_BYTES = 512_000;
 
-/** Metadata projection for Catalog lists; the build-time counterpart of the Library's `QuizSummary`. */
 export interface PublicQuizSummary {
   id: string;
   title: string;
   description?: string;
   tags: string[];
   questionCount: number;
-  /** ISO 8601 timestamp for when the public quiz file was added to the repo. */
   addedAt: string;
 }
 
-/** A Catalog Tag with the number of public quizzes carrying it. */
 export interface TagCount {
   tag: string;
   count: number;
 }
 
 export interface PublicCatalog {
-  /** Validated quizzes in filename order. */
   quizzes: Quiz[];
-  /** One summary per quiz, same order as `quizzes`. */
   summaries: PublicQuizSummary[];
-  /** Deduplicated Tags sorted alphabetically. */
   tags: TagCount[];
 }
 
@@ -323,7 +309,6 @@ function validatePublicQuizAssets(directoryPath: string, quizzes: readonly Quiz[
   validateAssetFolders(directoryPath, quizzesById, collectReferencedAssets(directoryPath, quizzes));
 }
 
-/** Validates every Image reference, returning the filenames each Quiz uses. */
 function collectReferencedAssets(directoryPath: string, quizzes: readonly Quiz[]) {
   const referencedFilesByQuizId = new Map<string, Set<string>>();
 
@@ -347,7 +332,6 @@ function collectReferencedAssets(directoryPath: string, quizzes: readonly Quiz[]
   return referencedFilesByQuizId;
 }
 
-/** One Image: vendored, present on disk, and carrying the file's real size. */
 function validateQuizImage(
   directoryPath: string,
   quiz: Quiz,
@@ -406,7 +390,6 @@ function validateQuizImage(
   }
 }
 
-/** Every asset folder on disk: matched to a Quiz, and holding only files that Quiz uses. */
 function validateAssetFolders(
   directoryPath: string,
   quizzesById: ReadonlyMap<string, Quiz>,
@@ -441,7 +424,6 @@ function validateAssetFolders(
   }
 }
 
-/** One file inside an asset folder: named to the profile, referenced, and small enough. */
 function validateAssetFile(
   folderPath: string,
   assetEntry: Dirent,

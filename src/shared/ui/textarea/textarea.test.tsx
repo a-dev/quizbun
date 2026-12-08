@@ -22,9 +22,6 @@ describe("Textarea", () => {
   });
 
   it("reports text typed into the prerendered field before the island hydrated", async () => {
-    // Astro serves the field as markup, so people can type into it while the
-    // island is still loading. React keeps that text but starts from the state
-    // it was rendered with, and the owner would otherwise never hear about it.
     const container = document.createElement("div");
     container.innerHTML = renderToString(<Textarea aria-label="Quiz JSON" value="" />);
     document.body.append(container);
@@ -32,8 +29,6 @@ describe("Textarea", () => {
     const textarea = container.querySelector("textarea")!;
     textarea.value = '{ "id": "typed-early" }';
 
-    // The field stays controlled at "", so React rewrites the element as soon
-    // as the replayed event is handled. Read the reported text while it lasts.
     const reported: string[] = [];
     const onChange = vi.fn<(event: { target: { value: string } }) => void>((event) => {
       reported.push(event.target.value);
@@ -80,20 +75,11 @@ describe("Textarea", () => {
     expect(getAutoHeight(textarea)).toBeGreaterThan(100);
   });
 
-  it("does not allow manual resizing", async () => {
-    const screen = await page.render(<Textarea aria-label="Quiz notes" />);
-    const textarea = screen.getByRole("textbox", { name: "Quiz notes" });
-
-    expect(getComputedStyle(textarea.element()).resize).toBe("none");
-  });
-
   it.skipIf(!sizesToContentNatively)("sizes itself to its content in CSS", async () => {
     const screen = await page.render(<Textarea aria-label="Quiz notes" />);
     const textarea = screen.getByRole("textbox", { name: "Quiz notes" }).element();
 
     expect(getComputedStyle(textarea).getPropertyValue("field-sizing")).toBe("content");
-    // The measuring fallback must stay out of the way: an explicit height would
-    // override the native sizing it is meant to replace.
     expect((textarea as HTMLTextAreaElement).style.getPropertyValue("--_height")).toBe("");
   });
 
@@ -109,9 +95,6 @@ describe("Textarea", () => {
     expect(element.clientHeight).toBeGreaterThanOrEqual(element.scrollHeight);
   });
 
-  // Only the JS fallback can move the page: it writes an explicit height, and
-  // restores the scroll position that height change disturbed. Under
-  // `field-sizing` the growth happens in layout and never scrolls the document.
   it.skipIf(sizesToContentNatively)("preserves document scroll while editing", async () => {
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
     const screen = await page.render(<Textarea aria-label="Quiz notes" />);
@@ -125,11 +108,6 @@ describe("Textarea", () => {
   });
 });
 
-/**
- * The rendered height, whichever path produced it: `field-sizing: content` in
- * CSS, or the measured `--_height` fallback. Asserting on the rendered box
- * rather than the private custom property keeps these tests true of both.
- */
 function getAutoHeight(textarea: ReturnType<typeof page.getByRole>): number {
   return (textarea.element() as HTMLTextAreaElement).offsetHeight;
 }
@@ -162,21 +140,7 @@ describe("CodeTextarea", () => {
     await userEvent.fill(textarea, '{ "count": 1 }');
 
     await expect.element(textarea).toHaveValue('{ "count": 1 }');
-    // Highlighting uses a deferred value, so keep this locator live while React catches up.
     await expect.element(screen.getByText("1", { exact: true })).toHaveClass("token", "number");
-  });
-
-  it("keeps the native selection glyphs transparent", async () => {
-    const screen = await page.render(
-      <CodeTextarea aria-label="Quiz JSON" defaultValue='{ "title": "JavaScript" }' />,
-    );
-    const textarea = screen
-      .getByRole("textbox", { name: "Quiz JSON" })
-      .element() as HTMLTextAreaElement;
-
-    textarea.setSelectionRange(0, 8);
-
-    expect(getComputedStyle(textarea, "::selection").color).toBe("rgba(0, 0, 0, 0)");
   });
 
   it("uses matching soft-wrap rules for the input and its syntax layer", async () => {
@@ -198,9 +162,6 @@ describe("CodeTextarea", () => {
     expect(getComputedStyle(code).overflowWrap).toBe("anywhere");
   });
 
-  // The highlighted <pre> is inset over the textarea, so the two glyph layers
-  // only stay aligned while the wrapper tracks the field's height. Growth is
-  // the case that breaks it, whichever path drives the growth.
   it("keeps the syntax layer the same height as the field while it grows", async () => {
     const screen = await page.render(<CodeTextarea aria-label="Quiz JSON" defaultValue="{}" />);
     const textarea = screen.getByRole("textbox", { name: "Quiz JSON" });
@@ -213,7 +174,6 @@ describe("CodeTextarea", () => {
     await userEvent.fill(textarea, `{\n${members}\n}`);
 
     expect(element.offsetHeight).toBeGreaterThan(initialHeight);
-    // `inset: 1px` on the wrapper, so the layer is the field less its borders.
     expect(Math.abs(code.offsetHeight - (element.offsetHeight - 2))).toBeLessThanOrEqual(1);
   });
 

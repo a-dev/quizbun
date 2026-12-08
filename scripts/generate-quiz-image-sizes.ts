@@ -1,35 +1,21 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
-// Keep this CLI renderer-free: the content barrel also loads Markdown
-// sanitization dependencies that Bun cannot resolve from every entry graph.
-import { readImageDimensions } from "../src/shared/lib/content/image-dimensions";
+import { readImageDimensions } from "../src/shared/lib/content";
 import {
   applyJsonEdits,
+  arrayItems,
   createMemberInsertion,
   findMember,
   type JsonMember,
   type JsonNode,
+  type JsonObjectNode,
   parseJsonSource,
   type SourceEdit,
 } from "./json-source-edit";
 import { parseQuizJson } from "../src/shared/lib/quiz";
 
 import { collectJsonFiles, parseAndValidateQuiz, toPathLabel } from "./quiz-validation";
-
-/**
- * Writes the Standard v1.2 Image `width`/`height` into Catalog Quiz JSON, read
- * from the vendored asset files themselves.
- *
- * The values are generated rather than authored on purpose: a person guesses
- * and a model fabricates, and a wrong pair is worse than an absent one because
- * the Renderer then reserves the wrong box. `--check` is the CI half of the
- * same pass, so re-cropping an image without regenerating fails the build.
- *
- * Edits are spliced into the source text rather than reserialized:
- * `content/quizzes/**` is outside the formatter's reach, so rewriting a file
- * would reformat every line and bury the migration in noise.
- */
 
 const CHECK_ONLY = process.argv.includes("--check");
 const DEFAULT_CONTENT_DIR = "content/quizzes";
@@ -99,8 +85,6 @@ function processQuizFile(filePath: string): QuizFileResult {
   const fileLabel = toPathLabel(filePath);
   const source = readFileSync(filePath, "utf8");
 
-  // Syntax first, so a malformed file gets the Standard's own JSON report
-  // rather than a parse error from the offset scanner below.
   parseQuizJson(source, fileLabel);
 
   const assetDirectory = resolve(filePath, "..", basename(filePath, ".json"));
@@ -115,9 +99,6 @@ function processQuizFile(filePath: string): QuizFileResult {
 
     const src = JSON.parse(source.slice(srcValue.start, srcValue.end)) as string;
 
-    // Remote Images are unmeasurable offline, and CI makes no network requests.
-    // The Public catalog profile rejects them anyway, so this only matters when
-    // the script is pointed at a non-catalog file.
     if (src.startsWith("https://")) continue;
 
     const assetPath = resolve(assetDirectory, src);
@@ -147,25 +128,14 @@ function processQuizFile(filePath: string): QuizFileResult {
 
   const updatedSource = edits.length === 0 ? undefined : applyJsonEdits(source, edits);
 
-  // Validate the result rather than the input. A file whose Images carry a lone
-  // `width` is invalid under the Standard but is exactly what this script
-  // exists to repair, so refusing to run on it would strand the author. Nothing
-  // is written until every file has been processed, so an invalid outcome
-  // aborts the whole run instead of landing on disk.
   parseAndValidateQuiz(updatedSource ?? source, fileLabel);
 
   return { changes, fileLabel, filePath, updatedSource };
 }
 
-/**
- * Values that are present but wrong are replaced in place; missing ones are
- * inserted after whichever half is already there, or at the end of the Image
- * object. Each edit spans one value or one insertion point, so nothing between
- * the two fields is ever rewritten.
- */
 function planDimensionEdits(
   source: string,
-  imageNode: JsonNode,
+  imageNode: JsonObjectNode,
   dimensions: { height: number; width: number },
 ) {
   const existing = {
@@ -202,8 +172,7 @@ function planDimensionEdits(
   }
 
   if (additions.length > 0) {
-    // Insert next to the half that already exists, so the pair stays together.
-    const anchor = existing.height ?? existing.width ?? imageNode.members?.at(-1);
+    const anchor = existing.height ?? existing.width ?? imageNode.members.at(-1);
 
     if (anchor === undefined) {
       throw new Error("Cannot add dimensions to an empty Image object.");
@@ -236,14 +205,12 @@ function readNumber(source: string, member: JsonMember | undefined) {
   return Number.isFinite(value) ? value : undefined;
 }
 
-/** Every `questions[i].images[j]` object, with the path used in reports. */
 function listImageNodes(root: JsonNode) {
-  const questions = findMember(root, "questions")?.value.items ?? [];
-
-  return questions.flatMap((question, questionIndex) =>
-    (findMember(question, "images")?.value.items ?? []).map((imageNode, imageIndex) => ({
-      imageNode,
-      path: `questions[${questionIndex}].images[${imageIndex}]`,
-    })),
+  return arrayItems(findMember(root, "questions")?.value).flatMap((question, questionIndex) =>
+    arrayItems(findMember(question, "images")?.value).flatMap((imageNode, imageIndex) =>
+      imageNode.kind === "object"
+        ? [{ imageNode, path: `questions[${questionIndex}].images[${imageIndex}]` }]
+        : [],
+    ),
   );
 }

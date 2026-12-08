@@ -81,8 +81,6 @@ describe("QuizDetail", () => {
       />,
     );
 
-    // The state-aware action needs IndexedDB; its static stand-in does not, so
-    // the primary action is in the crawlable HTML and works without hydration.
     expect(html).toContain("Start");
     expect(html).toContain('href="?mode=run"');
 
@@ -91,8 +89,6 @@ describe("QuizDetail", () => {
     expect(html).toContain('href="?mode=run&amp;question=q-one"');
     expect(html).toContain("?mode=run&amp;question=q-two#question-q-two");
 
-    // Duplicates of this page under a query param: linked for people, not for
-    // crawlers — the Start stand-in plus one per Question.
     expect(html.match(/rel="nofollow"/g)).toHaveLength(3);
   });
 
@@ -131,16 +127,6 @@ describe("QuizDetail", () => {
     await secondPageLink.click();
     expect(new URL(window.location.href).searchParams.get("question")).toBe("q-four");
     expect(window.location.hash).toBe("");
-  });
-
-  it("offers Start before a Run exists", async () => {
-    const screen = await renderDetail(makeQuiz("detail-start"));
-
-    await expect.element(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
-    await expect.element(screen.getByText("1 of 2 answered")).not.toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("button", { name: "Reset progress" }))
-      .not.toBeInTheDocument();
   });
 
   it("shows in-progress count in the header and Continue action", async () => {

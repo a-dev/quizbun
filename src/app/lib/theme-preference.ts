@@ -1,3 +1,5 @@
+import { readLocalStorage, writeLocalStorage } from "@/shared/lib/storage";
+
 export const THEME_STORAGE_KEY = "quizbun-theme";
 export const THEME_ATTRIBUTE = "data-theme";
 export const THEME_PREFERENCE_ATTRIBUTE = "data-theme-preference";
@@ -11,10 +13,6 @@ export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
 function canUseDOM() {
   return typeof document !== "undefined";
-}
-
-function canUseStorage() {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 }
 
 export function isThemePreference(value: unknown): value is ThemePreference {
@@ -62,42 +60,15 @@ export function resolveThemePreference(preference: ThemePreference): ResolvedThe
 }
 
 export function readStoredThemePreference(): ThemePreference {
-  if (!canUseStorage()) {
-    return "system";
-  }
-
-  try {
-    return normalizeThemePreference(window.localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {
-    return "system";
-  }
+  return normalizeThemePreference(readLocalStorage(THEME_STORAGE_KEY));
 }
 
 export function writeStoredThemePreference(preference: ThemePreference) {
-  if (!canUseStorage()) {
-    return;
-  }
-
-  try {
-    // "system" is the absence of a stored value, not a value of its own.
-    if (preference === "system") {
-      window.localStorage.removeItem(THEME_STORAGE_KEY);
-    } else {
-      window.localStorage.setItem(THEME_STORAGE_KEY, preference);
-    }
-  } catch {
-    // Ignore storage failures and keep the current document theme.
-  }
+  writeLocalStorage(THEME_STORAGE_KEY, preference === "system" ? null : preference);
 }
 
 export const COLOR_SCHEME_META_SELECTOR = 'meta[name="color-scheme"]';
 
-/**
- * The `<meta name="color-scheme">` value for a preference: the pinned scheme,
- * or both schemes when the user follows the system. Keeping the meta tag in
- * step with the pin is what the toggle needs to reach browser-painted surfaces
- * that read the document metadata rather than the cascade.
- */
 export function metaColorSchemeFor(preference: ThemePreference): string {
   return preference === "system" ? "light dark" : preference;
 }

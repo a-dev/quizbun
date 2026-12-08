@@ -29,9 +29,7 @@ type Props = {
 
 /**
  * Lucide's `arrow-right` (lucide-react 1.48), inlined so the shaft and the head
- * are separate paths; `direction="left"` mirrors it into `arrow-left`. When the
- * enclosing link or button is hovered or keyboard-focused, the head shoots
- * forward with the chosen `motion` and the shaft stretches after it.
+ * are separate paths.
  */
 const VIEWBOX = 24;
 const SHAFT = 14;
@@ -68,7 +66,6 @@ export function LinkArrow({
         } as CSSProperties
       }
     >
-      {/* The shaft's round tail, drawn apart so the shaft can stretch without it. */}
       <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" />
       <path d={`M5 12h${SHAFT + extra}`} strokeLinecap="butt" className={styles.shaft} />
       <path d={`m${12 + extra} 5 7 7-7 7`} className={styles.head} />

@@ -35,7 +35,6 @@ function getSearchSnapshot(): string {
   return window.location.search;
 }
 
-/** No URL on the server; SSR and the first hydration render resolve to "detail". */
 function getServerSearchSnapshot(): string {
   return "";
 }
@@ -61,35 +60,23 @@ function writeHistory(
     window.history.replaceState(window.history.state, "", url);
   }
 
-  // History writes don't emit `popstate`; nudge subscribers to re-read the URL.
   for (const onStoreChange of listeners) onStoreChange();
 }
 
 export interface PlayerRoute {
-  /** Parsed URL state: player mode plus an optional Question anchor. */
   state: PlayerUrlState;
-  /** Which surface to show, derived from `state`. */
   surface: Surface;
-  /** Enter the player and push history — a new back-stack entry, so Back returns to detail. */
   enter: (view: PlayerView, questionId?: string) => void;
-  /** Crawlable href for opening the player at its first unsubmitted Question. */
   startHref: string;
-  /** Crawlable href for opening one Question in the player. */
   questionHref: (questionId: string) => string;
-  /** Return to detail, replacing history — no extra back-stack entry. */
   exit: () => void;
-  /** Mirror a player-driven state change into the URL, replacing history. */
   replace: (state: PlayerUrlState, pageSize?: PageSize) => void;
 }
 
 export function usePlayerRoute(quiz: Quiz): PlayerRoute {
   const search = useSyncExternalStore(subscribe, getSearchSnapshot, getServerSearchSnapshot);
-  // The detail list is SSR-visible, so use the shared default for its server
-  // snapshot and reconcile the browser-only preference during hydration.
   const pageSize = useSyncExternalStore(subscribePageSize, getPageSize, () => DEFAULT_PAGE_SIZE);
 
-  // Re-parse only when the URL or the quiz's Question set changes. The ids gate
-  // the `question` anchor: an anchor that no longer exists resolves to none.
   const questionIds = quiz.questions.map((question) => question.id);
   const state = parsePlayerUrlState(search, questionIds);
 

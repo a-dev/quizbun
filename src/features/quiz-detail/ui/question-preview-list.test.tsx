@@ -76,8 +76,6 @@ describe("QuestionPreviewList", () => {
     expect(firstQuestion.element().getAttribute("href")).toBe(
       "?mode=run&question=q-one#question-q-one",
     );
-    // The target is this same page under a query param: crawling it buys
-    // nothing and the anchor text is already indexed here (SPEC.md §4).
     expect(firstQuestion.element().getAttribute("rel")).toBe("nofollow");
   });
 

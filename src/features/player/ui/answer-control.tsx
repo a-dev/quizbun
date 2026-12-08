@@ -9,27 +9,16 @@ import { Radio, RadioGroup } from "@/shared/ui/radio";
 
 interface AnswerControlProps {
   question: Question;
-  /** The locked submission, or the live draft. */
   answer: SubmittedAnswer | undefined;
-  /** Prevent editing a submitted answer and reflect that state in every control. */
   disabled: boolean;
-  /** Reveal correct Options and incorrect selections after an incorrect submission. */
   showAnswerFeedback?: boolean;
-  /** Unique prefix for control names/ids (shared with the card's result). */
   idPrefix: string;
-  /** Inline numeric-parse hint for `input` Questions. */
   inputError: string | undefined;
-  /** Display-only order of original JSON Option indexes. */
   optionOrder: readonly number[] | undefined;
   onDraftChange: (draft: SubmittedAnswer) => void;
-  /** Submit-on-Enter for the single-field `input` type. */
   onSubmit: () => void;
 }
 
-/**
- * Post-submit marking for one Option. Every correct Option is marked correct;
- * a wrong one is marked only when the Learner actually picked it.
- */
 function optionFeedback(
   show: boolean,
   isCorrect: boolean,
@@ -41,18 +30,6 @@ function optionFeedback(
   return isSelected ? "incorrect" : undefined;
 }
 
-/**
- * Renders the answer widget for a Question's `type`. Option identity is the
- * original JSON order (the Standard carries no option ids). `optionOrder`
- * changes only visual order; each control still submits its original index.
- *
- * Each Option group points at the card's `AnswerHint` with `aria-describedby`.
- * The hint itself is rendered by `QuestionCard` (in the footer, next to
- * Submit); `aria-describedby` links by id, so DOM nesting doesn't matter.
- * Assistive tech already distinguishes the two groups by role, so the hint is
- * a *description* rather than the group's label: it adds the exact-set rule
- * without displacing the accessible name.
- */
 export function AnswerControl({
   question,
   answer,
@@ -64,8 +41,6 @@ export function AnswerControl({
   onDraftChange,
   onSubmit,
 }: Readonly<AnswerControlProps>) {
-  // Markdown rendering (marked + sanitize-html) is comparatively costly; the
-  // option text never changes for a given Question, so render it once.
   const optionsHtml =
     question.type === "input"
       ? []

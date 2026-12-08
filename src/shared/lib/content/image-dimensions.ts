@@ -1,26 +1,13 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 
-/**
- * Intrinsic Image dimensions read from file headers, shared by the Catalog
- * loader and the `quiz:sizes` generator/check.
- *
- * Every format the Standard allows in an Image `src` is covered here, and an
- * unreadable file throws rather than returning a guess: a wrong `width` makes a
- * Renderer reserve the wrong box, which is worse than reserving nothing. Each
- * reader takes the file into memory and inspects its header — no decoding and
- * no dependencies, which measures at a few milliseconds for the whole Catalog.
- */
-
 export interface ImageDimensions {
   height: number;
   width: number;
 }
 
-/** Extensions of `ASSET_FILE_NAME_PATTERN`, each with a reader below. */
 const SUPPORTED_EXTENSIONS = [".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"] as const;
 
-/** CSS absolute length units, in px. Percentages and font-relative units are not absolute. */
 const PIXELS_PER_UNIT: Record<string, number> = {
   "": 1,
   cm: 96 / 2.54,
@@ -188,7 +175,6 @@ export function parseWebpDimensions(bytes: Buffer): ImageDimensions {
   throw new Error("WebP has no `VP8X`, `VP8 `, or `VP8L` chunk.");
 }
 
-/** The size carried by one of the three image chunks, or `undefined` for any other chunk. */
 function readWebpImageChunk(
   bytes: Buffer,
   chunkType: string,
@@ -264,10 +250,7 @@ export function parseAvifDimensions(bytes: Buffer): ImageDimensions {
   const spatialExtents =
     associatedIndexes
       ?.map((index) => propertyBoxes[index - 1])
-      .find((box) => box?.type === "ispe") ??
-    // A file we cannot walk item-by-item still yields a usable answer from the
-    // first `ispe`: in a single-image AVIF it is the primary item's.
-    propertyBoxes.find((box) => box.type === "ispe");
+      .find((box) => box?.type === "ispe") ?? propertyBoxes.find((box) => box.type === "ispe");
 
   if (spatialExtents === undefined || spatialExtents.contentStart + 12 > bytes.length) {
     throw new Error("AVIF has no `ispe` box for its primary item.");
@@ -315,8 +298,6 @@ function readBox(bytes: Buffer, offset: number, end: number): IsoBox | undefined
   if (declaredSize === 1) {
     if (offset + 16 > end) return undefined;
 
-    // 64-bit size. Files this large are not images we can hold in a Buffer, so
-    // the high word is only read to reject it honestly.
     const high = bytes.readUInt32BE(offset + 8);
 
     if (high !== 0) return undefined;
@@ -388,7 +369,6 @@ function readPropertyIndexes(bytes: Buffer, association: IsoBox, itemId: number)
   return undefined;
 }
 
-/** One entry's property indexes, with the offset just past them. */
 function readAssociationIndexes(
   bytes: Buffer,
   contentEnd: number,
@@ -414,7 +394,6 @@ function readAssociationIndexes(
   return { end: offset, indexes };
 }
 
-/** The next marker and the offset just past it, or `undefined` at the end of the buffer. */
 function readNextMarker(bytes: Buffer, start: number) {
   if (bytes[start] !== 0xff) {
     throw new Error(`JPEG marker segment expected at byte ${start}.`);
@@ -435,7 +414,6 @@ function isStandaloneMarker(marker: number) {
   return marker === 0x01 || (marker >= 0xd0 && marker <= 0xd9);
 }
 
-/** The frame size out of a Start-of-Frame segment, `offset` pointing at its length. */
 function readStartOfFrame(bytes: Buffer, offset: number): ImageDimensions {
   const segmentLength = bytes.readUInt16BE(offset);
 
@@ -460,7 +438,6 @@ function readUInt24BE(bytes: Buffer, offset: number) {
   return ((bytes[offset] ?? 0) << 16) | ((bytes[offset + 1] ?? 0) << 8) | (bytes[offset + 2] ?? 0);
 }
 
-/** The `<svg>` start tag, ignoring any XML declaration, doctype, or comments before it. */
 function findSvgRootTag(source: string) {
   const withoutComments = source.replaceAll(/<!--[\S\s]*?-->/g, "");
   return /<svg\b[^>]*>/i.exec(withoutComments)?.[0];
@@ -473,7 +450,6 @@ function readAttribute(tag: string, name: string) {
   return match?.[2] ?? match?.[3];
 }
 
-/** A CSS absolute length in px, or `undefined` for `50%`, `2em`, and other relative values. */
 function parseSvgLength(value: string | undefined) {
   if (value === undefined) return undefined;
 
@@ -493,11 +469,6 @@ function parseSvgLength(value: string | undefined) {
   return amount * pixelsPerUnit;
 }
 
-/**
- * The Standard stores whole pixels at or above 1, so a fractional intrinsic
- * size (an SVG `viewBox` of `0 0 100.5 40`) rounds. The aspect ratio a Renderer
- * derives is within half a pixel of the real one.
- */
 function toDimensions(width: number, height: number): ImageDimensions {
   const rounded = {
     height: Math.max(1, Math.round(height)),

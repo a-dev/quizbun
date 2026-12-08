@@ -9,7 +9,6 @@ export interface ListSort {
 const SORT_PARAM = "sort";
 const ORDER_PARAM = "order";
 
-/** Each key opens in its natural direction: titles A→Z, dates newest first. */
 export const DEFAULT_SORT_ORDER: Readonly<Record<ListSortKey, ListSortOrder>> = {
   abc: "asc",
   date: "desc",
@@ -27,10 +26,6 @@ export function parseListSort(search: string): ListSort {
   return { key, order };
 }
 
-/**
- * Appends the sort to an existing `?…` query (or `""`). Each param is written
- * only when it differs from its default, so `?sort=date` means newest first.
- */
 export function appendListSort(query: string, sort: ListSort): string {
   const params = new URLSearchParams();
 

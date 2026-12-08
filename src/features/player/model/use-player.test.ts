@@ -39,7 +39,6 @@ const quiz: Quiz = {
 
 const [questionA, questionB] = quiz.questions as [Quiz["questions"][0], Quiz["questions"][0]];
 
-/** The progress the player exposes for one Question, read from its pages. */
 function progressOf(model: PlayerModel, questionId: string): QuestionProgress | undefined {
   return model.pages
     .flatMap(({ questions }) => questions)

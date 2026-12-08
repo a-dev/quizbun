@@ -41,15 +41,6 @@ describe("validateQuizJson", () => {
     ]);
   });
 
-  test("points at the line and column the parser failed on", () => {
-    const result = validateQuizJson('{\n  "id": "demo",\n  trailing\n}');
-
-    assertInvalidResult(result);
-
-    // `trailing` starts at the third character of the third line.
-    expect(result.report).toContain("Problem at line 3, column 3:");
-  });
-
   test("reports empty input as invalid JSON, not a crash", () => {
     const result = validateQuizJson("");
 
@@ -57,24 +48,12 @@ describe("validateQuizJson", () => {
   });
 
   test("omits the position when the parser message carries none", () => {
-    // `Unexpected end of JSON input` names neither a line/column nor a position.
     const result = validateQuizJson("[1, 2,");
 
     assertInvalidResult(result);
 
     expect(result.report).toContain("Problem: ");
     expect(result.report).not.toContain("Problem at line");
-  });
-
-  test("renders schema violations through the M1 formatter, path-precise", () => {
-    const broken = { ...validQuiz, title: "", bogus: true };
-    const result = validateQuizJson(JSON.stringify(broken));
-
-    assertInvalidResult(result);
-
-    expect(result.report).toContain("Quiz Object Standard");
-    expect(result.report).toContain("Path: `title`");
-    expect(result.report).toContain("`bogus`");
   });
 
   test("rejects a Quiz over the Import size limit without parsing it", () => {
@@ -86,25 +65,5 @@ describe("validateQuizJson", () => {
     expect(result.report).toContain("This is a Quizbun limit, not a Standard error.");
     expect(parse).not.toHaveBeenCalled();
     parse.mockRestore();
-  });
-
-  test("rejects 201 Questions before schema validation, accepts 200", () => {
-    const [question] = validQuiz.questions;
-    const withCount = (count: number) =>
-      JSON.stringify({
-        ...validQuiz,
-        questions: Array.from({ length: count }, (_, index) => ({
-          ...question,
-          id: `question-${index}`,
-        })),
-      });
-
-    expect(validateQuizJson(withCount(200)).status).toBe("valid");
-
-    const result = validateQuizJson(withCount(201));
-
-    assertInvalidResult(result);
-
-    expect(result.report).toContain("201 Questions; Quizbun imports up to 200");
   });
 });

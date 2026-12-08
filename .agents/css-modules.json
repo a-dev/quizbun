@@ -1,9 +1,9 @@
 {
-  "$schema": "./css-modules.schema.json",
+  "$schema": "./css-modules-harness/assets/css-modules.schema.json",
   "methodologyVersion": "1.0.0",
   "profileSchemaVersion": 1,
   "adapter": {
-    "name": "astro-vite",
+    "name": "astro",
     "version": "1.0.0"
   },
   "appRoot": ".",
@@ -24,24 +24,58 @@
         "name": "layout",
         "export": "layout",
         "path": "src/shared/styles/layout.module.css",
-        "layer": "layout"
+        "layer": "layout",
+        "publicClasses": ["page", "container", "section", "quiz-card-grid"]
       },
       {
         "name": "typography",
         "export": "typography",
         "path": "src/shared/styles/typography.module.css",
-        "layer": "typography"
+        "layer": "typography",
+        "publicClasses": [
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "body",
+          "body-strong",
+          "caption",
+          "mono",
+          "h-link"
+        ]
       },
       {
         "name": "utils",
         "export": "utils",
         "path": "src/shared/styles/utils.module.css",
-        "layer": "utils"
+        "layer": "utils",
+        "publicClasses": [
+          "visually-hidden",
+          "single-line-truncate",
+          "multi-line-truncate-2",
+          "cell-background",
+          "cell-background-contained",
+          "cell-background-layer"
+        ]
+      },
+      {
+        "name": "shape",
+        "export": "shape",
+        "path": "src/shared/styles/shape.module.css",
+        "layer": "utils",
+        "publicClasses": [
+          "rounded-xs",
+          "rounded-s",
+          "rounded-m",
+          "rounded-l",
+          "rounded-s-squircle",
+          "rounded-m-squircle",
+          "rounded-l-squircle"
+        ]
       }
     ],
     "admissionRule": {
-      "strategy": "explicit",
-      "document": ".agents/skills/css-modules/SKILL.md"
+      "strategy": "second-semantic-consumer"
     }
   },
   "layers": {
@@ -70,6 +104,10 @@
       {
         "glob": "src/shared/ui/**/*.module.css",
         "layer": "ui"
+      },
+      {
+        "glob": "src/shared/styles/shape.module.css",
+        "layer": "utils"
       }
     ],
     "localModules": {
@@ -85,12 +123,24 @@
     "enabled": true,
     "paletteFiles": ["src/shared/styles/vars/palette.css"],
     "semanticFiles": ["src/shared/styles/vars/colors.css"],
-    "themeOwner": "src/app/ui/theme-switcher.astro",
+    "themeOwner": "src/shared/styles/global.css",
     "themeAttribute": "data-theme",
     "modes": ["system", "light", "dark"]
   },
   "commands": {
     "css:generate": "bun run css:dts",
-    "css:types": "bun run typecheck"
+    "css:types": "bun run typecheck",
+    "css:check": "node .agents/css-modules-harness/scripts/check.mjs --root . --run-declarations",
+    "css:verify": "bun run css:verify"
+  },
+  "enforcement": {
+    "severity": "warning",
+    "privateBooleanAttributes": ["data-loading"]
+  },
+  "runtimeVerification": {
+    "entry": "e2e/cross-cutting.e2e.ts",
+    "themes": ["system", "light", "dark"],
+    "states": ["theme toggle persistence"],
+    "interactions": ["theme toggle activation"]
   }
 }

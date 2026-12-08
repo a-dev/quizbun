@@ -1,8 +1,3 @@
-/**
- * An in-memory `Storage` for the unit lane, which runs in Node without a DOM.
- * Assign it to `globalThis.localStorage` in `beforeEach` so each test starts
- * from an empty store.
- */
 export function fakeLocalStorage(): Storage {
   const entries = new Map<string, string>();
 

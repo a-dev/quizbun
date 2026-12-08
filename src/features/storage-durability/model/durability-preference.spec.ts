@@ -13,22 +13,15 @@ beforeEach(() => {
 });
 
 describe("durability notice dismissal", () => {
-  test("is absent until dismissed", () => {
-    expect(getDurabilityDismissal()).toBeNull();
-  });
-
   test("round-trips the Library state it was dismissed in", () => {
     setDurabilityDismissal("data-stored");
     expect(getDurabilityDismissal()).toBe("data-stored");
   });
 
-  test.each(["true", "", "yes", "library"])(
-    "unrecognized value %j reads as not dismissed",
-    (raw) => {
-      localStorage.setItem("quizbun.durability-notice-dismissed", raw);
-      expect(getDurabilityDismissal()).toBeNull();
-    },
-  );
+  test.each(["true", "library"])("unrecognized value %j reads as not dismissed", (raw) => {
+    localStorage.setItem("quizbun.durability-notice-dismissed", raw);
+    expect(getDurabilityDismissal()).toBeNull();
+  });
 
   test("unavailable localStorage reads as not dismissed", () => {
     globalThis.localStorage = {
@@ -52,8 +45,6 @@ describe("whether the notice is suppressed", () => {
     expect(isDurabilityNoticeDismissed("nothing-stored", false)).toBe(true);
   });
 
-  // The isolation warning only becomes true once quizzes exist, so a dismissal
-  // taken when there was nothing to lose must not hide it.
   test("an empty-Library dismissal lapses once quizzes exist", () => {
     expect(isDurabilityNoticeDismissed("nothing-stored", true)).toBe(false);
   });

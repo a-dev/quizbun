@@ -18,31 +18,24 @@ const POPUP_SIZE_CLASS = {
   m: styles.popupSizeM,
 } satisfies Record<SelectSize, string>;
 
-/* ─── Root ───────────────────────────────────────────── */
-
 type SelectProps<Value, Multiple extends boolean | undefined = false> = Omit<
   SelectPrimitive.Root.Props<Value, Multiple>,
   "children"
 > & {
-  /** Trigger size. `m` is the default; `s` is compact. */
   size?: SelectSize;
   /**
    * Trigger content. A string renders as placeholder text shown until a value
    * is picked; any other node replaces the default selected-value display.
    */
   trigger?: ReactNode;
-  /** Custom render for the selected value (Base UI `Select.Value` children). */
   renderValue?: ComponentProps<typeof SelectPrimitive.Value>["children"];
-  /** Show the scroll up/down arrows for an overflowing list. */
   scrollArrows?: boolean;
-  /** Accessible naming and description attributes for the combobox trigger. */
   triggerProps?: Pick<
     ComponentPropsWithRef<typeof SelectPrimitive.Trigger>,
     "aria-describedby" | "aria-label" | "aria-labelledby"
   >;
   sideOffset?: number;
   alignItemWithTrigger?: boolean;
-  /** The `Select.Item`s, optionally wrapped in `Select.Group`. */
   children: ReactNode;
   classNames?: {
     trigger?: string;
@@ -112,16 +105,10 @@ function SelectRoot<Value, Multiple extends boolean | undefined = false>({
   );
 }
 
-/* ─── Sub-components ──────────────────────────────────── */
-
 type ItemProps = Omit<ComponentPropsWithRef<typeof SelectPrimitive.Item>, "className"> & {
   className?: string;
 };
 
-/**
- * A single option. The selected-state indicator and text wrapper are supplied
- * automatically, so callers only pass `value` and the label content.
- */
 function SelectItem({ className, children, ...props }: ItemProps) {
   return (
     <SelectPrimitive.Item className={cx(styles.item, className)} {...props}>
@@ -160,21 +147,6 @@ function SelectSeparator({ className, ...props }: SeparatorProps) {
   return <SelectPrimitive.Separator className={cx(styles.separator, className)} {...props} />;
 }
 
-/* ─── Exports ────────────────────────────────────────── */
-
-/**
- * Styled wrapper around Base UI's Select. Drive it with props for the common
- * case — `trigger` for the placeholder/label, `Select.Item` children for the
- * options — and reach for `Select.Group` / `Select.GroupLabel` /
- * `Select.Separator` when composing grouped lists.
- *
- * @example
- * <Select trigger="Select fruit" value={value} onValueChange={setValue}>
- *   {fruits.map((f) => (
- *     <Select.Item key={f.value} value={f.value}>{f.label}</Select.Item>
- *   ))}
- * </Select>
- */
 export const Select = Object.assign(SelectRoot, {
   Item: SelectItem,
   Group: SelectGroup,

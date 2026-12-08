@@ -12,13 +12,6 @@ import {
   toPathLabel,
 } from "./quiz-validation";
 
-/**
- * The standalone validator bundled into the `create-quiz` skill. It runs on
- * plain Node.js outside this repository, so it owns the profile orchestration
- * and the CLI contract; the shared mechanics live in `quiz-validation.ts` and
- * `catalog-profile-validation.ts`.
- */
-
 export type ValidationProfile = "catalog" | "standard";
 
 export interface ValidateTargetOptions {
@@ -75,7 +68,6 @@ export async function validateStandardInput(
   };
 }
 
-/** The flag part of `CliOptions`, filled in one argument at a time. */
 type CliFlags = Pick<CliOptions, "checkMedia" | "profile" | "stdin">;
 
 export function parseCliArguments(args: string[]): CliOptions {
@@ -110,7 +102,6 @@ export function parseCliArguments(args: string[]): CliOptions {
   return { ...flags, help: false, ...(target !== undefined && { target }) };
 }
 
-/** Applies one `-`-prefixed option, returning how many extra arguments it consumed. */
 function applyOption(flags: CliFlags, argument: string, next: string | undefined): number {
   if (argument === "--check-media") {
     flags.checkMedia = true;
@@ -139,7 +130,6 @@ function applyOption(flags: CliFlags, argument: string, next: string | undefined
   throw new Error(`Unknown option: ${argument}\n\n${USAGE}`);
 }
 
-/** Exactly one source of Quiz JSON, and one the chosen profile can actually read. */
 function assertTargetIsCoherent(flags: CliFlags, target: string | undefined) {
   if (flags.stdin && target !== undefined) {
     throw new Error("Use either `--stdin` or a file/directory target, not both.\n\n" + USAGE);
@@ -199,8 +189,6 @@ async function validateCatalogDirectory(
     );
   }
 
-  // The skill runs outside a git checkout, so there is no commit history to
-  // date Quizzes from: pass an empty map and stay quiet about the fallback.
   const catalog = loadPublicQuizzes(targetPath, {
     addedAtByFileName: new Map(),
     warnOnDateFallback: false,

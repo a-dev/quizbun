@@ -16,12 +16,6 @@ function readQuizId(): string | undefined {
   return id === null || id === "" ? undefined : id;
 }
 
-/**
- * Resolves the `?id={id}` quiz from IndexedDB for the Library detail route
- * (SPEC.md §4). IndexedDB is per-device, so the lookup
- * runs after mount and the island server-renders the "loading" state. The id
- * is fixed for the page's lifetime, hence a mount-only (`[]`) effect.
- */
 export function useStoredQuiz(): StoredQuizState {
   const [state, setState] = useState<StoredQuizState>({ status: "loading" });
 

@@ -25,8 +25,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/* ─── Variants ──────────────────────────────────────── */
-
 export const Ghost: Story = {
   args: {
     variant: "ghost",
@@ -51,8 +49,6 @@ export const Soft: Story = {
   },
 };
 
-/* ─── Pressed states ────────────────────────────────── */
-
 export const PressedGhost: Story = {
   name: "Pressed (Ghost)",
   args: {
@@ -73,8 +69,6 @@ export const PressedOutline: Story = {
   },
 };
 
-/* ─── Icon sizes ────────────────────────────────────── */
-
 export const IconSmall: Story = {
   name: "Icon — sm",
   args: {
@@ -94,8 +88,6 @@ export const IconMedium: Story = {
     children: "B",
   },
 };
-
-/* ─── Disabled ──────────────────────────────────────── */
 
 export const Disabled: Story = {
   args: {

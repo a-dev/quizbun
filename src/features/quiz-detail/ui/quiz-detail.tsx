@@ -20,18 +20,11 @@ import { ResetProgressDialog } from "./reset-progress-dialog";
 import { layout } from "#styles";
 
 export interface QuizDetailProps {
-  /** Injected by the hosting surface: IndexedDB (Library) or build-time props (Catalog). */
   quiz: Quiz;
-  /** Run namespace: a public quiz and a same-id private copy track Progress independently. */
   source: RunSource;
   backHref: string;
   backLabel: string;
-  /** Href for a Tag badge: the hosting surface's own list filtered to that Tag. */
   tagHref: (tag: string) => string;
-  /**
-   * Injected by the hosting page (FSD: features must not import each other).
-   * Receives the quiz, its Run namespace, and an exit callback back to detail.
-   */
   renderPlayer: (props: {
     quiz: Quiz;
     source: RunSource;
@@ -42,11 +35,6 @@ export interface QuizDetailProps {
   }) => ReactNode;
 }
 
-/**
- * Source-agnostic detail surface for a single quiz. The two surfaces (detail
- * and the injected player) share one route (SPEC.md §4): `usePlayerRoute` derives
- * which to show from the URL, so activating the primary action never navigates.
- */
 export function QuizDetail({
   quiz,
   source,
@@ -59,10 +47,6 @@ export function QuizDetail({
   const { status, answers, error, refresh, reset } = useRunStatus(source, quiz);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
 
-  // The player unmounts on exit, taking the focused control with it. Focus the
-  // detail article as it remounts on return, instead of letting focus drop to
-  // <body> (T7.1). A ref callback fires exactly on that remount — no effect
-  // needed; `returnedFromPlayer` keeps the initial visit from stealing focus.
   const [returnedFromPlayer, setReturnedFromPlayer] = useState(false);
   const focusArticleOnReturn = (node: HTMLElement | null) => {
     if (node !== null && returnedFromPlayer) {
@@ -74,13 +58,11 @@ export function QuizDetail({
   const handleExit = () => {
     setReturnedFromPlayer(true);
     exit();
-    // Returning may have changed progress; refresh the header's "X of Y".
     void refresh();
   };
 
   const handleRetake = () => {
     void (async () => {
-      // Retake replaces the Run, then drops straight back into the questions.
       if (await reset()) enter("questions");
     })();
   };
@@ -95,7 +77,6 @@ export function QuizDetail({
   };
 
   if (surface === "player") {
-    // The injected player swaps in here; the swap stays on this route (SPEC.md §4).
     return renderPlayer({
       quiz,
       source,
@@ -120,8 +101,6 @@ export function QuizDetail({
 
       {status === undefined ? (
         <>
-          {/* Fixed 2px page-top bar — it takes no layout space, so the
-              fallback below occupies the slot `DetailActions` will take. */}
           <TopLineLoader />
           <DetailActionsFallback startHref={startHref} onStart={handleStart} />
         </>

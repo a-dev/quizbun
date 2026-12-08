@@ -1,12 +1,5 @@
 import { formatImportSizeReport, MAX_IMPORT_BYTES } from "../quiz/import-limits";
 
-/**
- * The Quiz link codec: one Quiz in a URL fragment, `qos=1.<base64url(zlib
- * deflate(UTF-8 JSON))>`. The `1.` versions this encoding, not the Standard.
- * It uses only web-platform APIs, so the site, CI and the `quizbun` skill all
- * run this one implementation.
- */
-
 export const QUIZ_LINK_PARAM = "qos";
 export const QUIZ_LINK_VERSION = 1;
 /** The smallest browser URL limit (Firefox, 1 MB) bounds the payload itself. */
@@ -29,7 +22,6 @@ export async function encodeQuizLink(json: string): Promise<string> {
   return `${QUIZ_LINK_VERSION}.${toBase64Url(compressed)}`;
 }
 
-/** The `qos` payload of a `location.hash`, or `undefined` when the hash carries none. */
 export function readQuizLinkFragment(hash: string): string | undefined {
   const payload = new URLSearchParams(hash.replace(/^#/, "")).get(QUIZ_LINK_PARAM);
 
@@ -82,7 +74,6 @@ async function inflate(compressed: Uint8Array<ArrayBuffer>): Promise<QuizLinkRes
       total += value.byteLength;
 
       if (total > MAX_IMPORT_BYTES) {
-        // Stop here: never unpack a decompression bomb past the cap.
         await reader.cancel();
 
         return { status: "invalid", report: formatImportSizeReport() };

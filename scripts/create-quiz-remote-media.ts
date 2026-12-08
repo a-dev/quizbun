@@ -2,9 +2,6 @@ import type { Quiz } from "../src/shared/lib/quiz";
 
 import type { LabelledQuiz } from "./quiz-validation";
 
-// The only network code in the validator. The Quizbun plugin build replaces
-// this module with a stub, so the plugin's validator never makes requests.
-
 const MAX_MEDIA_CHECK_CONCURRENCY = 4;
 const MEDIA_CHECK_TIMEOUT_MS = 15_000;
 
@@ -12,12 +9,6 @@ type RemoteMediaCheck =
   | { fileLabel: string; kind: "image"; path: string; value: string }
   | { fileLabel: string; kind: "youtube"; path: string; value: string };
 
-/**
- * Opt-in network verification (`--check-media`). It requests only the
- * `https://` Image URLs and YouTube ids the Quiz itself names, so the target
- * list is author-supplied: keep it opt-in rather than wiring it into a gate
- * that runs over untrusted contributions.
- */
 export async function validateRemoteMedia(quizzes: LabelledQuiz[]): Promise<void> {
   const checks = quizzes.flatMap(({ fileLabel, quiz }) => listRemoteMediaChecks(fileLabel, quiz));
   const problems: string[] = [];

@@ -163,8 +163,6 @@ export function PopoverWithPayload({
   );
 }
 
-/* ─── Exports ────────────────────────────────────────── */
-
 export const Popover = Object.assign(PopoverRoot, {
   Trigger: PopoverPrimitive.Trigger,
   createHandle: PopoverPrimitive.createHandle,

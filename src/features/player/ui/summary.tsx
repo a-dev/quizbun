@@ -13,10 +13,8 @@ import { countCorrect } from "../model/run-engine";
 import { layout, typography } from "#styles";
 import styles from "./summary.module.css";
 
-/** Length budget for the per-Question preview — short enough to scan, long enough to identify. */
 const MAX_PREVIEW_LENGTH = 90;
 
-/** Maps a Run score onto a Note severity: all correct = success, none = error, mixed = warning. */
 function scoreNoteType(correct: number, total: number) {
   if (correct === total) {
     return "success";
@@ -27,12 +25,6 @@ function scoreNoteType(correct: number, total: number) {
   return "warning";
 }
 
-/**
- * Plain-text, length-capped preview of a Question's title so a Run result is
- * identifiable in the list without re-rendering the whole Question. The title
- * is an `inline`-tier Markdown field; we strip formatting and cut at the last
- * word boundary inside the budget rather than slicing mid-word.
- */
 function previewTitle(title: string): string {
   const text = renderMarkdownFieldText("questionTitle", title).trim();
   if (text.length <= MAX_PREVIEW_LENGTH) {
@@ -47,15 +39,12 @@ function previewTitle(title: string): string {
 interface SummaryProps {
   quiz: Quiz;
   answers: Answers;
-  /** Receives focus when the player swaps the Summary in (keyboard flow). */
   headingRef?: Ref<HTMLHeadingElement>;
-  /** Navigates back to a Question's page so its Explanation is visible. */
   onReviewQuestion: (questionId: string) => void;
   onRetake: () => void;
   onBack: () => void;
 }
 
-/** Run Summary (T6.6): "X of Y correct" plus the per-Question result list. */
 export function Summary({
   quiz,
   answers,

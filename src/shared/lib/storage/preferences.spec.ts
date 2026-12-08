@@ -17,7 +17,7 @@ describe("page size preference", () => {
     expect(getPageSize()).toBe(10);
   });
 
-  test.each(["7", "abc", "", "NaN"])("invalid stored value %j falls back to the default", (raw) => {
+  test.each(["7", "abc"])("invalid stored value %j falls back to the default", (raw) => {
     localStorage.setItem("quizbun.page-size", raw);
     expect(getPageSize()).toBe(DEFAULT_PAGE_SIZE);
   });

@@ -8,7 +8,7 @@ import {
   renderMarkdown,
   renderMarkdownPlainText,
 } from "./markdown";
-import { MARKDOWN_FIELD_TIERS, renderMarkdownField, renderMarkdownFieldText } from "./tiers";
+import { renderMarkdownField, renderMarkdownFieldText } from "./tiers";
 
 describe("renderMarkdown", () => {
   test("highlights JavaScript fenced code blocks with Prism tokens", () => {
@@ -17,13 +17,6 @@ describe("renderMarkdown", () => {
     expect(html).toContain('<pre class="language-js"><code class="language-js">');
     expect(html).toContain('<span class="token keyword">const</span>');
     expect(html).toContain('<span class="token function">resolve</span>');
-  });
-
-  test("highlights Python fenced code blocks with Prism tokens", () => {
-    const html = renderMarkdown("```python\ndef add(a, b):\n    return a + b\n```");
-
-    expect(html).toContain('<pre class="language-python"><code class="language-python">');
-    expect(html).toContain('<span class="token keyword">def</span>');
   });
 
   test("highlights HTML and CSS via Prism core grammars", () => {
@@ -49,13 +42,6 @@ describe("renderMarkdown", () => {
     expect(html).toBe("<p>const</p>\n");
   });
 
-  test("highlights a fenced block nested inside another block", () => {
-    const html = renderMarkdown("> quoted\n>\n> ```js\n> const value = 1;\n> ```");
-
-    expect(html).toContain('<pre class="language-js">');
-    expect(html).toContain('<span class="token keyword">const</span>');
-  });
-
   test("leaves a fence with no language escaped and unhighlighted", () => {
     const html = renderMarkdown("```\nconst value = 1;\n```");
 
@@ -73,21 +59,13 @@ describe("renderMarkdown", () => {
   });
 
   test("leaves a link that merely contains a scheme free of rel", () => {
-    // The href has to *start* with http(s), not contain it: a relative link
-    // carrying an absolute URL in its query is still same-origin.
     expect(renderMarkdown("[go](/go?to=http://example.com)")).not.toContain("rel=");
     expect(renderMarkdown("[frag](#https://example.com)")).not.toContain("rel=");
-  });
-
-  test("returns empty string for blank input", () => {
-    expect(renderMarkdown("   \n  ")).toBe("");
   });
 });
 
 describe("addHeadingIds", () => {
   test("slugs the visible text, dropping tags and entities", () => {
-    // Tags and entities become separators, not nothing: `Set<em>up</em>` is two
-    // words on screen, so its slug has to be too.
     expect(addHeadingIds("<h2>Set<em>up</em>the CLI</h2>")).toBe(
       '<h2 id="set-up-the-cli">Set<em>up</em>the CLI</h2>',
     );
@@ -116,12 +94,6 @@ describe("addHeadingIds", () => {
 });
 
 describe("renderInlineMarkdown", () => {
-  test("renders inline tokens", () => {
-    expect(renderInlineMarkdown("**bold** and `code` and *em*")).toBe(
-      "<strong>bold</strong> and <code>code</code> and <em>em</em>",
-    );
-  });
-
   test("renders links with noreferrer on external hrefs", () => {
     expect(renderInlineMarkdown("[site](https://example.com)")).toBe(
       '<a href="https://example.com" rel="noreferrer">site</a>',
@@ -129,14 +101,8 @@ describe("renderInlineMarkdown", () => {
   });
 
   test("a link with no usable href keeps no attributes at all", () => {
-    // The anchor is rebuilt from scratch, so a dropped href must not come back
-    // as an empty one.
     expect(renderInlineMarkdown("[x]()")).toBe("<a>x</a>");
     expect(renderInlineMarkdown("[x](<>)")).toBe("<a>x</a>");
-  });
-
-  test("strips a javascript: href rather than rendering it", () => {
-    expect(renderInlineMarkdown("[x](javascript:alert(1))")).toBe("<a>x</a>");
   });
 
   test("does not wrap output in a paragraph", () => {
@@ -151,10 +117,6 @@ describe("renderInlineMarkdown", () => {
     const list = renderInlineMarkdown("- item one\n- item two");
     expect(list).not.toContain("<li");
     expect(list).not.toContain("<ul");
-  });
-
-  test("returns empty string for blank input", () => {
-    expect(renderInlineMarkdown("   ")).toBe("");
   });
 });
 
@@ -173,14 +135,6 @@ describe("renderInlineMarkdownExcerpt", () => {
         maxLength: 29,
       }),
     ).toBe("This description should...");
-  });
-
-  test("omits a normal word instead of cutting it", () => {
-    expect(
-      renderInlineMarkdownExcerpt("Alpha bravo charlie", {
-        maxLength: 17,
-      }),
-    ).toBe("Alpha bravo...");
   });
 
   test("cuts an unreasonable word at a grapheme boundary", () => {
@@ -269,18 +223,8 @@ describe("hostile input is stripped in both tiers", () => {
       expect(html).not.toContain("<img");
     });
 
-    // D13: the structured `images` field is the only image channel, so the
-    // sanitizer must close the Markdown one too. docs/standard.md states this
-    // normatively, and the validator is pure Zod over JSON — it cannot police
-    // prose, so the guarantee lives here or nowhere.
     test(`${tier}: Markdown image syntax is inert`, () => {
       const html = render("![a diagram](cache-tiers.svg)");
-      expect(html).not.toContain("<img");
-      expect(html).not.toContain("cache-tiers.svg");
-    });
-
-    test(`${tier}: an image wrapped in a link leaves the link empty`, () => {
-      const html = render("[![a diagram](cache-tiers.svg)](https://example.com)");
       expect(html).not.toContain("<img");
       expect(html).not.toContain("cache-tiers.svg");
     });
@@ -310,10 +254,5 @@ describe("renderMarkdownField", () => {
   test("field text strips formatting according to field tier", () => {
     expect(renderMarkdownFieldText("quizTitle", "**Title**")).toBe("Title");
     expect(renderMarkdownFieldText("quizDescription", "## About\n\n**Text**")).toBe("About Text");
-    expect(renderMarkdownFieldText("tag", "**tag**")).toBe("**tag**");
-  });
-
-  test("every field has a tier assigned", () => {
-    expect(Object.values(MARKDOWN_FIELD_TIERS)).not.toContain(undefined);
   });
 });

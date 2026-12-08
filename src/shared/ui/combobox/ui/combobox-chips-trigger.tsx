@@ -1,8 +1,3 @@
-/**
- * ComboboxChipsTrigger — Trigger for multi-select combobox.
- * Renders selected values as removable chips with an optional clear-all button.
- * Supports slicing to limit visible chips with a "+N" overflow indicator.
- */
 import { Combobox } from "@base-ui/react/combobox";
 import { ChevronDown, CircleX, X } from "lucide-react";
 
@@ -15,11 +10,6 @@ import styles from "../combobox.module.css";
 
 const { Trigger, Chips, Chip, ChipRemove, Clear, Value, Icon } = Combobox;
 
-/**
- * One selected value, shared by the visible chip row and the overflow popover
- * so the two cannot drift apart. Being its own component also keeps the
- * trigger's nested render callbacks from stacking another level deep.
- */
 function SelectedChip({ option, removable }: { option: ComboboxOption; removable: boolean }) {
   return (
     <Chip className={styles.chip}>

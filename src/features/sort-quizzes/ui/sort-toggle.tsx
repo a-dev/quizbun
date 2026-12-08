@@ -23,10 +23,6 @@ const ORDER_DESCRIPTION: Record<ListSortOrder, string> = {
   desc: "descending",
 };
 
-/**
- * `Sorting: abc ↑ / date ↓`. Clicking the active key flips its direction;
- * clicking the other key switches to it in its default direction.
- */
 export function SortToggle({ sort, onSortChange }: Readonly<SortToggleProps>) {
   function handleClick(key: ListSortKey) {
     if (key === sort.key) {
@@ -36,9 +32,6 @@ export function SortToggle({ sort, onSortChange }: Readonly<SortToggleProps>) {
     }
   }
 
-  // The active key is filled and in full color; the other is muted and shows
-  // the direction it would open in. Nothing is ever unselected: with no sort
-  // params the default (abc ↑) renders active.
   function renderButton(key: ListSortKey) {
     const isActive = key === sort.key;
     const order: ListSortOrder = isActive ? sort.order : DEFAULT_SORT_ORDER[key];

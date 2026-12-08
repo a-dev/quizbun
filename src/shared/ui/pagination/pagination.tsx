@@ -156,11 +156,6 @@ type ControlProps = {
   handlePageClick: (event: MouseEvent<HTMLAnchorElement>, page: number) => void;
 };
 
-// A disabled control (current page, or Previous/Next at an edge) is never
-// navigable, so it stays a <button> — HTML has no disabled <a>. Otherwise we
-// render a real link when hrefForPage is supplied (catalog/library, where the
-// page lives in the URL) and fall back to a plain button when it is not (the
-// ephemeral Run player).
 function Control({
   page,
   variant,

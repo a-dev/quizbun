@@ -1,8 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// `astro preview` serves the built `dist/` on this port (passed explicitly via
-// `--port` in `webServer.command`). Deliberately not 4321 (the `astro dev`
-// default), so an e2e run never collides with a working dev server.
 const PORT = 4325;
 const baseURL = `http://localhost:${PORT}`;
 // Playwright clears `outputDir` before every run. A process-specific local
@@ -14,12 +11,8 @@ const outputDir =
 
 export default defineConfig({
   testDir: "./e2e",
-  // The third test lane. `.spec.ts` is the unit lane and `.test.tsx` the
-  // component lane (both Vitest); Playwright's default `testMatch` would grab
-  // both, so e2e is pinned to its own suffix.
   testMatch: "**/*.e2e.ts",
   fullyParallel: true,
-  // A stray `test.only` should fail CI, not silently skip the rest.
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
@@ -29,12 +22,7 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
-  // Chromium only for v1. Phone-first journeys opt in per-spec via
-  // `test.use(devices["Pixel 5"])`; WebKit/Firefox are deferred until a real
-  // cross-engine issue surfaces.
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // Run against the real static build served by `astro preview` — the faithful
-  // production artifact, not the dev server. Specs navigate with root paths.
   webServer: {
     // Astro auto-backgrounds preview when it detects an AI agent. Tell it that
     // backgrounding is already handled so Playwright can own the foreground

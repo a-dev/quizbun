@@ -12,17 +12,9 @@ interface SpeakOptions {
 }
 
 interface UseSpeech {
-  /**
-   * Whether the browser exposes the Web Speech synthesis API. Resolved only
-   * after mount (see below), so it is `false` on the server and during the first
-   * client render.
-   */
   supported: boolean;
-  /** True while an utterance started by this hook is being spoken. */
   speaking: boolean;
-  /** Speak `text` with the local engine, replacing anything already playing. */
   speak: (text: string, options?: SpeakOptions) => void;
-  /** Stop the current utterance immediately. */
   stop: () => void;
 }
 
@@ -32,22 +24,7 @@ interface UseSpeech {
 // https://issues.chromium.org/issues/40416335 (crbug.com/679437).
 const KEEP_ALIVE_MS = 10_000;
 
-/**
- * Thin React wrapper over `window.speechSynthesis` (the synthesis half of the
- * Web Speech API). It drives the device's *local* text-to-speech engine — on
- * macOS the same voices as System Settings -> Spoken Content — so it needs no
- * backend, which suits Quizbun's static, no-network model.
- *
- * `speechSynthesis` is a single global queue shared by every component on the
- * page, so this hook tags the utterance it owns and ignores `end`/`error`
- * events that belong to one it has already replaced or cancelled. Only one
- * utterance plays at a time: starting a new one cancels the rest.
- */
 export function useSpeech(): UseSpeech {
-  // `speechSynthesis` is a browser global, so during Astro's SSR — and the
-  // first hydration render, to stay in lockstep with the server output — we
-  // report `false` and render nothing, so the first client render matches the
-  // server output.
   const supported = useClientValue(() => "speechSynthesis" in window, false);
   const [speaking, setSpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -69,7 +46,6 @@ export function useSpeech(): UseSpeech {
 
   const speak = (text: string, options?: SpeakOptions) => {
     if (text.trim() === "") return;
-    // Only one explanation reads at a time; drop whatever is playing/queued.
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
@@ -79,7 +55,6 @@ export function useSpeech(): UseSpeech {
     }
 
     const finish = () => {
-      // Ignore stale events from an utterance we have already superseded.
       if (utteranceRef.current === utterance) reset();
     };
     utterance.onend = finish;
@@ -100,7 +75,6 @@ export function useSpeech(): UseSpeech {
     }, KEEP_ALIVE_MS);
   };
 
-  // If the card unmounts mid-utterance (page change, exit Run), stop talking.
   useEffect(() => {
     return () => {
       clearInterval(keepAliveRef.current);

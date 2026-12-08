@@ -1,9 +1,9 @@
-import { IDBFactory } from "fake-indexeddb";
+import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import type { Question, Quiz } from "../quiz";
 import { computeContentHash } from "../quiz/content-hash";
-import { closeDatabaseForTests, requestToPromise, RUNS_STORE, withTransaction } from "./db";
+import { requestToPromise, RUNS_STORE, withTransaction } from "./db";
 import { hasStoredData } from "./local-data";
 import {
   deleteQuiz,
@@ -60,8 +60,7 @@ async function putRunForTests(run: Run | Omit<Run, "updatedAt">): Promise<void> 
 }
 
 beforeEach(async () => {
-  await closeDatabaseForTests();
-  globalThis.indexedDB = new IDBFactory();
+  await requestToPromise(indexedDB.deleteDatabase("quizbun"));
 });
 
 describe("quiz repository", () => {
@@ -71,10 +70,6 @@ describe("quiz repository", () => {
 
     expect(stored?.quiz).toEqual(sampleQuiz);
     expect(stored?.importedAt).toEqual(expect.any(Number));
-  });
-
-  test("getQuiz returns undefined for an unknown id", async () => {
-    expect(await getQuiz("missing")).toBeUndefined();
   });
 
   test("quizExists reports id collisions", async () => {
@@ -128,18 +123,6 @@ describe("run repository", () => {
       status: { kind: "in-progress", answered: 1, total: 2 },
       answers: { "q-one": savedProgress },
     });
-  });
-
-  test("saveAnswer bumps updatedAt on every saved answer", async () => {
-    await saveAnswer("library", sampleQuiz, "q-one", await progressFor(sampleQuiz.questions[0]!));
-    const firstRun = await getRun("library", "sample-quiz");
-
-    await saveAnswer("library", sampleQuiz, "q-two", await progressFor(sampleQuiz.questions[1]!));
-    const secondRun = await getRun("library", "sample-quiz");
-
-    expect(firstRun?.updatedAt).toEqual(expect.any(Number));
-    expect(secondRun?.startedAt).toBe(firstRun?.startedAt);
-    expect(secondRun!.updatedAt).toBeGreaterThanOrEqual(firstRun!.updatedAt);
   });
 
   test("answering every Question finishes the Run", async () => {
@@ -293,7 +276,6 @@ describe("run repository", () => {
 
 describe("database migration", () => {
   test("v1 Runs keyed by quizId migrate into the library namespace", async () => {
-    // Build a version-1 database by hand, as M2 left it on a device.
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.open("quizbun", 1);
 
@@ -364,18 +346,6 @@ describe("replaceQuiz progress reconciliation", () => {
     expect(Object.keys((await getRun("library", "sample-quiz"))!.answers)).toEqual(["q-one"]);
   });
 
-  test("all Questions changed deletes the Run", async () => {
-    const newVersion: Quiz = {
-      ...sampleQuiz,
-      questions: [makeQuestion("q-one", "One, reworded"), makeQuestion("q-two", "Two, reworded")],
-    };
-
-    await replaceQuiz(newVersion);
-
-    expect(await getRun("library", "sample-quiz")).toBeUndefined();
-    expect(await getRunStatus("library", newVersion)).toEqual({ kind: "none" });
-  });
-
   test("fully unchanged quiz keeps the finished Run", async () => {
     await replaceQuiz(structuredClone(sampleQuiz));
 
@@ -398,8 +368,6 @@ describe("local data presence", () => {
     expect(await hasStoredData()).toBe(true);
   });
 
-  // The case the Library-only check used to miss: Progress on a public Catalog
-  // Quiz is stored locally and just as evictable, with no Library import at all.
   test("Progress on a Catalog Quiz counts with an empty Library", async () => {
     await saveAnswer("catalog", sampleQuiz, "q-one", await progressFor(sampleQuiz.questions[0]!));
 

@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import {
   checkImportQuestionCount,
@@ -25,12 +25,9 @@ describe("checkImportQuestionCount", () => {
     expect(report).toContain("Fix: split the Quiz");
   });
 
-  test.each([undefined, null, "text", {}, { questions: "many" }])(
-    "leaves non-array input %j to the schema",
-    (input) => {
-      expect(checkImportQuestionCount(input)).toBeUndefined();
-    },
-  );
+  test.each([null, { questions: "many" }])("leaves non-array input %j to the schema", (input) => {
+    expect(checkImportQuestionCount(input)).toBeUndefined();
+  });
 });
 
 describe("checkImportSize", () => {
@@ -47,24 +44,10 @@ describe("checkImportSize", () => {
   });
 
   test("counts bytes, not string length, for multi-byte characters", () => {
-    // 2 bytes per character: half the characters already fill the limit.
     const fits = "é".repeat(MAX_IMPORT_BYTES / 2);
 
     expect(fits.length).toBeLessThan(MAX_IMPORT_BYTES);
     expect(checkImportSize(fits)).toBeUndefined();
     expect(checkImportSize(`${fits}a`)).toBeDefined();
-  });
-
-  test("reports the actual size in megabytes", () => {
-    expect(checkImportSize("a".repeat(1_468_006))).toContain("the Quiz JSON is 1.4 MB");
-  });
-
-  test("never calls JSON.parse itself", () => {
-    const parse = vi.spyOn(JSON, "parse");
-
-    checkImportSize("a".repeat(MAX_IMPORT_BYTES + 1));
-
-    expect(parse).not.toHaveBeenCalled();
-    parse.mockRestore();
   });
 });

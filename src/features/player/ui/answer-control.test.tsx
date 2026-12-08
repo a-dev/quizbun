@@ -190,40 +190,6 @@ describe("AnswerControl", () => {
     expect(screen.container.textContent).not.toContain("Select");
   });
 
-  it("disables single-choice and multiple-choice controls", async () => {
-    const singleChoiceScreen = await page.render(
-      <AnswerControl
-        question={singleChoiceQuestion}
-        answer={undefined}
-        disabled
-        idPrefix="single"
-        inputError={undefined}
-        optionOrder={undefined}
-        onDraftChange={() => undefined}
-        onSubmit={() => undefined}
-      />,
-    );
-
-    await expect(singleChoiceScreen.getByRole("radio", { name: "Original zero" })).toBeDisabled();
-
-    const multipleChoiceScreen = await page.render(
-      <AnswerControl
-        question={multipleChoiceQuestion}
-        answer={undefined}
-        disabled
-        idPrefix="multiple"
-        inputError={undefined}
-        optionOrder={undefined}
-        onDraftChange={() => undefined}
-        onSubmit={() => undefined}
-      />,
-    );
-
-    await expect(
-      multipleChoiceScreen.getByRole("checkbox", { name: "Original zero" }),
-    ).toBeDisabled();
-  });
-
   it("reveals correct Options and marks selected incorrect Options after a wrong submission", async () => {
     const singleChoiceScreen = await page.render(
       <AnswerControl

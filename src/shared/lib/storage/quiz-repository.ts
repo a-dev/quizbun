@@ -3,9 +3,6 @@ import { QUIZZES_STORE, RUNS_STORE, requestToPromise, withTransaction } from "./
 import { computeQuestionHashes, reconcileRunAnswers, runKey } from "./run-repository";
 import type { QuizSummary, Run, StoredQuiz } from "./types";
 
-// The quiz repository is the Library: Catalog quizzes never enter IndexedDB,
-// so every Run touched here lives in the "library" namespace.
-
 export async function saveQuiz(quiz: Quiz): Promise<void> {
   const stored: StoredQuiz = { quiz, importedAt: Date.now() };
 

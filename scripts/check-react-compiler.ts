@@ -1,19 +1,7 @@
 import { Glob } from "bun";
 import { transformSync } from "oxc-transform-react";
 
-/**
- * React Compiler gate. When the compiler cannot handle a component or hook it
- * skips it silently: the build still passes, and that code ships without
- * auto-memoization. This compiles every shipped source file with the default
- * options the build uses (`compiler: true`) and fails on any diagnostic, so a
- * skip is caught when it is introduced instead of being found later in a
- * profile.
- *
- *   bun run react-compiler:check
- */
-
 const SOURCES = "src/**/*.{ts,tsx}";
-// Tests and stories are compiled too, but never shipped.
 const NOT_SHIPPED = /\.(spec|test|stories)\.tsx?$|\.d\.ts$/;
 
 const findings: string[] = [];

@@ -8,19 +8,6 @@ import {
   quizSchema,
 } from "../src/shared/lib/quiz";
 
-/**
- * Standard-level validation mechanics shared by the CI gates
- * (`validate-doc-examples.ts`, `validate-public-quizzes.ts`) and the standalone
- * validator bundled into the `create-quiz` skill. Each caller keeps its own
- * framing, exit behaviour, and contributor hints.
- *
- * Deliberately imports nothing but the schema: the Public catalog profile lives
- * in `catalog-profile-validation.ts` because it pulls in the Markdown renderer,
- * and `sanitize-html` (CommonJS) requires the ESM-only `htmlparser2`, which Bun
- * refuses to load from some entry graphs. Keep this module renderer-free.
- */
-
-/** One Quiz plus the label every error report uses to point back at its file. */
 export interface LabelledQuiz {
   fileLabel: string;
   quiz: Quiz;
@@ -30,11 +17,6 @@ export function toPathLabel(filePath: string): string {
   return relative(process.cwd(), filePath) || basename(filePath);
 }
 
-/**
- * Resolves a validation target to the Quiz files it names. Directory entries are
- * sorted so the reported count and any failure are deterministic. The walk is
- * shallow: a subdirectory of `content/quizzes/` is an Asset folder, never a Quiz.
- */
 export function collectJsonFiles(targetPath: string): string[] {
   if (!existsSync(targetPath)) {
     throw new Error(`Validation target does not exist: ${toPathLabel(targetPath)}.`);
@@ -73,11 +55,6 @@ export function parseAndValidateQuiz(rawText: string, sourceLabel: string): Quiz
   return result.data;
 }
 
-/**
- * Reads and validates each file against the Standard, failing on the first
- * invalid file: that path-precise report is the one an author pastes back into
- * an AI chat, so collecting every failure first adds nothing.
- */
 export function readQuizFiles(filePaths: string[]): LabelledQuiz[] {
   return filePaths.map((filePath) => {
     const fileLabel = toPathLabel(filePath);

@@ -8,7 +8,6 @@ import type { TagFilterMode } from "../model/tag-filter";
 import styles from "./tag-filter.module.css";
 
 export interface TagFilterProps {
-  /** All tags offered for filtering; the data source is injected by the caller. */
   availableTags: string[];
   selectedTags: string[];
   onSelectedTagsChange: (selectedTags: string[]) => void;
@@ -16,14 +15,9 @@ export interface TagFilterProps {
   onTagMatchModeChange: (tagMatchMode: TagFilterMode) => void;
   titleQuery: string;
   onTitleQueryChange: (titleQuery: string) => void;
-  /** Optional per-tag quiz counts, shown next to each tag (Catalog use). */
   tagCounts?: Record<string, number>;
 }
 
-/**
- * Reusable tag filter: storage-agnostic by design so the M3 Catalog can host
- * the same component over build-time data.
- */
 export function TagFilter({
   availableTags,
   selectedTags,

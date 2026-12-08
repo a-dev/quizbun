@@ -35,10 +35,8 @@
 }
 
 /*
- * The answer controls only. Holds the same grid the card used when it *was* the
- * fieldset; the border/padding now live on the wrapping `.root` div. The UA
- * resets strip the fieldset's default box, and `min-inline-size: 0` overrides
- * its default `min-content` minimum, which would otherwise force overflow.
+ * `min-inline-size: 0` overrides the fieldset's default `min-content` minimum,
+ * which would otherwise force overflow.
  */
 .fieldset {
   display: grid;
@@ -71,7 +69,6 @@
   padding-block: calc(1.6rem + var(--_dot-size)) 0;
 }
 
-/* The fade lives in the mask, not the color, so the wave below inherits it. */
 .answers::before,
 .answers[data-just-submitted]::after {
   position: absolute;
@@ -94,14 +91,6 @@
   background-color: var(--color-quiz-card-divider);
 }
 
-/*
- * Submitting sends one wave down the row: the same dot grid on a taller strip,
- * so its dots are bigger and concentric with the resting ones, lit only where a
- * soft band of color crosses it. At -50% the band has yet to reach the row, at
- * 150% it has left and the row is back to exactly how it looked. `content` is
- * what generates the strip, so asking for less motion leaves no extra layer
- * behind rather than a still one.
- */
 @media (prefers-reduced-motion: no-preference) {
   .answers[data-just-submitted]::after {
     --_wave-size: calc(var(--_dot-size) + 2px);

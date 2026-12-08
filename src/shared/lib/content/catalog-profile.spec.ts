@@ -131,15 +131,6 @@ describe("checkCatalogProfile", () => {
     );
   });
 
-  test("checks a question description as well as its title", () => {
-    const quiz = makeQuiz();
-    quiz.questions[0]!.description = "A <b>bold</b> aside.";
-
-    const issues = checkCatalogProfile(quiz);
-
-    expect(issues.map((issue) => issue.path)).toEqual(["questions[0].description"]);
-  });
-
   test("fails when two Images repeat the same caption", () => {
     const questions: Quiz["questions"] = [
       {

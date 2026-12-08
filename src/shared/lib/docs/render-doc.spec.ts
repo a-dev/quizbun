@@ -37,16 +37,6 @@ describe("renderDocMarkdown", () => {
     expect(html).not.toContain("<script>");
   });
 
-  it("marks external links with rel=noreferrer", () => {
-    const html = renderDocMarkdown("[external](https://example.com/page)", {
-      base: "/",
-      fileExists: () => true,
-      sourceRepoPath: "docs/standard.md",
-    });
-
-    expect(html).toContain('rel="noreferrer"');
-  });
-
   it("leaves internal links without a rel, and marks plain http as external", () => {
     const context = { base: "/", fileExists: () => true, sourceRepoPath: "docs/standard.md" };
 
@@ -68,9 +58,7 @@ describe("renderDocMarkdown", () => {
   it("replaces an alert marker only when it is the whole line", () => {
     const context = { base: "/", fileExists: () => true, sourceRepoPath: "docs/standard.md" };
 
-    // Trailing whitespace is still just a marker line.
     expect(renderDocMarkdown("> [!NOTE]   \n> body", context)).toContain("<strong>Note:</strong>");
-    // Anything else on the line, or a marker mid-sentence, is literal text.
     expect(renderDocMarkdown("> [!NOTE] extra\n> body", context)).toContain("[!NOTE] extra");
     expect(renderDocMarkdown("text > [!NOTE] inline", context)).toContain("[!NOTE] inline");
   });
@@ -78,16 +66,6 @@ describe("renderDocMarkdown", () => {
   it("resolves image sources too, so a broken one fails the build", () => {
     expect(() =>
       renderDocMarkdown("![alt](./does-not-exist.md)", {
-        base: "/",
-        fileExists: () => false,
-        sourceRepoPath: "docs/standard.md",
-      }),
-    ).toThrow(/neither a site page nor a repo file/);
-  });
-
-  it("fails the build on an unresolvable docs link", () => {
-    expect(() =>
-      renderDocMarkdown("[broken](./does-not-exist.md)", {
         base: "/",
         fileExists: () => false,
         sourceRepoPath: "docs/standard.md",

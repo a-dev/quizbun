@@ -5,15 +5,10 @@ import { Dialog } from "@/shared/ui/dialog";
 interface ResetProgressDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Raw Quiz title; rendered to plain text for the confirmation copy. */
   quizTitle: string;
   onConfirm: () => void;
 }
 
-/**
- * Destructive-action confirmation: resetting a Run deletes its saved answers,
- * so the user confirms first. Closing (Cancel / overlay / Escape) is a no-op.
- */
 export function ResetProgressDialog({
   open,
   onOpenChange,

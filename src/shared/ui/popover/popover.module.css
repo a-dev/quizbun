@@ -112,11 +112,9 @@
     }
   }
 
-  /* Viewport */
   .viewport {
     --_viewport-inline-padding: 0.5rem;
 
-    /* Required to clip the overflowing content during the slide in/out animations */
     position: relative;
 
     overflow: clip;
@@ -128,12 +126,6 @@
     [data-previous],
     [data-current] {
       transform: translateX(0);
-
-      /* This freezes the width of the content while transitioning.
-       Width is set to the content area of the parent popup (--popup-width measures the border-box).
-       The 'previous` container receives the width of the previous content, while the `next` container
-        receives the width of the new content.
-    */
       width: calc(var(--popup-width) - 2 * var(--_viewport-inline-padding));
       opacity: 1;
       transition:

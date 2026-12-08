@@ -13,10 +13,6 @@ type EditableElement = HTMLInputElement | HTMLTextAreaElement;
  * reads the empty initial value, so anything gated on that state — a Validate
  * button, a syntax overlay — never notices the input. Nothing recovers it,
  * because the next keystroke reports the full value the owner already ignores.
- *
- * Running on mount, after React has attached its listeners, keeps the fix in
- * one place: the element replays the input it missed, and the owner's ordinary
- * `onChange` handles it like any other edit.
  */
 export function useRecoveredInput(
   ref: RefObject<EditableElement | null>,

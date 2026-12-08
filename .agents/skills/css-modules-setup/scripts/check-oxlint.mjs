@@ -10,13 +10,16 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { oxlintRuleIds } from "../harness/oxlint-plugin.mjs";
 import {
+  COMMON_CLI_OPTIONS,
   exitCodeForFindings,
   finalizeFindings,
   formatFindingsReport,
-  readProfile,
+  isEntryPoint,
+  parseCliArgs,
   resolveInside,
   selectSeverity,
 } from "./lib.mjs";
+import { readResolvedContract, tsxRuleSettings } from "./contract.mjs";
 
 const CATEGORY_NAMES = [
   "correctness",
@@ -123,15 +126,9 @@ function normalizeDiagnostics(payload, root, severity) {
   });
 }
 
-export async function checkWithOxlint({
-  root = process.cwd(),
-  profilePath = ".agents/css-modules.json",
-  severity,
-} = {}) {
-  const resolvedRoot = path.resolve(root);
-  const profile = await readProfile(resolvedRoot, profilePath);
-  const selectedSeverity = selectSeverity(profile, severity);
-
+// Runs the css-modules/* TSX rules through Oxlint and returns raw findings.
+// check.mjs calls this for lintEngine "oxlint", so it must not load ESLint.
+export async function runOxlint(root, profile, severity) {
   const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "css-modules-oxlint-config-"));
   const configPath = path.join(temporaryRoot, ".oxlintrc.json");
   const pluginPath = fileURLToPath(new URL("../harness/oxlint-plugin.mjs", import.meta.url));
@@ -140,27 +137,18 @@ export async function checkWithOxlint({
     plugins: [],
     jsPlugins: [{ name: "css-modules", specifier: pathToFileURL(pluginPath).href }],
     rules: Object.fromEntries(
-      oxlintRuleIds.map((id) => [
-        `css-modules/${id}`,
-        selectedSeverity === "error" ? "error" : "warn",
-      ]),
+      oxlintRuleIds.map((id) => [`css-modules/${id}`, severity === "error" ? "error" : "warn"]),
     ),
-    settings: {
-      cssModules: {
-        classNamesHelper: profile.helpers.classNames,
-        cssVariablesHelper: profile.helpers.cssVariables,
-        privateBooleanAttributes: profile.enforcement?.privateBooleanAttributes ?? ["data-loading"],
-      },
-    },
+    settings: { cssModules: tsxRuleSettings(profile) },
   };
 
   try {
     await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
-    const target = resolveInside(resolvedRoot, profile.appRoot);
+    const target = resolveInside(root, profile.appRoot);
     const execution = await runProcess(
       process.execPath,
-      [oxlintBinary(resolvedRoot), "--config", configPath, "--format", "json", target],
-      resolvedRoot,
+      [oxlintBinary(root), "--config", configPath, "--format", "json", target],
+      root,
     );
     if (execution.signal || ![0, 1].includes(execution.code)) {
       throw new Error(
@@ -169,16 +157,28 @@ export async function checkWithOxlint({
           `Oxlint exited with ${execution.signal ?? execution.code}`,
       );
     }
-    const rawFindings = normalizeDiagnostics(execution.stdout, resolvedRoot, selectedSeverity);
-    return {
-      root: resolvedRoot,
-      profilePath,
-      severity: selectedSeverity,
-      ...finalizeFindings(rawFindings, profile.exceptions ?? []),
-    };
+    return normalizeDiagnostics(execution.stdout, root, severity);
   } finally {
     await rm(temporaryRoot, { recursive: true, force: true });
   }
+}
+
+export async function checkWithOxlint({
+  root = process.cwd(),
+  profilePath = ".agents/css-modules.json",
+  severity,
+} = {}) {
+  const resolvedRoot = path.resolve(root);
+  const contract = await readResolvedContract(resolvedRoot, profilePath);
+  const profile = contract.profile;
+  const selectedSeverity = selectSeverity(profile, severity);
+  const rawFindings = await runOxlint(resolvedRoot, profile, selectedSeverity);
+  return {
+    root: resolvedRoot,
+    profilePath,
+    severity: selectedSeverity,
+    ...finalizeFindings(rawFindings, profile.exceptions ?? []),
+  };
 }
 
 export function exitCodeForOxlint(result) {
@@ -190,18 +190,7 @@ export function formatOxlint(result) {
 }
 
 function parseArgs(argv) {
-  const options = { root: process.cwd(), profilePath: ".agents/css-modules.json", format: "human" };
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index];
-    if (argument === "--root") options.root = argv[++index];
-    else if (argument === "--profile") options.profilePath = argv[++index];
-    else if (argument === "--format") options.format = argv[++index];
-    else if (argument === "--severity") options.severity = argv[++index];
-    else if (argument === "--help" || argument === "-h") options.help = true;
-    else throw new Error(`Unknown argument: ${argument}`);
-  }
-  if (!["human", "json"].includes(options.format)) throw new Error("format must be human or json");
-  return options;
+  return parseCliArgs(argv, { ...COMMON_CLI_OPTIONS, severity: {} });
 }
 
 function usage() {
@@ -235,6 +224,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isEntryPoint(import.meta.url)) {
   await main();
 }

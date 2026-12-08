@@ -28,10 +28,6 @@ type Props = {
   needInlineMargin?: boolean;
 };
 
-/**
- * `"granted"` exists only to confirm an explicit request for the rest of the
- * session; `"idle"` covers "not asked yet" and any grant the user didn't ask for.
- */
 type PersistenceRequest = "idle" | "pending" | "granted" | "declined";
 
 export function StorageDurability({
@@ -50,9 +46,6 @@ export function StorageDurability({
 
     let cancelled = false;
 
-    // "Can't tell" counts as nothing stored: if IndexedDB is unreadable the
-    // Library is broken anyway, and claiming data is at risk of being stranded
-    // would be worse than staying quiet about it.
     void Promise.all([isStoragePersisted(), hasStoredData().catch(() => false)]).then(
       ([nextPersisted, nextHasData]) => {
         if (cancelled) return;
@@ -67,7 +60,7 @@ export function StorageDurability({
   }, [storageAvailable]);
 
   useEffect(() => {
-    // Only Firefox prompts, other browsers grant persistence automatically when installed. If the user has already granted persistence, don't ask again.
+    // Only Firefox prompts, other browsers grant persistence automatically when installed.
     if (!standalone || persisted !== false) return;
 
     let cancelled = false;

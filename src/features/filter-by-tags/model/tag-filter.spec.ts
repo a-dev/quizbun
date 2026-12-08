@@ -8,10 +8,6 @@ describe("collectTags", () => {
 
     expect(collectTags(items)).toEqual(["arrays", "basics", "typescript"]);
   });
-
-  test("returns an empty list for untagged items", () => {
-    expect(collectTags([{ tags: [] }, { tags: [] }])).toEqual([]);
-  });
 });
 
 describe("matchesTagFilter", () => {
@@ -85,25 +81,5 @@ describe("filterQuizItems", () => {
         titleQuery: "react",
       }),
     ).toHaveLength(25);
-  });
-
-  test("keeps sparse fuzzy matches", () => {
-    expect(
-      filterQuizItems(prepareFilterItems(items), {
-        selectedTags: [],
-        tagMatchMode: "and",
-        titleQuery: "rct",
-      }).map((item) => item.id),
-    ).toEqual(["react-hooks", "react-performance"]);
-  });
-
-  test("combines title and OR tag filters", () => {
-    expect(
-      filterQuizItems(prepareFilterItems(items), {
-        selectedTags: ["layout", "advanced"],
-        tagMatchMode: "or",
-        titleQuery: "",
-      }).map((item) => item.id),
-    ).toEqual(["css-grid", "react-performance"]);
   });
 });

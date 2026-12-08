@@ -19,11 +19,9 @@ const meta: Meta<typeof Dialog> = {
       options: [true, false, "trap-focus"],
     },
     dismissible: {
-      defaultValue: true,
       control: { type: "boolean" },
     },
     showCloseButton: {
-      defaultValue: true,
       control: { type: "boolean" },
     },
   },

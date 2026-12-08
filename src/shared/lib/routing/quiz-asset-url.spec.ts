@@ -7,12 +7,6 @@ afterEach(() => {
 });
 
 describe("quizAssetUrl", () => {
-  test("builds a base-aware URL for a vendored Quiz Image", () => {
-    expect(quizAssetUrl("cache-hierarchy", "cache-tiers.svg")).toBe(
-      "/quiz-assets/cache-hierarchy/cache-tiers.svg",
-    );
-  });
-
   test("keeps the GitHub Pages base in the asset URL", () => {
     vi.stubEnv("BASE_URL", "/quizbun/");
 

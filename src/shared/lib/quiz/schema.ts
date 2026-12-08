@@ -1,9 +1,10 @@
 import { z } from "zod";
 
+export const REQUIRED_FIELD_MESSAGE = "Required field missing.";
+
 export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const languagePattern = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/;
 
-/** A bare asset filename: kebab-case basename plus an allowlisted extension, no directories. */
 export const ASSET_FILE_NAME_PATTERN =
   /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:png|jpe?g|webp|avif|gif|svg)$/;
 const remoteImageSrcPattern = /^https:\/\/\S+$/;
@@ -15,15 +16,13 @@ function strictObject<Shape extends z.ZodRawShape>(shape: Shape) {
 
 function requiredString() {
   return z.string({
-    error: (issue) =>
-      issue.input === undefined ? "Required field missing." : "Expected a string.",
+    error: (issue) => (issue.input === undefined ? REQUIRED_FIELD_MESSAGE : "Expected a string."),
   });
 }
 
 function requiredArray<Item extends z.ZodType>(itemSchema: Item) {
   return z.array(itemSchema, {
-    error: (issue) =>
-      issue.input === undefined ? "Required field missing." : "Expected an array.",
+    error: (issue) => (issue.input === undefined ? REQUIRED_FIELD_MESSAGE : "Expected an array."),
   });
 }
 
@@ -31,15 +30,14 @@ function requiredBoolean() {
   return z.boolean({
     error: (issue) =>
       issue.input === undefined
-        ? "Required field missing."
+        ? REQUIRED_FIELD_MESSAGE
         : "Expected a boolean (`true` or `false`).",
   });
 }
 
 function requiredNumber() {
   return z.number({
-    error: (issue) =>
-      issue.input === undefined ? "Required field missing." : "Expected a number.",
+    error: (issue) => (issue.input === undefined ? REQUIRED_FIELD_MESSAGE : "Expected a number."),
   });
 }
 
@@ -67,9 +65,7 @@ const placementSchema = z.enum(["question", "explanation"], {
 });
 
 // Two regex branches rather than one `superRefine`, so both patterns survive
-// `z.toJSONSchema()` into the published artifact. Absent `placement` means
-// `question`; the Renderer resolves that, so no `.default()` appears here and a
-// parsed Quiz never gains a field its author did not write.
+// `z.toJSONSchema()` into the published artifact.
 const imageSrcSchema = z.union(
   [
     nonEmptyStringSchema.regex(ASSET_FILE_NAME_PATTERN),
@@ -80,7 +76,7 @@ const imageSrcSchema = z.union(
       // A union reports an absent value as a failed union rather than a missing
       // field, so it has to say so itself or the formatter answers "your `src`
       // is malformed" to an author who simply forgot to write one.
-      if (issue.input === undefined) return "Required field missing.";
+      if (issue.input === undefined) return REQUIRED_FIELD_MESSAGE;
 
       return typeof issue.input === "string" && issue.input.startsWith("http://")
         ? "Use `https`, not `http`."
@@ -89,9 +85,6 @@ const imageSrcSchema = z.union(
   },
 );
 
-// Intrinsic pixel size of the file `src` points at, so a Renderer can reserve
-// the box before the image decodes. A fact about the referenced resource, like
-// `alt`; the displayed size stays Renderer behavior.
 const imageDimensionSchema = requiredNumber()
   .int("Use a whole number of pixels, 1 or greater.")
   .min(1, "Use a whole number of pixels, 1 or greater.");
@@ -104,8 +97,6 @@ export const imageSchema = strictObject({
   width: imageDimensionSchema.optional(),
   height: imageDimensionSchema.optional(),
 }).superRefine((image, context) => {
-  // Both or neither. A lone dimension reserves nothing, so it is dead weight in
-  // the Quiz and a silent no-op in the Renderer; better to say so at import.
   if ((image.width === undefined) === (image.height === undefined)) return;
 
   const missingField = image.width === undefined ? "width" : "height";

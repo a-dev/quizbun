@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 
-import { useClientValue } from "@/shared/lib/hydration";
+import { useIsHydrated } from "@/shared/lib/hydration";
 
 import styles from "./line-loader.module.css";
 
@@ -9,8 +9,7 @@ export function LineLoader() {
 }
 
 export function TopLineLoader() {
-  // `document.body` only exists once the client takes over.
-  const mounted = useClientValue(() => true, false);
+  const mounted = useIsHydrated();
 
   if (!mounted) {
     return null;

@@ -17,19 +17,12 @@ interface QuestionResultProps {
   quizId: string;
   question: Question;
   isCorrect: boolean;
-  /** Id matching the fieldset's `aria-describedby`, linking verdict to controls. */
   id: string;
-  /** Receives focus when the card locks, so the keyboard lands on the result. */
   ref?: Ref<HTMLOutputElement>;
 }
 
-/** Post-submit verdict + Explanation shown once a Question is locked (T6.x). */
 export function QuestionResult({ quizId, question, isCorrect, id, ref }: QuestionResultProps) {
-  // Null until the user opts into read-aloud by choosing a voice in the footer;
-  // the button then hides itself, so no extra conditional is needed here.
   const voice = useSelectedVoice();
-  // Render once: the HTML for display, and the flattened text the speech engine
-  // reads — speaking the rendered Markdown would voice `**`, links, code fences.
   const explanationHtml = renderMarkdownField("explanation", question.explanation);
   const explanationText = renderMarkdownFieldText("explanation", question.explanation);
   const referencesHtml =

@@ -1,6 +1,6 @@
 # State and accessibility contracts
 
-Load this reference when a component has loading, disabled, pressed, expanded, selected, checked, invalid, busy, or headless-library state.
+Read this reference when a component has loading, disabled, pressed, expanded, selected, checked, invalid, busy, or headless-library state.
 
 ## One semantic source
 
@@ -15,11 +15,11 @@ Load this reference when a component has loading, disabled, pressed, expanded, s
 | Private visual loading state         | `data-loading`                        | presence selector        |
 | Headless component                   | library-owned state                   | library attribute        |
 
-Do not mirror a native, ARIA, or library state into `data-*` merely for styling.
+Do not copy a native, ARIA, or library state into `data-*` only for styling.
 
 ## Boolean attributes are not interchangeable
 
-Private boolean data state uses presence:
+A private boolean data state uses presence:
 
 ```tsx
 <div data-loading={loading || undefined} />
@@ -31,7 +31,9 @@ Private boolean data state uses presence:
 }
 ```
 
-Meaningful ARIA false values remain present:
+Write the attribute as `value || undefined`, or as a ternary with `undefined` in one branch. Do not use `value ?? undefined` or a literal `false` branch. Both can render `data-loading="false"`, and the presence selector matches that value. The checker rule `css-modules/data-boolean-presence` enforces this rule.
+
+Keep ARIA false values that have a meaning:
 
 ```tsx
 <button aria-pressed={pressed} />
@@ -43,11 +45,11 @@ Meaningful ARIA false values remain present:
 }
 ```
 
-`[aria-pressed]` is incorrect for the pressed appearance because it also matches `aria-pressed="false"`.
+Do not use `[aria-pressed]` for the pressed appearance. It also matches `aria-pressed="false"`.
 
-## Loading Button decision
+## Loading button decision
 
-Choose one product contract explicitly.
+Select one product contract explicitly.
 
 ### Native disabled while loading
 
@@ -59,7 +61,7 @@ Choose one product contract explicitly.
 />
 ```
 
-This blocks pointer and keyboard activation and is robust against duplicate submission. Confirm whether losing normal focus behavior is acceptable for the product.
+This contract blocks pointer and keyboard activation. It also prevents duplicate submission. The button loses normal focus behavior. Ask if the product accepts that loss.
 
 ### Focus-preserving unavailable state
 
@@ -79,26 +81,28 @@ This blocks pointer and keyboard activation and is robust against duplicate subm
 />
 ```
 
-Guard every activation path, including keyboard behavior supplied by custom controls. Prefer a native button whenever possible.
+Guard every activation path. This includes keyboard behavior that custom controls supply. Use a native button when you can.
 
 ## Spinner and announcements
 
-A decorative spinner is hidden from the accessibility tree:
+Hide a decorative spinner from the accessibility tree:
 
 ```tsx
 <Spinner aria-hidden="true" className={styles.spinner} />
 ```
 
-Keep the control's accessible name stable unless product requirements say otherwise. Announce progress or completion only when the surrounding workflow needs it.
+Keep the accessible name of the control stable, unless the product requirements say otherwise. Announce progress or completion only when the surrounding workflow needs it.
 
-`aria-busy` communicates that content is updating; it does not define naming, focus, duplicate activation, or live announcements.
+`aria-busy` tells assistive technology that content is updating. It does not control naming, focus, duplicate activation, or live announcements.
 
 ## Verification checklist
 
 - The DOM contains one source for each semantic state.
-- Meaningful ARIA false values remain present.
+- ARIA false values that have a meaning stay present.
 - Keyboard and pointer activation follow the chosen loading contract.
-- Decorative spinners are hidden.
-- Accessible names remain correct in every state.
-- Reduced-motion and forced-colors behavior is checked when applicable.
-- Existing headless-library attributes are preserved.
+- Decorative spinners are hidden from the accessibility tree.
+- Accessible names stay correct in every state.
+- You checked reduced-motion and forced-colors behavior, when they apply.
+- The existing headless-library attributes stay.
+
+DOM evidence and assistive-technology evidence are different. An assertion such as `aria-busy="true"` or `aria-pressed="false"` proves the DOM state that the accessibility tree receives. It does not prove that a screen reader announced the change. Report a screen-reader announcement only when a screen-reader test or a host trace actually observed it.

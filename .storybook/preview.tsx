@@ -13,10 +13,12 @@ const withTheme: Decorator = (Story, context) => {
 
 const preview: Preview = {
   decorators: [withTheme],
+  initialGlobals: {
+    theme: "light",
+  },
   globalTypes: {
     theme: {
       description: "Theme",
-      defaultValue: "light",
       toolbar: {
         title: "Theme",
         icon: "contrast",
