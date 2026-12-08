@@ -69,8 +69,9 @@ browser access. Building the package doesn't publish it to the public directory.
 
 ## Prepare a public submission
 
-Version 1.1.0 adds public listing metadata and the Quizbun icon, and keeps the
-same two skills. The package credits Quizbun as the project, but the public
+Version 1.2.0 settles the destination before any save and hands over a
+launcher file by default. Version 1.1.0 added public listing metadata and the
+Quizbun icon. Both keep the same two skills. The package credits Quizbun as the project, but the public
 publisher name comes from the OpenAI dashboard. It uses the verified developer
 identity you pick during upload. No GitHub username is needed.
 
@@ -132,8 +133,9 @@ that changes the content, the bundled authoring skill asks for it. The quiz
 lands in the library of whatever browser the host uses. That may not be the
 library you already have in Chrome, Safari, or an installed app.
 
-Without local browser control, you get the JSON, plus the current launcher file
-when Node.js is available. Open the launcher and select **Save to library**.
+Without local browser control, you get a launcher file and the JSON. The skill
+builds the launcher with the host's code tool. Open the launcher and select
+**Save to library**. A host that cannot run code gets only the JSON.
 Nothing in a plugin's instructions grants browser permissions.
 
 ## Acceptance checks in ChatGPT

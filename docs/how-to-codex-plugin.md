@@ -38,7 +38,7 @@ The plugin has two skills:
 Your Library lives in your browser, so the result depends on the browser tools Codex can use:
 
 - With local browser tools, Codex opens the import page, saves the Quiz, and makes sure the save worked. The Quiz goes to the Library of the browser those tools control.
-- With no browser tools, Codex gives you a JSON file. Open the [import page](https://quizbun.fyi/import/) in the browser you want, add the file, select **Validate**, and then **Save to library**.
+- With no browser tools, Codex gives you a launcher file (`.html`) and the Quiz file (`.json`). Open the launcher in the browser you want: it opens Quizbun with the Quiz loaded, and you select **Save to library**.
 
 The plugin does not give Codex browser access, and it needs no Quizbun account.
 

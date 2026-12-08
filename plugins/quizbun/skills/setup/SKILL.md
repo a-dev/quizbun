@@ -22,25 +22,23 @@ profile, or installed app may have a separate library.
 Check which browser capabilities this host exposes. Then tell the user, in a few short lines, that a quiz can reach their
 library in two ways, and which of them work here:
 
-1. **Browser control.** With local browser tools, the assistant opens the
-   import page, validates the quiz, saves it, and checks the result. The quiz
-   goes to the library of the browser those tools control. If available, open
-   the selected site's library now.
-2. **JSON file.** The assistant provides the quiz JSON file and the import page
-   link. The user opens the link in any browser on this device, pastes or drops
-   the file, clicks **Validate**, and then **Save to library**. This needs no
-   browser tools, so it is the way to choose exactly which browser's library
-   gets the quiz.
+1. **Launcher file.** The assistant gives an HTML file and the quiz JSON. The
+   user opens the HTML file in any browser on this device; it opens the import
+   page with the quiz loaded, and the user clicks **Save to library**. This
+   needs no browser tools, and the quiz lands in exactly the browser the user
+   picks. Hosts that cannot run code give the JSON file and the import page link
+   instead.
+2. **Browser control.** With a browser tool that controls the user's everyday
+   browser, the assistant opens the import page, validates the quiz, saves it,
+   and checks the result. If available, open the selected site's library now.
 
-A browser isolated from the user's everyday profile, such as an in-app or
-automation browser, has its own library; say so before treating it as the
-destination, and mention manual import as the way to reach their usual browser.
-If only a remote/cloud browser is available, explain that it cannot save to the
-user's local library; offer manual import instead.
+A browser isolated from the user's everyday profile, such as an in-app,
+built-in, automation, or remote browser, has its own library. Say so, and do not
+offer it as a destination unless the user asks for it by name.
 
-Ask which way the user prefers and use it for quizzes in this conversation. Manual
-import always works, so it is the fallback whenever browser control does not. The plugin needs no account, API key,
-or MCP server.
+Ask which way the user prefers and use it for quizzes in this conversation. The
+launcher file always works, so it is the default and the fallback whenever
+browser control does not. The plugin needs no account, API key, or MCP server.
 
 Offer this example prompt: "Create a 10-question quiz about what we've discussed
 and save it to my Quizbun library." Do not modify browser permissions or generate

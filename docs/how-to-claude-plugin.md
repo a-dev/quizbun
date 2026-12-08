@@ -33,9 +33,10 @@ You can also run the skills by name:
 
 Your Library lives in your browser, so the result depends on the browser tools Claude can use:
 
-- With Claude in Chrome, Claude opens the import page in your own Chrome profile and saves the Quiz to the Library you already use.
-- With the built-in browser of the Claude desktop app, Claude saves the Quiz to a separate Library inside that browser. Claude tells you this before it saves.
-- With no browser tools, Claude gives you a file. Open it in any browser and select **Save to library**, or paste the JSON on the [import page](https://quizbun.fyi/import/).
+- By default, Claude gives you a launcher file (`.html`) and the Quiz file (`.json`). Open the launcher in the browser you want: it opens Quizbun with the Quiz loaded, and you select **Save to library**.
+- With Claude in Chrome, Claude asks whether to save straight to the Library in your own Chrome profile or give you the launcher file.
+- Claude does not save to the built-in browser of the Claude desktop app unless you ask, because that browser keeps a separate Library.
+- If Claude cannot run code, it gives you the `.json` file. Paste or drop it on the [import page](https://quizbun.fyi/import/), select **Validate**, and then **Save to library**.
 
 The plugin does not give Claude browser access, and it needs no Quizbun account.
 

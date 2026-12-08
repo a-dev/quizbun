@@ -63,13 +63,19 @@ The change takes effect in the next session or after `/reload-plugins`.
 The plugin does not give Claude browser access. create-quiz uses whatever
 browser tools the session already has.
 
-- Claude in Chrome drives the user's everyday Chrome profile, so quizzes go to
-  the Library they already use.
+create-quiz settles the destination before it writes anything:
+
+- With no choice made, the default is a launcher file: `<id>.open.html` plus
+  the quiz `.json`. The skill builds the `#qos=1.…` link with the host's code
+  tool (Python `zlib` + base64url, recipe in the skill), since the directory
+  accepts no scripts. Opening the file loads the quiz on `/import/`; the learner
+  clicks **Save to library** in whichever browser they chose.
+- Claude in Chrome drives the user's everyday Chrome profile. When it is
+  available, the skill asks once whether to save there directly or hand over a
+  launcher file.
 - The built-in browser in the Claude desktop app has its own profile and its own
-  Library. The skill says so before it saves there.
-- With no browser tool, the skill falls back to Node.js, which Claude Code can
-  usually run. It validates the quiz with the bundled script and writes a
-  `.open.html` launcher. The learner opens it and clicks **Save to library**.
+  Library. The skill does not save there unless the user names it.
+- A host that cannot run code gets the `.json` file and the import page link.
 
 ## Publishing
 
@@ -101,5 +107,6 @@ Everything in [the ChatGPT acceptance checks](chatgpt-plugin.md#acceptance-check
 applies here too. On top of that:
 
 - A normal question about learning does not start `/quizbun:create-quiz`.
-- When the built-in browser is the only browser tool, the skill says that its
-  Library is separate before it saves.
+- When the built-in browser is the only browser tool, the skill delivers a
+  launcher file and does not save in the built-in browser.
+- The launcher file opens `/import/` with all questions loaded.
