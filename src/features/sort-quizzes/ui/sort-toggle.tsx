@@ -53,7 +53,7 @@ export function SortToggle({ sort, onSortChange }: Readonly<SortToggleProps>) {
   }
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-markdown-skip>
       <span className={styles.label}>Sorting:</span>
       {renderButton("abc")}
       <span className={styles.separator} aria-hidden="true">

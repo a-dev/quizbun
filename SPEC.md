@@ -253,8 +253,14 @@ Page content must keep unscoped `z-index` below `2`. The import form isolates it
 | `/docs/` and child routes         | static                | Public documentation                          |
 | `/docs/examples/{file}.json`      | static endpoint       | Canonical example download                    |
 | `/schema/quiz.v1.json`            | static asset          | Published JSON Schema                         |
+| `/{page}.md`                      | build output          | Markdown version of an indexed page           |
+| `/quizzes/{id}.md`                | static endpoint       | Catalog quiz as Markdown, answers included    |
+| `/llms.txt`, `/quizzes/llms.txt`  | static endpoint       | Curated index and full quiz list for agents   |
+| `/llms-full.txt`                  | build output          | Every docs page plus the quiz list            |
 
 The sitemap omits library routes and `/quizzes/page/1/`. Page 1 uses `/quizzes/` as its canonical URL. Library routes emit `noindex` because their useful content exists only in IndexedDB.
+
+Every indexed page except `/import/` advertises a Markdown version with `<link rel="alternate" type="text/markdown">`. The page `/a/b/` maps to `/a/b.md`, and `/` maps to `/index.md`. Catalog quizzes render from their JSON, because the HTML player hides answers until the learner commits. [astro-markdown-pages.ts](astro-markdown-pages.ts) converts the `<main>` of every other page after the build. It drops navigation, controls, and elements marked `data-markdown-skip`, and it makes every link absolute. The build fails when an advertised file is missing or empty. GitHub Pages cannot set response headers, so the site has no HTTP `Link` header and no `Accept: text/markdown` negotiation. `robots.txt` sends `Content-Signal: search=yes, ai-input=yes` and states no `ai-train` preference.
 
 Player links use real anchors with `rel="nofollow"`. They support deep links and modified clicks without asking crawlers to visit thousands of query-param copies of the same page.
 

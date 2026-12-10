@@ -107,13 +107,15 @@ export function QuizCard({
         />
       )}
       {summary.tags.length > 0 && (
-        <div aria-label="Tags" className={styles.tags}>
+        <ul aria-label="Tags" className={styles.tags}>
           {summary.tags.map((tag) => (
-            <Badge key={tag} size="s" href={isPreview ? undefined : tagHref?.(tag)}>
-              {tag}
-            </Badge>
+            <li key={tag}>
+              <Badge size="s" href={isPreview ? undefined : tagHref?.(tag)}>
+                {tag}
+              </Badge>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </article>
   );

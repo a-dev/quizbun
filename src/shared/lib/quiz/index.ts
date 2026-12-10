@@ -12,6 +12,7 @@ export {
   utf8ByteLength,
 } from "./import-limits";
 export { parseQuizJson } from "./parse-quiz-json";
+export { type QuizMarkdownUrls, renderQuizMarkdown } from "./quiz-markdown";
 
 export {
   ASSET_FILE_NAME_PATTERN,
