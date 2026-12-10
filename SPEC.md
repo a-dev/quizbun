@@ -398,7 +398,7 @@ While the repository is private, CI runs only through `workflow_dispatch`. Resto
 - The `v1.0.0` tag froze standard v1. Breaking changes now require `schemaVersion: 2`.
 - App v1.1.0 added installation guidance and persistent browser storage for library and run durability.
 - App v1.2.0 changed the Claude and ChatGPT plugins: create-quiz settles the destination before any save and hands over a `#qos=` launcher file by default.
-- App v1.2.1 changed only the Claude plugin manifest: it adds `displayName` and restores the `author` that the directory listing has, so the directory accepts the update.
+- App v1.2.1 changed only the Claude plugin manifest and marketplace: it adds `displayName` and restores the `author`, description, homepage, and owner URL that the directory listing has, so the directory accepts the update automatically.
 - Standard v1.1 added question images and videos across schema, docs, validation, assets, rendering, and tests without changing `schemaVersion`.
 - Standard v1.2 added optional image `width` and `height` across schema, docs, and the JSON Schema artifact, with `scripts/generate-quiz-image-sizes.ts` generating them. The pre-launch catalog migration wrote dimensions for 743 images across 726 questions in 55 quizzes. The public catalog profile verifies every pair against its vendored file.
 - The production build targets the custom domain at the root path. Live GitHub Pages acceptance follows the domain cutover.
