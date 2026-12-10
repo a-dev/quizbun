@@ -1,4 +1,5 @@
-export { withBase } from "./with-base";
+export { withBase, withoutBase } from "./with-base";
+export { markdownPathFor } from "./markdown-path";
 export {
   clampPage,
   hasActiveListFilters,

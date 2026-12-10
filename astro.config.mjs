@@ -8,6 +8,7 @@ import { loadEnv } from "vite";
 
 import { reactCompiler, sharedViteConfig } from "./vite.shared.ts";
 import { quizAssets } from "./astro-quiz-assets.ts";
+import { markdownPages } from "./astro-markdown-pages.ts";
 
 const devtoolsBuild = process.env.DEVTOOLS === "true";
 
@@ -38,6 +39,7 @@ export default defineConfig({
       filter: (page) => !excludedSitemapRoutes.has(sitemapRoutePath(page)),
     }),
     quizAssets(),
+    markdownPages(),
   ],
   output: "static",
   site: "https://quizbun.fyi",

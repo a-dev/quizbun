@@ -44,7 +44,7 @@ export function TagFilter({
   const hasTags = availableTags.length > 0;
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-markdown-skip>
       <div className={styles.field}>
         <InputField
           label="Filter by title"

@@ -4,7 +4,7 @@ import { SEO } from "astro-seo";
 
 import "#styles/index.css";
 
-import { withBase } from "@/shared/lib/routing";
+import { markdownPathFor, withBase, withoutBase } from "@/shared/lib/routing";
 import { SITE_DESCRIPTION, SITE_THEME_COLOR, SITE_THEME_COLOR_DARK } from "@/shared/lib/site";
 
 import Header from "./ui/header.astro";
@@ -20,6 +20,8 @@ interface Props {
   description?: string;
   canonical?: URL | string;
   noindex?: boolean;
+  /** Advertise a Markdown version at `{page}.md`. Defaults to on for indexed pages. */
+  markdown?: boolean;
 }
 
 const {
@@ -27,7 +29,12 @@ const {
   description = SITE_DESCRIPTION,
   canonical,
   noindex,
+  markdown = !noindex,
 } = Astro.props;
+
+const markdownHref = markdown
+  ? withBase(markdownPathFor(withoutBase(Astro.url.pathname)))
+  : undefined;
 ---
 
 <!doctype html>
@@ -46,6 +53,7 @@ const {
     <link rel="manifest" href={withBase("manifest.webmanifest")} />
     <link rel="apple-touch-icon" href={withBase("icons/apple-touch-icon.png")} />
     <link rel="sitemap" href={withBase("sitemap-index.xml")} />
+    {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
     <link rel="icon" href={withBase("favicon.ico")} />
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="light dark" />

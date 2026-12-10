@@ -4,12 +4,13 @@ import styles from "./section-title.module.css";
 type Props = {
   title: string;
   counter?: string;
+  level?: "h1" | "h2";
 };
 
-export function SectionTitle({ title, counter }: Readonly<Props>) {
+export function SectionTitle({ title, counter, level: Heading = "h2" }: Readonly<Props>) {
   return (
     <div className={styles.root}>
-      <h2 className={cx(styles.title, utils.cellBackgroundContained)}>
+      <Heading className={cx(styles.title, utils.cellBackgroundContained)}>
         <span className={utils.cellBackgroundLayer} />
         {title}
         {counter !== undefined && (
@@ -17,7 +18,7 @@ export function SectionTitle({ title, counter }: Readonly<Props>) {
             {counter}
           </span>
         )}
-      </h2>
+      </Heading>
     </div>
   );
 }
